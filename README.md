@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+<div align="center">
 
-## Getting Started
+# 🌿 Sajiwa Dining Operations (`dameospos`)
 
-First, run the development server:
+**All-in-One Restaurant POS Terminal, Kitchen Display System, Table Reservations & Admin Analytics**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, and **Lucide Icons**
+
+[![Next.js](https://img.shields.io/badge/Next.js-16.4.6-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19.3.0-149eca?style=for-the-badge&logo=react)](https://react.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com/)
+
+</div>
+
+---
+
+## ✨ Why Sajiwa Dining Operations?
+
+Sajiwa Dining Operations unifies front-of-house service, back-of-house kitchen coordination, and executive management into one fast, responsive web platform — complete with **light/dark mode**, **real-time order workflows**, and **non-deletable audit trails**.
+
+---
+
+## 🚀 Core Modules
+
+### 🛒 1. Point of Sale (POS) Terminal (`/pos/pos`)
+- **Smart Order Catalog & Category Filtering** for rapid item lookup
+- **Item Customization Modal** for modifiers, notes, and dietary preferences
+- **Table Selector & Cart Breakdown** with instant tax/total calculation
+- **Payment Processing & Printable Receipts** (`PosReceipt` & `KitchenReceipt`)
+
+### 🍳 2. Kitchen Display & Live Orders (`/kitchen/orders` & `/pos/orders`)
+- **Real-Time Order Status Pipeline:** `Pending` → `Cooking` → `Delivered / Sent`
+- **Live Kitchen Timers** & order cancellation controls
+- **Dedicated Kitchen Portal** with order history, notifications, profile, and settings
+
+### 🪑 3. Table Reservations & Floor Plan (`/pos/reservation`)
+- **Interactive Dining Room Floor Plan** for instant table availability checks
+- **Reservation Master Table** & streamlined walk-in seating management
+
+### 📜 4. Immutable Audit History (`/pos/history`)
+- **Non-Deletable Order Logs** capturing agent IDs, table numbers, item breakdowns, and timestamps for accountability
+
+### 📊 5. Admin & Analytics Portal (`/admin/dashboard`)
+- **Executive Dashboard** with KPI Stat Cards, Sales Analytics, and Category Donut Charts
+- **Menu Management** (`/admin/menu`) — add, edit, and organize categories and dishes
+- **Staff & User Directory** (`/admin/employees`, `/admin/users`) — role management, account status controls (enable/disable/edit/delete), and profile photo uploads
+
+---
+
+## 🗂️ Project Structure
+
+```text
+src/
+├── app/
+│   ├── admin/          # Dashboard, menu, employees, and user management pages
+│   ├── api/            # Next.js API routes (e.g., /api/profile/upload)
+│   ├── auth/           # Authentication & password recovery views
+│   ├── kitchen/        # Kitchen orders, history, notifications, and settings
+│   ├── pos/            # POS terminal, active orders, reservations, and audit logs
+│   ├── globals.css     # Tailwind v4 & theme variables
+│   ├── layout.js       # Root layout with dark/light theme initialization
+│   └── page.js         # Operations hub landing page
+└── components/
+    ├── admin/          # Charts, layouts, modals, and admin data stores
+    ├── auth/           # Login UI and auth state management
+    ├── kitchen/        # Kitchen order views, sidebars, and stores
+    └── pos/            # POS grid, receipts, reservation manager, and stores
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## 🛠️ Getting Started
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# 1. Install dependencies
+npm install
 
-## Learn More
+# 2. Run the development server
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open **[http://localhost:3000](http://localhost:3000)** in your browser to access the Sajiwa Dining Operations hub.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Available Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | Description |
+|---|---|
+| `npm run dev` | Start Next.js development server |
+| `npm run build` | Build production bundle |
+| `npm run start` | Start production server |
+| `npm run lint` | Run ESLint checks |
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+<div align="center">
+  <sub>Crafted by <strong>Talha Abdullah Bangyal</strong> · Published by <a href="https://dameosai.com">DameosAI</a></sub>
+</div>
