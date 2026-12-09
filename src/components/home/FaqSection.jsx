@@ -31,13 +31,13 @@ const FAQ_DATA = {
     },
     {
       q: "How do kitchen staff track preparation times?",
-      a: "The Kitchen Display (/kitchen/orders) includes live order timers, status filters, and one-click stage progression so nothing gets lost during rush hours.",
+      a: "The Kitchen Display System includes live order timers, status filters, and one-click stage progression so nothing gets lost during rush hours.",
     },
   ],
   Reservations: [
     {
       q: "How does the dining room floor plan work?",
-      a: "Front-of-house staff can view live table availability on the interactive floor plan (/pos/reservation), manage upcoming bookings, and seat walk-in guests immediately.",
+      a: "Front-of-house staff can view live table availability on the interactive floor plan, manage upcoming bookings, and seat walk-in guests immediately.",
     },
     {
       q: "Can reservations link directly to POS table selection?",
@@ -47,11 +47,11 @@ const FAQ_DATA = {
   "Admin & Audit": [
     {
       q: "What analytics are included in the Admin Portal?",
-      a: "The Admin Dashboard (/admin/dashboard) provides KPI stat cards, sales trend charts, category donut breakdowns, menu management, and staff/user directories.",
+      a: "The Admin Dashboard provides KPI stat cards, sales trend charts, category donut breakdowns, menu management, and staff directories.",
     },
     {
       q: "Can managers add or update menu items anytime?",
-      a: "Yes. Use /admin/menu to create categories, add new dishes, update pricing, and organize your catalog in real time.",
+      a: "Yes. Managers can create categories, add new dishes, update pricing, and organize the menu catalog in real time.",
     },
   ],
 };

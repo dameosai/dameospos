@@ -56,37 +56,6 @@ export default function Footer() {
           </div>
 
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-white">Modules</h3>
-            <ul className="space-y-2 text-sm text-gray-400">
-              <li>
-                <Link href="/pos/pos" className="hover:text-white transition-colors">
-                  POS Terminal
-                </Link>
-              </li>
-              <li>
-                <Link href="/kitchen/orders" className="hover:text-white transition-colors">
-                  Kitchen Display
-                </Link>
-              </li>
-              <li>
-                <Link href="/pos/reservation" className="hover:text-white transition-colors">
-                  Table Reservations
-                </Link>
-              </li>
-              <li>
-                <Link href="/pos/history" className="hover:text-white transition-colors">
-                  Audit History
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin/dashboard" className="hover:text-white transition-colors">
-                  Admin Analytics
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div className="lg:col-span-2 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-white">Navigation</h3>
             <ul className="space-y-2 text-sm text-gray-400">
               <li>
@@ -112,6 +81,37 @@ export default function Footer() {
               <li>
                 <a href="#pricing" className="hover:text-white transition-colors">
                   Pricing
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div className="lg:col-span-2 space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white">About Us</h3>
+            <ul className="space-y-2 text-sm text-gray-400">
+              <li>
+                <a href="#pricing" className="hover:text-white transition-colors">
+                  Get Started
+                </a>
+              </li>
+              <li>
+                <a href="mailto:hello@dameosai.com" className="hover:text-white transition-colors">
+                  Contact Sales
+                </a>
+              </li>
+              <li>
+                <Link href="/auth/login" className="hover:text-white transition-colors">
+                  Customer Login
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="https://dameosai.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-white transition-colors"
+                >
+                  DameosAI
                 </a>
               </li>
             </ul>

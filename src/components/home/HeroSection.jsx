@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Star, TrendingUp, ArrowRight, Utensils, ShoppingBag, LayoutGrid } from "lucide-react";
 
 export default function HeroSection() {
@@ -34,19 +33,19 @@ export default function HeroSection() {
 
             {/* Primary CTA Buttons */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href="/pos/pos"
+              <a
+                href="#pricing"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold shadow-sm transition-all"
               >
-                <span>Launch POS Terminal</span>
+                <span>View Packages</span>
                 <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/admin/dashboard"
+              </a>
+              <a
+                href="#features"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 text-sm font-semibold shadow-xs transition-all"
               >
-                <span>Admin Portal</span>
-              </Link>
+                <span>Explore Features</span>
+              </a>
             </div>
 
             {/* Bottom-Left Dual Mini Cards (matching reference) */}
@@ -226,12 +225,9 @@ export default function HeroSection() {
                       <span className="font-semibold text-gray-900">$32.50</span>
                     </div>
                   </div>
-                  <Link
-                    href="/pos/pos"
-                    className="block w-full text-center py-1.5 rounded-lg bg-gray-900 text-white text-[10px] font-semibold"
-                  >
+                  <div className="w-full text-center py-1.5 rounded-lg bg-gray-900 text-white text-[10px] font-semibold">
                     Send to Kitchen
-                  </Link>
+                  </div>
                 </div>
               </div>
             </div>

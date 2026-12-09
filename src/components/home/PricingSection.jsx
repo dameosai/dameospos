@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { Check, Minus } from "lucide-react";
 
 const PLANS = [
@@ -12,8 +11,8 @@ const PLANS = [
     bg: "bg-[#f3f9ed]",
     badge: null,
     checkColor: "text-emerald-600",
-    ctaHref: "/pos/pos",
-    ctaLabel: "Open POS",
+    ctaHref: "mailto:hello@dameosai.com?subject=Purchase%20DameosPOS%20Starter%20Plan",
+    ctaLabel: "Choose Starter",
   },
   {
     name: "Business",
@@ -22,8 +21,8 @@ const PLANS = [
     bg: "bg-[#eef6fd]",
     badge: "Most Popular",
     checkColor: "text-sky-600",
-    ctaHref: "/kitchen/orders",
-    ctaLabel: "Open Kitchen",
+    ctaHref: "mailto:hello@dameosai.com?subject=Purchase%20DameosPOS%20Business%20Plan",
+    ctaLabel: "Choose Business",
   },
   {
     name: "Enterprise",
@@ -32,8 +31,8 @@ const PLANS = [
     bg: "bg-[#fff8eb]",
     badge: null,
     checkColor: "text-amber-600",
-    ctaHref: "/admin/dashboard",
-    ctaLabel: "Open Admin",
+    ctaHref: "mailto:hello@dameosai.com?subject=Purchase%20DameosPOS%20Enterprise%20Plan",
+    ctaLabel: "Choose Enterprise",
   },
 ];
 
@@ -130,12 +129,12 @@ export default function PricingSection() {
                   );
                 })}
               </ul>
-              <Link
+              <a
                 href={plan.ctaHref}
                 className="block w-full text-center py-2.5 rounded-full bg-gray-900 text-white text-xs font-semibold"
               >
                 {plan.ctaLabel}
-              </Link>
+              </a>
             </div>
           ))}
         </div>
@@ -195,12 +194,12 @@ export default function PricingSection() {
                 <td className="p-6 bg-[#f8f9fa]" />
                 {PLANS.map((plan) => (
                   <td key={plan.name} className={`p-6 ${plan.bg} text-center`}>
-                    <Link
+                    <a
                       href={plan.ctaHref}
                       className="inline-block px-5 py-2 rounded-full bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold transition-colors"
                     >
                       {plan.ctaLabel}
-                    </Link>
+                    </a>
                   </td>
                 ))}
               </tr>

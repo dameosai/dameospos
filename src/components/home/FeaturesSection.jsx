@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowRight, BarChart2, UtensilsCrossed } from "lucide-react";
 
 export default function FeaturesSection() {
@@ -22,23 +21,20 @@ export default function FeaturesSection() {
               Manage dine-in, takeaway, kitchen prep queues, and executive analytics from one
               cohesive workspace built for busy hospitality teams.
             </p>
-            <Link
-              href="/pos/pos"
+            <a
+              href="#pricing"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold transition-all"
             >
               <span>Learn More</span>
               <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            </a>
           </div>
         </div>
 
         {/* Two Showcase Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
           {/* Card 1: Admin Dashboard Preview */}
-          <Link
-            href="/admin/dashboard"
-            className="group rounded-3xl bg-[#f8f9fa] border border-gray-100 p-6 sm:p-8 hover:border-orange-200 hover:shadow-md transition-all flex flex-col justify-between"
-          >
+          <div className="group rounded-3xl bg-[#f8f9fa] border border-gray-100 p-6 sm:p-8 hover:border-orange-200 hover:shadow-md transition-all flex flex-col justify-between">
             {/* Visual UI Mockup */}
             <div className="bg-white rounded-2xl border border-gray-200/80 p-4 sm:p-5 shadow-xs mb-6 overflow-hidden">
               <div className="flex items-center justify-between mb-4">
@@ -120,13 +116,10 @@ export default function FeaturesSection() {
                 real time from any desktop or tablet.
               </p>
             </div>
-          </Link>
+          </div>
 
           {/* Card 2: POS & Kitchen Routing Preview */}
-          <Link
-            href="/pos/pos"
-            className="group rounded-3xl bg-[#f8f9fa] border border-gray-100 p-6 sm:p-8 hover:border-orange-200 hover:shadow-md transition-all flex flex-col justify-between"
-          >
+          <div className="group rounded-3xl bg-[#f8f9fa] border border-gray-100 p-6 sm:p-8 hover:border-orange-200 hover:shadow-md transition-all flex flex-col justify-between">
             {/* Visual UI Mockup */}
             <div className="bg-white rounded-2xl border border-gray-200/80 p-4 sm:p-5 shadow-xs mb-6 overflow-hidden">
               <div className="flex items-center justify-between mb-4">
@@ -185,7 +178,7 @@ export default function FeaturesSection() {
                 Kitchen Display System with live prep timers.
               </p>
             </div>
-          </Link>
+          </div>
         </div>
       </div>
     </section>

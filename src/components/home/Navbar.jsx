@@ -62,13 +62,13 @@ export default function Navbar() {
           >
             Sign In
           </Link>
-          <Link
-            href="/pos/pos"
+          <a
+            href="#pricing"
             className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold shadow-sm transition-all"
           >
-            <span>Open POS</span>
+            <span>Get Started</span>
             <ArrowUpRight className="w-4 h-4" />
-          </Link>
+          </a>
         </div>
 
         {/* Mobile Menu Button */}
@@ -108,13 +108,13 @@ export default function Navbar() {
             >
               Sign In
             </Link>
-            <Link
-              href="/pos/pos"
+            <a
+              href="#pricing"
               onClick={() => setMobileOpen(false)}
               className="w-full text-center px-4 py-2.5 rounded-full bg-gray-900 text-white text-sm font-semibold"
             >
-              Open POS Terminal
-            </Link>
+              Get Started
+            </a>
           </div>
         </div>
       )}
