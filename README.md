@@ -92,6 +92,12 @@ Open **[http://localhost:3000](http://localhost:3000)** in your browser to acces
 
 ---
 
+## ☁️ Deployment (Vercel)
+
+This repository includes a [`vercel.json`](./vercel.json) configured for Next.js on Vercel with baseline security headers. Connect the GitHub repository in the Vercel dashboard and deploy directly from `main`.
+
+---
+
 <div align="center">
   <sub>Crafted by <strong>Talha Abdullah Bangyal</strong> · Published by <a href="https://dameosai.com">DameosAI</a></sub>
 </div>
