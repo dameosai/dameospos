@@ -39,10 +39,10 @@ export default function Footer() {
           </Link>
 
           <a
-            href="mailto:hello@dameosai.com"
+            href="mailto:support@dameosai.com"
             className="text-sm font-medium text-gray-300 hover:text-white transition-colors"
           >
-            hello@dameosai.com
+            support@dameosai.com
           </a>
         </div>
 
@@ -155,13 +155,17 @@ export default function Footer() {
         {/* Bottom Copyright */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
           <p>
-            Copyright © 2026 DameosPOS · Built by{" "}
-            <span className="text-gray-300 font-medium">Talha Abdullah Bangyal</span>
+            Copyright © 2026 DameosPOS
           </p>
           <div className="flex items-center gap-4">
-            <Link href="/auth/login" className="hover:text-white transition-colors">
-              Staff Login
+            <Link href="/privacy" className="hover:text-white transition-colors">
+              Privacy Policy
             </Link>
+            <Link href="/terms" className="hover:text-white transition-colors">
+              Terms of Service
+            </Link>
+          </div>
+          <div className="flex items-center gap-4">
             <a
               href="https://dameosai.com"
               target="_blank"
