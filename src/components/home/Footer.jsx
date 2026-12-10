@@ -166,14 +166,14 @@ export default function Footer() {
             </Link>
           </div>
           <div className="flex items-center gap-4">
-            <a
+            <span className="text-gray-400">Powered by <a
               href="https://dameosai.com"
               target="_blank"
               rel="noreferrer"
               className="hover:text-white transition-colors"
             >
               DameosAI
-            </a>
+            </a></span>
           </div>
         </div>
       </div>
