@@ -98,16 +98,11 @@ export default function Header() {
       {/* Left Logo */}
       <div className="flex items-center gap-3">
         <Link href="/cafe-demo/kitchen/order" className="flex items-center gap-2 group">
-          {/* DameosPOS abstract black dual petal logo with dark mode inversion/adaptation */}
-          <div className="w-8 h-8 flex items-center justify-center">
-            <svg viewBox="0 0 32 32" className="w-7 h-7 text-gray-900 dark:text-emerald-400 fill-current transition-colors">
-              <path d="M12.5 4C9.5 4 7 7.5 7 12c0 3.5 1.5 6 3.8 7.3l-1.8 4.2C8.6 24.3 9.4 25 10.3 25c.3 0 .7-.1.9-.3l4.3-3.6c.5.1 1 .2 1.5.2 6 0 10-5 10-10.5C27 6.5 20.5 4 12.5 4z" opacity="0.9" />
-              <path d="M19.5 28c3 0 5.5-3.5 5.5-8 0-3.5-1.5-6-3.8-7.3l1.8-4.2c.4-.8-.4-1.5-1.3-1.5-.3 0-.7.1-.9.3l-4.3 3.6c-.5-.1-1-.2-1.5-.2-6 0-10 5-10 10.5C5 25.5 11.5 28 19.5 28z" opacity="0.6" />
-            </svg>
-          </div>
-          <span className="font-bold text-xl tracking-tight text-gray-900 dark:text-white font-sans transition-colors">
-            DameosPOS
-          </span>
+          <img
+            src="/logo/dameosai.png"
+            alt="DameosPOS"
+            className="h-9 w-auto object-contain"
+          />
         </Link>
       </div>
 
