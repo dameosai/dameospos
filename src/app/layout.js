@@ -18,6 +18,11 @@ export const metadata = {
   authors: [{ name: "Talha Abdullah Bangyal", url: "https://dameosai.com" }],
   creator: "Talha Abdullah Bangyal",
   publisher: "DameosAI",
+  icons: {
+    icon: "/logo/dameosai-favicon.jpg",
+    shortcut: "/logo/dameosai-favicon.jpg",
+    apple: "/logo/dameosai-favicon.jpg",
+  },
 };
 
 export default function RootLayout({ children }) {

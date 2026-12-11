@@ -20,18 +20,11 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow-sm">
-            <svg viewBox="0 0 32 32" className="w-5 h-5 fill-current" aria-hidden="true">
-              <path
-                d="M12.5 4C9.5 4 7 7.5 7 12c0 3.5 1.5 6 3.8 7.3l-1.8 4.2C8.6 24.3 9.4 25 10.3 25c.3 0 .7-.1.9-.3l4.3-3.6c.5.1 1 .2 1.5.2 6 0 10-5 10-10.5C27 6.5 20.5 4 12.5 4z"
-                opacity="0.95"
-              />
-              <path
-                d="M19.5 28c3 0 5.5-3.5 5.5-8 0-3.5-1.5-6-3.8-7.3l1.8-4.2c.4-.8-.4-1.5-1.3-1.5-.3 0-.7.1-.9.3l-4.3 3.6c-.5-.1-1-.2-1.5-.2-6 0-10 5-10 10.5C5 25.5 11.5 28 19.5 28z"
-                opacity="0.65"
-              />
-            </svg>
-          </div>
+          <img
+            src="/logo/dameosai.png"
+            alt="DameosPOS Logo"
+            className="w-9 h-9 rounded-xl object-contain shadow-sm"
+          />
           <span className="font-bold text-lg tracking-tight text-gray-900">
             Dameos<span className="text-orange-500">POS</span>
           </span>
