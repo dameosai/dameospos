@@ -59,7 +59,7 @@ export default function HeroSection() {
                     +18.4%
                   </span>
                 </div>
-                <div className="text-xl font-bold text-gray-900">$1,402</div>
+                <div className="text-xl font-bold text-gray-900">PKR 390,000</div>
                 <svg viewBox="0 0 180 44" className="w-full h-10 mt-2" aria-hidden="true">
                   <defs>
                     <linearGradient id="heroSpark" x1="0" y1="0" x2="0" y2="1">
@@ -157,7 +157,7 @@ export default function HeroSection() {
                       </div>
                       <div className="bg-white rounded-xl p-3 border border-gray-100 shadow-2xs">
                         <div className="text-[10px] text-gray-400">Total Sales</div>
-                        <div className="text-lg sm:text-xl font-bold text-gray-900 mt-0.5">$1,402</div>
+                        <div className="text-lg sm:text-xl font-bold text-gray-900 mt-0.5">PKR 390,000</div>
                         <div className="text-[10px] text-emerald-600 font-medium">+18% vs avg</div>
                       </div>
                       <div className="bg-white rounded-xl p-3 border border-gray-100 shadow-2xs">
@@ -213,16 +213,16 @@ export default function HeroSection() {
                   </div>
                   <div className="rounded-xl bg-orange-50/70 p-2.5">
                     <div className="text-[10px] text-gray-500">Order #1042 · Table 06</div>
-                    <div className="text-base font-extrabold text-gray-900 mt-0.5">$84.50</div>
+                    <div className="text-base font-extrabold text-gray-900 mt-0.5">PKR 23,500</div>
                   </div>
                   <div className="space-y-1.5 text-[10px] text-gray-600">
                     <div className="flex justify-between">
                       <span>2× Matcha Bowl</span>
-                      <span className="font-semibold text-gray-900">$28.00</span>
+                      <span className="font-semibold text-gray-900">PKR 7,800</span>
                     </div>
                     <div className="flex justify-between">
                       <span>1× Grilled Salmon</span>
-                      <span className="font-semibold text-gray-900">$32.50</span>
+                      <span className="font-semibold text-gray-900">PKR 9,000</span>
                     </div>
                   </div>
                   <div className="w-full text-center py-1.5 rounded-lg bg-gray-900 text-white text-[10px] font-semibold">

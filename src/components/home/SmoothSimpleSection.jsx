@@ -53,15 +53,15 @@ export default function SmoothSimpleSection() {
               <div className="grid grid-cols-3 gap-3 mb-6">
                 <div className="rounded-2xl bg-[#f8f9fa] p-3">
                   <div className="text-[10px] text-gray-400">Lunch Shift</div>
-                  <div className="text-base sm:text-lg font-extrabold text-gray-900">$1,402</div>
+                  <div className="text-base sm:text-lg font-extrabold text-gray-900">PKR 390,000</div>
                 </div>
                 <div className="rounded-2xl bg-[#f8f9fa] p-3">
                   <div className="text-[10px] text-gray-400">Dinner Shift</div>
-                  <div className="text-base sm:text-lg font-extrabold text-gray-900">$2,840</div>
+                  <div className="text-base sm:text-lg font-extrabold text-gray-900">PKR 790,000</div>
                 </div>
                 <div className="rounded-2xl bg-[#f8f9fa] p-3">
                   <div className="text-[10px] text-gray-400">Takeaway</div>
-                  <div className="text-base sm:text-lg font-extrabold text-gray-900">$960</div>
+                  <div className="text-base sm:text-lg font-extrabold text-gray-900">PKR 267,000</div>
                 </div>
               </div>
 

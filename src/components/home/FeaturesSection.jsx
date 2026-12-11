@@ -135,10 +135,10 @@ export default function FeaturesSection() {
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                 <div className="sm:col-span-7 grid grid-cols-2 gap-2">
                   {[
-                    { name: "Avocado Bowl", price: "$14.00", tag: "Popular" },
-                    { name: "Herb Salmon", price: "$24.50", tag: "Chef Pick" },
-                    { name: "Matcha Latte", price: "$6.50", tag: "Drink" },
-                    { name: "Truffle Fries", price: "$9.00", tag: "Side" },
+                    { name: "Avocado Bowl", price: "PKR 3,900", tag: "Popular" },
+                    { name: "Herb Salmon", price: "PKR 6,800", tag: "Chef Pick" },
+                    { name: "Matcha Latte", price: "PKR 1,800", tag: "Drink" },
+                    { name: "Truffle Fries", price: "PKR 2,500", tag: "Side" },
                   ].map((dish) => (
                     <div
                       key={dish.name}
@@ -163,7 +163,7 @@ export default function FeaturesSection() {
                   </div>
                   <div className="pt-2 border-t border-gray-800 flex items-center justify-between">
                     <span className="text-[10px] text-gray-400">Total</span>
-                    <span className="text-sm font-extrabold">$45.00</span>
+                    <span className="text-sm font-extrabold">PKR 12,500</span>
                   </div>
                 </div>
               </div>

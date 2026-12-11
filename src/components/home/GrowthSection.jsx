@@ -104,7 +104,7 @@ export default function GrowthSection() {
                     <div className="text-xs text-gray-400">Gross order volume by day</div>
                   </div>
                   <span className="text-xs font-semibold text-orange-600 bg-orange-50 px-3 py-1 rounded-full">
-                    +$12,480
+                    +PKR 3,470,000
                   </span>
                 </div>
 
