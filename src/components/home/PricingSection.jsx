@@ -6,8 +6,8 @@ import { Check, Minus } from "lucide-react";
 const PLANS = [
   {
     name: "Starter",
-    monthly: 20,
-    yearly: 16,
+    monthly: 5500,
+    yearly: 4400,
     bg: "bg-[#f3f9ed]",
     badge: null,
     checkColor: "text-emerald-600",
@@ -16,8 +16,8 @@ const PLANS = [
   },
   {
     name: "Business",
-    monthly: 30,
-    yearly: 24,
+    monthly: 8500,
+    yearly: 6800,
     bg: "bg-[#eef6fd]",
     badge: "Most Popular",
     checkColor: "text-sky-600",
@@ -26,8 +26,8 @@ const PLANS = [
   },
   {
     name: "Enterprise",
-    monthly: 50,
-    yearly: 40,
+    monthly: 14000,
+    yearly: 11200,
     bg: "bg-[#fff8eb]",
     badge: null,
     checkColor: "text-amber-600",
@@ -108,7 +108,7 @@ export default function PricingSection() {
               </div>
               <div className="flex items-baseline gap-1">
                 <span className="text-3xl font-extrabold text-gray-900">
-                  ${annual ? plan.yearly : plan.monthly}
+                  PKR {(annual ? plan.yearly : plan.monthly).toLocaleString("en-US")}
                 </span>
                 <span className="text-xs text-gray-500">/month</span>
               </div>
@@ -160,7 +160,7 @@ export default function PricingSection() {
                     <div className="text-sm font-bold text-gray-800">{plan.name}</div>
                     <div className="mt-3 flex items-baseline justify-center gap-1">
                       <span className="text-3xl font-extrabold text-gray-900">
-                        ${annual ? plan.yearly : plan.monthly}
+                        PKR {(annual ? plan.yearly : plan.monthly).toLocaleString("en-US")}
                       </span>
                       <span className="text-xs font-medium text-gray-500">/month</span>
                     </div>
