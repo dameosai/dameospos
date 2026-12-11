@@ -64,52 +64,37 @@ export default function Footer() {
           </div>
 
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">Navigation</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">Products</h3>
             <ul className="space-y-2 text-sm text-gray-500">
               <li>
-                <a href="#top" className="hover:text-orange-600 transition-colors">
-                  Home
-                </a>
+                <Link href="/#features" className="hover:text-orange-600 transition-colors">
+                  POS (for Cafe)
+                </Link>
               </li>
               <li>
-                <a href="#features" className="hover:text-orange-600 transition-colors">
-                  Features
-                </a>
-              </li>
-              <li>
-                <a href="#workflow" className="hover:text-orange-600 transition-colors">
-                  Workflow
-                </a>
-              </li>
-              <li>
-                <a href="#faq" className="hover:text-orange-600 transition-colors">
-                  FAQ
-                </a>
-              </li>
-              <li>
-                <a href="#pricing" className="hover:text-orange-600 transition-colors">
-                  Pricing
-                </a>
+                <Link href="/#pricing" className="hover:text-orange-600 transition-colors">
+                  POS (for General Store)
+                </Link>
               </li>
             </ul>
           </div>
 
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">About Us</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">Useful Links</h3>
             <ul className="space-y-2 text-sm text-gray-500">
               <li>
-                <a href="#pricing" className="hover:text-orange-600 transition-colors">
-                  Get Started
+                <Link href="/#workflow" className="hover:text-orange-600 transition-colors">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <a href="mailto:support@dameosai.com" className="hover:text-orange-600 transition-colors">
+                  Contact
                 </a>
               </li>
               <li>
-                <a href="mailto:hello@dameosai.com" className="hover:text-orange-600 transition-colors">
-                  Contact Sales
-                </a>
-              </li>
-              <li>
-                <Link href="/auth/login" className="hover:text-orange-600 transition-colors">
-                  Customer Login
+                <Link href="/#faq" className="hover:text-orange-600 transition-colors">
+                  Blogs
                 </Link>
               </li>
               <li>
@@ -119,7 +104,7 @@ export default function Footer() {
                   rel="noreferrer"
                   className="hover:text-orange-600 transition-colors"
                 >
-                  DameosAI
+                  Companies
                 </a>
               </li>
             </ul>

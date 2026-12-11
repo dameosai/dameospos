@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 
 const NAV_LINKS = [
@@ -13,8 +14,24 @@ const NAV_LINKS = [
   { label: "Pricing", href: "#pricing" },
 ];
 
+const POLICY_NAV_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Privacy Policy", href: "/policies/privacy" },
+  { label: "Terms & Conditions", href: "/policies/terms" },
+  { label: "Cookie Policy", href: "/policies/cookies" },
+  { label: "Privacy Request", href: "/policies/privacy-request" },
+];
+
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
+  const isPoliciesPage = pathname?.startsWith("/policies");
+  const links = isPoliciesPage
+    ? POLICY_NAV_LINKS.map((item) => ({
+        ...item,
+        active: item.href === pathname,
+      }))
+    : NAV_LINKS;
 
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-[#fff8f4]/85 border-b border-orange-100/70">
@@ -35,8 +52,8 @@ export default function Navbar() {
           className="hidden md:flex items-center gap-1.5"
           aria-label="Primary Navigation"
         >
-          {NAV_LINKS.map((item) => (
-            <a
+          {links.map((item) => (
+            <Link
               key={item.label}
               href={item.href}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
@@ -46,7 +63,7 @@ export default function Navbar() {
               }`}
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -88,8 +105,8 @@ export default function Navbar() {
       {/* Mobile Dropdown */}
       {mobileOpen && (
         <div className="md:hidden border-t border-orange-100 bg-white px-4 py-4 space-y-2 shadow-lg">
-          {NAV_LINKS.map((item) => (
-            <a
+          {links.map((item) => (
+            <Link
               key={item.label}
               href={item.href}
               onClick={() => setMobileOpen(false)}
@@ -100,7 +117,7 @@ export default function Navbar() {
               }`}
             >
               {item.label}
-            </a>
+            </Link>
           ))}
           <div className="pt-3 border-t border-gray-100 flex flex-col gap-2">
             <Link
