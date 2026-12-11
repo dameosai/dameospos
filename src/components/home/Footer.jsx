@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 
 export default function Footer() {
@@ -20,15 +21,14 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-10 border-b border-white/10">
-          <Link href="/" className="flex items-center gap-2.5">
-            <img
-              src="/logo/dameosai.png"
-              alt="DameosPOS Logo"
-              className="w-9 h-9 rounded-xl object-contain"
+          <Link href="/" aria-label="DameosPOS home" className="flex w-full items-center">
+            <Image
+              src="/logo/dameosai.jpg"
+              alt="DameosPOS"
+              width={140}
+              height={36}
+              className="h-9 w-auto object-contain"
             />
-            <span className="font-bold text-lg text-white">
-              Dameos<span className="text-orange-500">POS</span>
-            </span>
           </Link>
 
           <a

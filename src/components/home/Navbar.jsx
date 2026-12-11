@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 
 const NAV_LINKS = [
@@ -20,18 +21,20 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <img
-            src="/logo/dameosai.png"
-            alt="DameosPOS Logo"
-            className="w-9 h-9 rounded-xl object-contain shadow-sm"
+          <Image
+            src="/logo/dameosai.jpg"
+            alt="DameosPOS"
+            width={140}
+            height={36}
+            className="h-9 w-auto object-contain"
           />
-          <span className="font-bold text-lg tracking-tight text-gray-900">
-            Dameos<span className="text-orange-500">POS</span>
-          </span>
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-1.5" aria-label="Primary Navigation">
+        <nav
+          className="hidden md:flex items-center gap-1.5"
+          aria-label="Primary Navigation"
+        >
           {NAV_LINKS.map((item) => (
             <a
               key={item.label}
@@ -69,10 +72,16 @@ export default function Navbar() {
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           className="md:hidden p-2 rounded-xl text-gray-700 hover:bg-white/80 border border-gray-200/80"
-          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-label={
+            mobileOpen ? "Close navigation menu" : "Open navigation menu"
+          }
           aria-expanded={mobileOpen}
         >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {mobileOpen ? (
+            <X className="w-5 h-5" />
+          ) : (
+            <Menu className="w-5 h-5" />
+          )}
         </button>
       </div>
 
