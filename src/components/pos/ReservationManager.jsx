@@ -263,7 +263,7 @@ export default function ReservationManager() {
                           {table.currentGuest}
                         </span>
                         <Link
-                          href={`/pos/pos?table=${encodeURIComponent(table.name)}&customer=${encodeURIComponent(
+                          href={`/cafe-demo/pos/pos?table=${encodeURIComponent(table.name)}&customer=${encodeURIComponent(
                             table.currentGuest || ""
                           )}`}
                           className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#254d38] dark:text-emerald-400 hover:underline"
@@ -283,7 +283,7 @@ export default function ReservationManager() {
                       <div className="flex items-center justify-between text-gray-400 dark:text-gray-500">
                         <span className="text-[11px]">Ready for walk-in</span>
                         <Link
-                          href={`/pos/pos?table=${encodeURIComponent(table.name)}`}
+                          href={`/cafe-demo/pos/pos?table=${encodeURIComponent(table.name)}`}
                           className="text-[11px] font-semibold text-[#254d38] dark:text-emerald-400 hover:underline"
                         >
                           Seat & Order
@@ -379,7 +379,7 @@ export default function ReservationManager() {
                       </button>
                     )}
                     <Link
-                      href={`/pos/pos?table=${encodeURIComponent(res.table)}&customer=${encodeURIComponent(
+                      href={`/cafe-demo/pos/pos?table=${encodeURIComponent(res.table)}&customer=${encodeURIComponent(
                         res.guestName
                       )}`}
                       className="flex items-center gap-1 px-3 py-1 bg-[#254d38] hover:bg-[#1c3c2b] dark:bg-[#2e6247] dark:hover:bg-[#254d38] text-white rounded-lg text-xs font-semibold transition shadow-2xs"

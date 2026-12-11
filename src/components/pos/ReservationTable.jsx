@@ -853,7 +853,7 @@ export default function ReservationTable({ onSelectReservation }) {
                       {/* Direct link to POS terminal (only shown once guests are Seated) */}
                       {res.status === "Seated" && (
                         <Link
-                          href={`/pos/pos?table=${encodeURIComponent(
+                          href={`/cafe-demo/pos/pos?table=${encodeURIComponent(
                             res.table
                           )}&customer=${encodeURIComponent(res.guestName)}`}
                           className="inline-flex items-center gap-1 px-3 py-1 bg-[#254d38] dark:bg-[#2b5840] hover:bg-[#1c3c2b] dark:hover:bg-[#33684c] text-white rounded-lg text-[11px] font-semibold transition shadow-2xs cursor-pointer"
