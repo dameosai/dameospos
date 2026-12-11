@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Mail, Phone } from "lucide-react";
 import { Icon } from "@iconify/react";
 
 export default function Footer() {
@@ -22,7 +22,11 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-10 border-b border-gray-200">
-          <Link href="/" aria-label="DameosPOS home" className="flex w-full items-center">
+          <Link
+            href="/"
+            aria-label="DameosPOS home"
+            className="flex w-full items-center"
+          >
             <Image
               src="/logo/dameosai.png"
               alt="DameosPOS"
@@ -32,47 +36,126 @@ export default function Footer() {
             />
           </Link>
 
-          <a
-            href="mailto:support@dameosai.com"
-            className="text-sm font-medium text-gray-600 hover:text-orange-600 transition-colors"
-          >
-            support@dameosai.com
-          </a>
+          <div className="flex items-center gap-3">
+            {/* Email */}
+            <a
+              href="mailto:support@dameosai.com"
+              aria-label="Email support"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-colors hover:bg-orange-500 hover:text-white"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+            </a>
+
+            {/* Call */}
+            <a
+              href="tel:+92"
+              aria-label="Call support"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-colors hover:bg-orange-500 hover:text-white"
+            >
+              <Phone className="h-4 w-4" aria-hidden="true" />
+            </a>
+
+            {/* WhatsApp */}
+            <a
+              href="https://wa.me/92"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp support"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-colors hover:bg-orange-500 hover:text-white"
+            >
+              <Icon
+                icon="simple-icons:whatsapp"
+                className="h-4 w-4"
+                aria-hidden="true"
+              />
+            </a>
+          </div>
         </div>
 
         {/* Main Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 py-12 border-b border-gray-200">
           <div className="lg:col-span-4 space-y-3">
             <p className="text-sm text-gray-500 leading-relaxed max-w-xs">
-              Operations made simple, service made smarter — unifying POS ordering, kitchen
-              coordination, and dining analytics.
+              Operations made simple, service made smarter — unifying POS
+              ordering, kitchen coordination, and dining analytics.
             </p>
-            <div className="flex items-center gap-3 pt-2" aria-label="Social media">
-              <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook" className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-black transition-colors hover:bg-black hover:text-white">
-                <Icon icon="simple-icons:facebook" className="h-4 w-4" aria-hidden="true" />
+            <div
+              className="flex items-center gap-3 pt-2"
+              aria-label="Social media"
+            >
+              <a
+                href="https://facebook.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Facebook"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-black transition-colors hover:bg-black hover:text-white"
+              >
+                <Icon
+                  icon="simple-icons:facebook"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                />
               </a>
-              <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram" className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-black transition-colors hover:bg-black hover:text-white">
-                <Icon icon="simple-icons:instagram" className="h-4 w-4" aria-hidden="true" />
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Instagram"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-black transition-colors hover:bg-black hover:text-white"
+              >
+                <Icon
+                  icon="simple-icons:instagram"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                />
               </a>
-              <a href="https://youtube.com" target="_blank" rel="noreferrer" aria-label="YouTube" className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-black transition-colors hover:bg-black hover:text-white">
-                <Icon icon="simple-icons:youtube" className="h-4 w-4" aria-hidden="true" />
+              <a
+                href="https://youtube.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="YouTube"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-black transition-colors hover:bg-black hover:text-white"
+              >
+                <Icon
+                  icon="simple-icons:youtube"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                />
               </a>
-              <a href="https://tiktok.com" target="_blank" rel="noreferrer" aria-label="TikTok" className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-black transition-colors hover:bg-black hover:text-white">
-                <Icon icon="simple-icons:tiktok" className="h-4 w-4" aria-hidden="true" />
+              <a
+                href="https://tiktok.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="TikTok"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-black transition-colors hover:bg-black hover:text-white"
+              >
+                <Icon
+                  icon="simple-icons:tiktok"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                />
               </a>
             </div>
           </div>
 
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">Products</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">
+              Products
+            </h3>
             <ul className="space-y-2 text-sm text-gray-500">
               <li>
-                <Link href="/cafe-demo/auth/login" className="hover:text-orange-600 transition-colors">
+                <Link
+                  href="/cafe-demo/auth/login"
+                  className="hover:text-orange-600 transition-colors"
+                >
                   POS (Cafe)
                 </Link>
               </li>
               <li>
-                <Link href="/#pricing" className="hover:text-orange-600 transition-colors">
+                <Link
+                  href="/#pricing"
+                  className="hover:text-orange-600 transition-colors"
+                >
                   POS (General Store)
                 </Link>
               </li>
@@ -80,20 +163,31 @@ export default function Footer() {
           </div>
 
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">Useful Links</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">
+              Useful Links
+            </h3>
             <ul className="space-y-2 text-sm text-gray-500">
               <li>
-                <Link href="/pages/about-us" className="hover:text-orange-600 transition-colors">
+                <Link
+                  href="/pages/about-us"
+                  className="hover:text-orange-600 transition-colors"
+                >
                   About Us
                 </Link>
               </li>
               <li>
-                <Link href="/pages/contact" className="hover:text-orange-600 transition-colors">
+                <Link
+                  href="/pages/contact"
+                  className="hover:text-orange-600 transition-colors"
+                >
                   Contact
                 </Link>
               </li>
               <li>
-                <Link href="/pages/blogs" className="hover:text-orange-600 transition-colors">
+                <Link
+                  href="/pages/blogs"
+                  className="hover:text-orange-600 transition-colors"
+                >
                   Blogs
                 </Link>
               </li>
@@ -117,7 +211,10 @@ export default function Footer() {
             <p className="text-xs text-gray-500">
               Stay updated with the latest product releases and dining ops tips.
             </p>
-            <form onSubmit={handleSubmit} className="flex items-center gap-2 pt-1">
+            <form
+              onSubmit={handleSubmit}
+              className="flex items-center gap-2 pt-1"
+            >
               <input
                 type="email"
                 value={email}
@@ -154,28 +251,43 @@ export default function Footer() {
             </Link>
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            <Link href="/policies/privacy" className="hover:text-orange-600 transition-colors">
+            <Link
+              href="/policies/privacy"
+              className="hover:text-orange-600 transition-colors"
+            >
               Privacy Policy
             </Link>
-            <Link href="/policies/terms" className="hover:text-orange-600 transition-colors">
+            <Link
+              href="/policies/terms"
+              className="hover:text-orange-600 transition-colors"
+            >
               Terms &amp; Conditions
             </Link>
-            <Link href="/policies/cookies" className="hover:text-orange-600 transition-colors">
+            <Link
+              href="/policies/cookies"
+              className="hover:text-orange-600 transition-colors"
+            >
               Cookie Policy
             </Link>
-            <Link href="/policies/privacy-request" className="hover:text-orange-600 transition-colors">
+            <Link
+              href="/policies/privacy-request"
+              className="hover:text-orange-600 transition-colors"
+            >
               Data Deletion / Privacy Request
             </Link>
           </div>
           <div className="flex items-center gap-4">
-            <span className="text-gray-500">Powered by <a
-              href="https://dameosai.com"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-orange-600 transition-colors"
-            >
-              DameosAI
-            </a></span>
+            <span className="text-gray-500">
+              Powered by{" "}
+              <a
+                href="https://dameosai.com"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-orange-600 transition-colors"
+              >
+                DameosAI
+              </a>
+            </span>
           </div>
         </div>
       </div>
