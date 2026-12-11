@@ -20,7 +20,7 @@ export default function Footer() {
     <footer className="bg-white text-gray-600 border-t border-gray-200 pt-14 pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Row */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-10 border-b border-white/10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-10 border-b border-gray-200">
           <Link href="/" aria-label="DameosPOS home" className="flex w-full items-center">
             <Image
               src="/logo/dameosai.png"
@@ -33,46 +33,46 @@ export default function Footer() {
 
           <a
             href="mailto:support@dameosai.com"
-            className="text-sm font-medium text-gray-300 hover:text-white transition-colors"
+            className="text-sm font-medium text-gray-600 hover:text-orange-600 transition-colors"
           >
             support@dameosai.com
           </a>
         </div>
 
         {/* Main Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 py-12 border-b border-white/10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 py-12 border-b border-gray-200">
           <div className="lg:col-span-4 space-y-3">
-            <p className="text-sm text-gray-400 leading-relaxed max-w-xs">
+            <p className="text-sm text-gray-500 leading-relaxed max-w-xs">
               Operations made simple, service made smarter — unifying POS ordering, kitchen
               coordination, and dining analytics.
             </p>
           </div>
 
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-white">Navigation</h3>
-            <ul className="space-y-2 text-sm text-gray-400">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">Navigation</h3>
+            <ul className="space-y-2 text-sm text-gray-500">
               <li>
-                <a href="#top" className="hover:text-white transition-colors">
+                <a href="#top" className="hover:text-orange-600 transition-colors">
                   Home
                 </a>
               </li>
               <li>
-                <a href="#features" className="hover:text-white transition-colors">
+                <a href="#features" className="hover:text-orange-600 transition-colors">
                   Features
                 </a>
               </li>
               <li>
-                <a href="#workflow" className="hover:text-white transition-colors">
+                <a href="#workflow" className="hover:text-orange-600 transition-colors">
                   Workflow
                 </a>
               </li>
               <li>
-                <a href="#faq" className="hover:text-white transition-colors">
+                <a href="#faq" className="hover:text-orange-600 transition-colors">
                   FAQ
                 </a>
               </li>
               <li>
-                <a href="#pricing" className="hover:text-white transition-colors">
+                <a href="#pricing" className="hover:text-orange-600 transition-colors">
                   Pricing
                 </a>
               </li>
@@ -80,20 +80,20 @@ export default function Footer() {
           </div>
 
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-white">About Us</h3>
-            <ul className="space-y-2 text-sm text-gray-400">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">About Us</h3>
+            <ul className="space-y-2 text-sm text-gray-500">
               <li>
-                <a href="#pricing" className="hover:text-white transition-colors">
+                <a href="#pricing" className="hover:text-orange-600 transition-colors">
                   Get Started
                 </a>
               </li>
               <li>
-                <a href="mailto:hello@dameosai.com" className="hover:text-white transition-colors">
+                <a href="mailto:hello@dameosai.com" className="hover:text-orange-600 transition-colors">
                   Contact Sales
                 </a>
               </li>
               <li>
-                <Link href="/auth/login" className="hover:text-white transition-colors">
+                <Link href="/auth/login" className="hover:text-orange-600 transition-colors">
                   Customer Login
                 </Link>
               </li>
@@ -102,7 +102,7 @@ export default function Footer() {
                   href="https://dameosai.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-orange-600 transition-colors"
                 >
                   DameosAI
                 </a>
@@ -111,10 +111,10 @@ export default function Footer() {
           </div>
 
           <div className="lg:col-span-4 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">
               Subscribe Newsletter
             </h3>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-500">
               Stay updated with the latest product releases and dining ops tips.
             </p>
             <form onSubmit={handleSubmit} className="flex items-center gap-2 pt-1">
@@ -127,7 +127,7 @@ export default function Footer() {
                 }}
                 placeholder="Email address"
                 aria-label="Email address"
-                className="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-orange-500"
+                className="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-orange-500"
               />
               <button
                 type="submit"
@@ -138,7 +138,7 @@ export default function Footer() {
               </button>
             </form>
             {subscribed && (
-              <p className="text-xs text-emerald-400">
+              <p className="text-xs text-emerald-600">
                 Thanks for subscribing to DameosPOS updates.
               </p>
             )}
@@ -151,19 +151,19 @@ export default function Footer() {
             Copyright © 2026 DameosPOS
           </p>
           <div className="flex items-center gap-4">
-            <Link href="/privacy" className="hover:text-white transition-colors">
+            <Link href="/privacy" className="hover:text-orange-600 transition-colors">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-white transition-colors">
+            <Link href="/terms" className="hover:text-orange-600 transition-colors">
               Terms of Service
             </Link>
           </div>
           <div className="flex items-center gap-4">
-            <span className="text-gray-400">Powered by <a
+            <span className="text-gray-500">Powered by <a
               href="https://dameosai.com"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-white transition-colors"
+              className="hover:text-orange-600 transition-colors"
             >
               DameosAI
             </a></span>
