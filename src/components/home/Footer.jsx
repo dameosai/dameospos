@@ -148,14 +148,23 @@ export default function Footer() {
         {/* Bottom Copyright */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
           <p>
-            Copyright © 2026 DameosPOS
+            Copyright &copy; {new Date().getFullYear()}{" "}
+            <Link href="/" className="hover:text-orange-600 transition-colors">
+              DameosPOS
+            </Link>
           </p>
-          <div className="flex items-center gap-4">
-            <Link href="/privacy" className="hover:text-orange-600 transition-colors">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <Link href="/policies/privacy" className="hover:text-orange-600 transition-colors">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-orange-600 transition-colors">
-              Terms of Service
+            <Link href="/policies/terms" className="hover:text-orange-600 transition-colors">
+              Terms &amp; Conditions
+            </Link>
+            <Link href="/policies/cookies" className="hover:text-orange-600 transition-colors">
+              Cookie Policy
+            </Link>
+            <Link href="/policies/privacy-request" className="hover:text-orange-600 transition-colors">
+              Data Deletion / Privacy Request
             </Link>
           </div>
           <div className="flex items-center gap-4">
