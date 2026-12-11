@@ -83,17 +83,17 @@ export default function Footer() {
             <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">Useful Links</h3>
             <ul className="space-y-2 text-sm text-gray-500">
               <li>
-                <Link href="/#workflow" className="hover:text-orange-600 transition-colors">
+                <Link href="/pages/about-us" className="hover:text-orange-600 transition-colors">
                   About Us
                 </Link>
               </li>
               <li>
-                <a href="mailto:support@dameosai.com" className="hover:text-orange-600 transition-colors">
+                <Link href="/pages/contact" className="hover:text-orange-600 transition-colors">
                   Contact
-                </a>
+                </Link>
               </li>
               <li>
-                <Link href="/#faq" className="hover:text-orange-600 transition-colors">
+                <Link href="/pages/blogs" className="hover:text-orange-600 transition-colors">
                   Blogs
                 </Link>
               </li>

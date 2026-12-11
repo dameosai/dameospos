@@ -22,16 +22,34 @@ const POLICY_NAV_LINKS = [
   { label: "Privacy Request", href: "/policies/privacy-request" },
 ];
 
+const PAGES_NAV_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/pages/about-us" },
+  { label: "Contact", href: "/pages/contact" },
+  { label: "Blogs", href: "/pages/blogs" },
+];
+
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const isPoliciesPage = pathname?.startsWith("/policies");
+  const isPagesRoute = pathname?.startsWith("/pages");
   const links = isPoliciesPage
     ? POLICY_NAV_LINKS.map((item) => ({
         ...item,
         active: item.href === pathname,
       }))
-    : NAV_LINKS;
+    : isPagesRoute
+      ? PAGES_NAV_LINKS.map((item) => ({
+          ...item,
+          active:
+            item.href === pathname ||
+            (item.href === "/pages/blogs" &&
+              pathname !== "/pages/about-us" &&
+              pathname !== "/pages/contact" &&
+              pathname !== "/"),
+        }))
+      : NAV_LINKS;
 
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-[#fff8f4]/85 border-b border-orange-100/70">
