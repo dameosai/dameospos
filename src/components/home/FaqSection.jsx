@@ -64,7 +64,7 @@ export default function FaqSection() {
 
   return (
     <section id="faq" className="bg-[#f8f9fa] py-16 sm:py-24">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white rounded-3xl border border-gray-200/70 p-6 sm:p-10 lg:p-12 shadow-xs">
           {/* Header */}
           <div className="text-center space-y-3 mb-8">
