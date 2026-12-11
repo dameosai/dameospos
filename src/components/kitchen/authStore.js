@@ -2,10 +2,10 @@
 
 import { verifyUserAccountActive } from "@/components/admin/usersStore";
 
-const STORAGE_PIN_KEY = "sajiwa_pos_agent_pin";
-const STORAGE_PASSWORD_KEY = "sajiwa_pos_agent_password";
-const STORAGE_2FA_KEY = "sajiwa_pos_agent_2fa";
-const STORAGE_AUTH_STATUS_KEY = "sajiwa_pos_auth_status"; // "authenticated" | "locked" | "logged_out"
+const STORAGE_PIN_KEY = "DameosPOS_pos_agent_pin";
+const STORAGE_PASSWORD_KEY = "DameosPOS_pos_agent_password";
+const STORAGE_2FA_KEY = "DameosPOS_pos_agent_2fa";
+const STORAGE_AUTH_STATUS_KEY = "DameosPOS_pos_auth_status"; // "authenticated" | "locked" | "logged_out"
 
 export const DEFAULT_AGENT_USERNAME = "angelina";
 export const DEFAULT_AGENT_PIN = "1234";
@@ -26,7 +26,7 @@ export function getStoredPin() {
 export function setStoredPin(newPin) {
   if (typeof window === "undefined") return;
   localStorage.setItem(STORAGE_PIN_KEY, newPin.trim());
-  window.dispatchEvent(new Event("sajiwa_pos_auth_updated"));
+  window.dispatchEvent(new Event("DameosPOS_pos_auth_updated"));
 }
 
 /**
@@ -44,7 +44,7 @@ export function getStoredPassword() {
 export function setStoredPassword(newPassword) {
   if (typeof window === "undefined") return;
   localStorage.setItem(STORAGE_PASSWORD_KEY, newPassword);
-  window.dispatchEvent(new Event("sajiwa_pos_auth_updated"));
+  window.dispatchEvent(new Event("DameosPOS_pos_auth_updated"));
 }
 
 /**
@@ -74,7 +74,7 @@ export function getStoredTwoFactor() {
 export function setStoredTwoFactor(settings) {
   if (typeof window === "undefined") return;
   localStorage.setItem(STORAGE_2FA_KEY, JSON.stringify(settings));
-  window.dispatchEvent(new Event("sajiwa_pos_auth_updated"));
+  window.dispatchEvent(new Event("DameosPOS_pos_auth_updated"));
 }
 
 /**
@@ -91,7 +91,7 @@ export function getAuthStatus() {
 export function setAuthStatus(status) {
   if (typeof window === "undefined") return;
   localStorage.setItem(STORAGE_AUTH_STATUS_KEY, status);
-  window.dispatchEvent(new Event("sajiwa_pos_auth_updated"));
+  window.dispatchEvent(new Event("DameosPOS_pos_auth_updated"));
 }
 
 /**

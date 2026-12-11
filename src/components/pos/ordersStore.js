@@ -251,9 +251,9 @@ export const INITIAL_NOTIFICATIONS = [
   },
 ];
 
-const STORAGE_ORDERS_KEY = "sajiwa_pos_agent_orders";
-const STORAGE_HISTORY_KEY = "sajiwa_pos_agent_history";
-const STORAGE_NOTIF_KEY = "sajiwa_pos_notifications";
+const STORAGE_ORDERS_KEY = "DameosPOS_pos_agent_orders";
+const STORAGE_HISTORY_KEY = "DameosPOS_pos_agent_history";
+const STORAGE_NOTIF_KEY = "DameosPOS_pos_notifications";
 
 // Helpers to load / save orders (auto-migrates old ORD-* cached entries to 6-char Order ID + Receipt no.)
 export function getStoredAgentOrders() {
@@ -371,7 +371,7 @@ export function markAllNotificationsAsRead() {
   const notifs = getStoredNotifications();
   const updated = notifs.map((n) => ({ ...n, isRead: true }));
   localStorage.setItem(STORAGE_NOTIF_KEY, JSON.stringify(updated));
-  window.dispatchEvent(new Event("sajiwa_pos_data_updated"));
+  window.dispatchEvent(new Event("DameosPOS_pos_data_updated"));
 }
 
 export function markNotificationAsRead(id) {
@@ -379,7 +379,7 @@ export function markNotificationAsRead(id) {
   const notifs = getStoredNotifications();
   const updated = notifs.map((n) => (n.id === id ? { ...n, isRead: true } : n));
   localStorage.setItem(STORAGE_NOTIF_KEY, JSON.stringify(updated));
-  window.dispatchEvent(new Event("sajiwa_pos_data_updated"));
+  window.dispatchEvent(new Event("DameosPOS_pos_data_updated"));
 }
 
 /**
@@ -417,7 +417,7 @@ export function cancelOrderAndGenerateHistory(orderId, reason = "Cancelled by PO
 
   // Sync Cancelled status & timestamp to kitchen orders store
   try {
-    const KITCHEN_ORDERS_KEY = "sajiwa_kitchen_orders";
+    const KITCHEN_ORDERS_KEY = "DameosPOS_kitchen_orders";
     const rawKitchen = localStorage.getItem(KITCHEN_ORDERS_KEY);
     if (rawKitchen) {
       const kitchenOrders = JSON.parse(rawKitchen);
@@ -498,7 +498,7 @@ export function cancelOrderAndGenerateHistory(orderId, reason = "Cancelled by PO
     localStorage.setItem(STORAGE_NOTIF_KEY, JSON.stringify([newCancellationNotif, ...currentNotifs]));
     
     // Dispatch custom event for real-time tab synchronization
-    window.dispatchEvent(new Event("sajiwa_pos_data_updated"));
+    window.dispatchEvent(new Event("DameosPOS_pos_data_updated"));
   }
 }
 
@@ -562,7 +562,7 @@ export function addOrderFromPos({
 
   // Also notify Kitchen notifications feed for New Order Creation & Order Receiving
   try {
-    const KITCHEN_NOTIF_KEY = "sajiwa_kitchen_notifications";
+    const KITCHEN_NOTIF_KEY = "DameosPOS_kitchen_notifications";
     const rawKitchenNotifs = localStorage.getItem(KITCHEN_NOTIF_KEY);
     const parsedKitchenNotifs = rawKitchenNotifs ? JSON.parse(rawKitchenNotifs) : [];
     const currentKitchenNotifs = Array.isArray(parsedKitchenNotifs) ? parsedKitchenNotifs : [];
@@ -597,10 +597,10 @@ export function addOrderFromPos({
     // ignore kitchen notification sync error
   }
 
-  window.dispatchEvent(new Event("sajiwa_pos_data_updated"));
+  window.dispatchEvent(new Event("DameosPOS_pos_data_updated"));
 }
 
-const STORAGE_PROFILE_KEY = "sajiwa_pos_agent_profile";
+const STORAGE_PROFILE_KEY = "DameosPOS_pos_agent_profile";
 
 export function getStoredAgentProfile() {
   const fallback = {

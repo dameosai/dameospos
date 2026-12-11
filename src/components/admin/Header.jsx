@@ -21,7 +21,7 @@ export default function Header({
   const searchInputRef = useRef(null);
   const [profile, setProfile] = useState({
     name: LOGGED_IN_AGENT.name,
-    username: "admin@sajiwa.pos",
+    username: "admin@DameosPOS.pos",
     avatar: LOGGED_IN_AGENT.avatar,
   });
 
@@ -34,12 +34,12 @@ export default function Header({
     };
 
     Promise.resolve().then(syncProfile);
-    window.addEventListener("sajiwa_pos_data_updated", syncProfile);
+    window.addEventListener("DameosPOS_pos_data_updated", syncProfile);
     window.addEventListener("storage", syncProfile);
 
     return () => {
       cancelled = true;
-      window.removeEventListener("sajiwa_pos_data_updated", syncProfile);
+      window.removeEventListener("DameosPOS_pos_data_updated", syncProfile);
       window.removeEventListener("storage", syncProfile);
     };
   }, []);
@@ -60,7 +60,7 @@ export default function Header({
     profile.email ||
     (profile.username && profile.username.includes("@")
       ? profile.username
-      : "admin@sajiwa.pos");
+      : "admin@DameosPOS.pos");
 
   return (
     <header className="border-b border-gray-200/90 dark:border-[#27352d] px-4 sm:px-6 py-3.5 sticky top-0 z-30 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors duration-200">

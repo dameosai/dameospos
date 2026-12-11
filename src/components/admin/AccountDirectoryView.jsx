@@ -99,13 +99,13 @@ export default function AccountDirectoryView({ variant = "employee" }) {
     Promise.resolve().then(syncUsers);
 
     window.addEventListener(USERS_UPDATED_EVENT, syncUsers);
-    window.addEventListener("sajiwa_pos_data_updated", syncUsers);
+    window.addEventListener("DameosPOS_pos_data_updated", syncUsers);
     window.addEventListener("storage", syncUsers);
 
     return () => {
       cancelled = true;
       window.removeEventListener(USERS_UPDATED_EVENT, syncUsers);
-      window.removeEventListener("sajiwa_pos_data_updated", syncUsers);
+      window.removeEventListener("DameosPOS_pos_data_updated", syncUsers);
       window.removeEventListener("storage", syncUsers);
     };
   }, []);

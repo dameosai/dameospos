@@ -67,7 +67,7 @@ export default function Footer() {
             <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">Products</h3>
             <ul className="space-y-2 text-sm text-gray-500">
               <li>
-                <Link href="/#features" className="hover:text-orange-600 transition-colors">
+                <Link href="/cafe-demo/auth/login" className="hover:text-orange-600 transition-colors">
                   POS (for Cafe)
                 </Link>
               </li>

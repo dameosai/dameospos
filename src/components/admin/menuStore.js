@@ -1,8 +1,8 @@
 "use client";
 
-export const MENU_CATEGORIES_STORAGE_KEY = "sajiwa_menu_categories";
-export const MENU_PRODUCTS_STORAGE_KEY = "sajiwa_menu_products";
-export const MENU_UPDATED_EVENT = "sajiwa_menu_updated";
+export const MENU_CATEGORIES_STORAGE_KEY = "DameosPOS_menu_categories";
+export const MENU_PRODUCTS_STORAGE_KEY = "DameosPOS_menu_products";
+export const MENU_UPDATED_EVENT = "DameosPOS_menu_updated";
 
 const IMG = {
   wrap: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=400&q=80",

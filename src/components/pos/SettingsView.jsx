@@ -804,7 +804,7 @@ export default function SettingsView() {
                   </button>
                 </div>
                 <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                  Account: <strong>Sajiwa POS ({LOGGED_IN_AGENT.id})</strong> &bull; Time-based (TOTP)
+                  Account: <strong>DameosPOS ({LOGGED_IN_AGENT.id})</strong> &bull; Time-based (TOTP)
                 </p>
               </div>
             )}

@@ -1,8 +1,8 @@
 "use client";
 
-export const TABLES_STORAGE_KEY = "sajiwa_pos_tables";
-export const RESERVATIONS_STORAGE_KEY = "sajiwa_pos_reservations";
-export const RESERVATIONS_UPDATED_EVENT = "sajiwa_pos_reservations_updated";
+export const TABLES_STORAGE_KEY = "DameosPOS_pos_tables";
+export const RESERVATIONS_STORAGE_KEY = "DameosPOS_pos_reservations";
+export const RESERVATIONS_UPDATED_EVENT = "DameosPOS_pos_reservations_updated";
 
 export const INITIAL_TABLES = [
   { id: "T1", name: "Table 01", capacity: 2, status: "Available", section: "Main Dining" },

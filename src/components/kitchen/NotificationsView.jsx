@@ -44,12 +44,12 @@ export default function NotificationsView() {
       setNotifications(getStoredNotifications());
     };
 
-    window.addEventListener("sajiwa_pos_data_updated", handleUpdate);
+    window.addEventListener("DameosPOS_pos_data_updated", handleUpdate);
     window.addEventListener("storage", handleUpdate);
 
     return () => {
       cancelled = true;
-      window.removeEventListener("sajiwa_pos_data_updated", handleUpdate);
+      window.removeEventListener("DameosPOS_pos_data_updated", handleUpdate);
       window.removeEventListener("storage", handleUpdate);
     };
   }, []);

@@ -13,7 +13,7 @@ export default function PosPage() {
         <div className="flex h-screen items-center justify-center bg-[#f4f6f4] dark:bg-[#0f1412] text-gray-500 dark:text-gray-400 font-sans text-sm">
           <div className="flex flex-col items-center gap-3">
             <div className="w-8 h-8 border-3 border-[#254d38] dark:border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
-            <span>Loading Sajiwa POS Terminal...</span>
+            <span>Loading DameosPOS Terminal...</span>
           </div>
         </div>
       }

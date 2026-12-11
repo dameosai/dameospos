@@ -44,12 +44,12 @@ export function createPageMetadata({
   follow = false,
   index = false,
   canonicalPath = "/cafe-demo/kitchen/order",
-  keywords = ["Kitchen", "KDS", "Sajiwa", "Restaurant", "Orders", "Food Preparation"],
+  keywords = ["Kitchen", "KDS", "DameosPOS", "Restaurant", "Orders", "Food Preparation"],
 }) {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sajiwa-pos.dameosai.com";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://DameosPOS-pos.dameosai.com";
 
   return {
-    title: `${title} | Sajiwa Kitchen & Dining`,
+    title: `${title} | DameosPOS Kitchen & Dining`,
     description,
     keywords,
     metadataBase: new URL(baseUrl),
@@ -67,10 +67,10 @@ export function createPageMetadata({
       },
     },
     openGraph: {
-      title: `${title} | Sajiwa Kitchen`,
+      title: `${title} | DameosPOS Kitchen`,
       description,
       url: `${baseUrl}${canonicalPath}`,
-      siteName: "Sajiwa Kitchen",
+      siteName: "DameosPOS Kitchen",
       locale: "en_US",
       type: "website",
       images: [
@@ -78,13 +78,13 @@ export function createPageMetadata({
           url: "/og-pos.png",
           width: 1200,
           height: 630,
-          alt: "Sajiwa Kitchen Dashboard",
+          alt: "DameosPOS Kitchen Dashboard",
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | Sajiwa Kitchen`,
+      title: `${title} | DameosPOS Kitchen`,
       description,
     },
     other: {
@@ -97,7 +97,7 @@ export function createPageMetadata({
 // Pre-configured metadata exports for Kitchen
 export const kitchenMetadata = createPageMetadata({
   title: "Kitchen Terminal & Active Orders",
-  description: "Real-time kitchen terminal for Sajiwa restaurant. Monitor and manage incoming orders seamlessly.",
+  description: "Real-time kitchen terminal for DameosPOS restaurant. Monitor and manage incoming orders seamlessly.",
   follow: false, // Internal terminal: do not follow for tracking
   index: false,
   canonicalPath: "/cafe-demo/kitchen/order",
@@ -129,7 +129,7 @@ export const notificationsMetadata = createPageMetadata({
 
 export const authMetadata = createPageMetadata({
   title: "Kitchen Terminal Authentication & Lock",
-  description: "Sign in or unlock the Sajiwa Kitchen terminal with your agent username and security PIN.",
+  description: "Sign in or unlock the DameosPOS Kitchen terminal with your agent username and security PIN.",
   follow: false, // Internal authentication: do not follow for tracking
   index: false,
   canonicalPath: "/cafe-demo/kitchen/auth/login",

@@ -38,7 +38,7 @@ import {
 import { INITIAL_PRODUCTS } from "@/components/pos/ProductGrid";
 
 const MAX_LIVE_ORDERS = 5;
-const KITCHEN_ORDERS_STORAGE_KEY = "sajiwa_kitchen_orders";
+const KITCHEN_ORDERS_STORAGE_KEY = "DameosPOS_kitchen_orders";
 const ORDER_STATUS_FILTERS = ["All", "Pending", "Cooking", "Delivered", "Cancelled"];
 const FLOOR_STATUS_FILTERS = ["All", "Available", "Occupied", "Reserved"];
 
@@ -247,7 +247,7 @@ export default function DashboardView() {
 
     Promise.resolve().then(syncAllData);
 
-    window.addEventListener("sajiwa_pos_data_updated", syncAllData);
+    window.addEventListener("DameosPOS_pos_data_updated", syncAllData);
     window.addEventListener(RESERVATIONS_UPDATED_EVENT, syncAllData);
     window.addEventListener("storage", syncAllData);
     window.addEventListener("focus", syncAllData);
@@ -255,7 +255,7 @@ export default function DashboardView() {
 
     return () => {
       cancelled = true;
-      window.removeEventListener("sajiwa_pos_data_updated", syncAllData);
+      window.removeEventListener("DameosPOS_pos_data_updated", syncAllData);
       window.removeEventListener(RESERVATIONS_UPDATED_EVENT, syncAllData);
       window.removeEventListener("storage", syncAllData);
       window.removeEventListener("focus", syncAllData);

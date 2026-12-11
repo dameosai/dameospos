@@ -13,7 +13,7 @@ export default function ThemeToggle() {
       if (cancelled) return;
       setMounted(true);
       // Read from localStorage or system preference
-      const stored = localStorage.getItem("sajiwa_pos_theme");
+      const stored = localStorage.getItem("DameosPOS_pos_theme");
       if (stored === "dark") {
         setIsDark(true);
         document.documentElement.classList.add("dark");
@@ -36,10 +36,10 @@ export default function ThemeToggle() {
 
     if (nextDark) {
       document.documentElement.classList.add("dark");
-      localStorage.setItem("sajiwa_pos_theme", "dark");
+      localStorage.setItem("DameosPOS_pos_theme", "dark");
     } else {
       document.documentElement.classList.remove("dark");
-      localStorage.setItem("sajiwa_pos_theme", "light");
+      localStorage.setItem("DameosPOS_pos_theme", "light");
     }
   };
 

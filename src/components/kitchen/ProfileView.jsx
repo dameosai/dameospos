@@ -31,13 +31,13 @@ import { LOGGED_IN_AGENT, getStoredAgentHistory } from "./ordersStore";
 import { DEFAULT_AGENT_USERNAME } from "./authStore";
 import { COUNTRY_CODES } from "@/components/pos/countryCodes";
 
-const STORAGE_PROFILE_KEY = "sajiwa_pos_agent_profile";
+const STORAGE_PROFILE_KEY = "DameosPOS_pos_agent_profile";
 
 const DEFAULT_PROFILE = {
   firstName: "Angelina",
   lastName: "Jolie",
   username: DEFAULT_AGENT_USERNAME,
-  email: "angelina.jolie@sajiwa.pos",
+  email: "angelina.jolie@DameosPOS.pos",
   countryIso: "PK",
   countryCode: "+92",
   mobileNumber: "3001234567",
@@ -107,10 +107,10 @@ export default function ProfileView() {
     const handleDataUpdate = () => {
       setAuditHistory(getStoredAgentHistory());
     };
-    window.addEventListener("sajiwa_pos_data_updated", handleDataUpdate);
+    window.addEventListener("DameosPOS_pos_data_updated", handleDataUpdate);
     return () => {
       cancelled = true;
-      window.removeEventListener("sajiwa_pos_data_updated", handleDataUpdate);
+      window.removeEventListener("DameosPOS_pos_data_updated", handleDataUpdate);
     };
   }, []);
 
@@ -198,7 +198,7 @@ export default function ProfileView() {
 
       try {
         localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(updated));
-        window.dispatchEvent(new Event("sajiwa_pos_data_updated"));
+        window.dispatchEvent(new Event("DameosPOS_pos_data_updated"));
       } catch {
         // ignore storage quota errors
       }

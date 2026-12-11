@@ -380,10 +380,10 @@ export const INITIAL_NOTIFICATIONS = [
   },
 ];
 
-const STORAGE_KITCHEN_ORDERS_KEY = "sajiwa_kitchen_orders";
-const STORAGE_POS_ORDERS_KEY = "sajiwa_pos_agent_orders";
-const STORAGE_KITCHEN_HISTORY_KEY = "sajiwa_kitchen_agent_history";
-const STORAGE_NOTIF_KEY = "sajiwa_kitchen_notifications";
+const STORAGE_KITCHEN_ORDERS_KEY = "DameosPOS_kitchen_orders";
+const STORAGE_POS_ORDERS_KEY = "DameosPOS_pos_agent_orders";
+const STORAGE_KITCHEN_HISTORY_KEY = "DameosPOS_kitchen_agent_history";
+const STORAGE_NOTIF_KEY = "DameosPOS_kitchen_notifications";
 
 function normalizeKitchenStatus(status) {
   const lower = (status || "").toLowerCase();
@@ -680,7 +680,7 @@ export function updateKitchenOrderStatus(orderId, newStatus) {
     );
   }
 
-  window.dispatchEvent(new Event("sajiwa_pos_data_updated"));
+  window.dispatchEvent(new Event("DameosPOS_pos_data_updated"));
   return newLogEntry;
 }
 
@@ -719,7 +719,7 @@ export function markAllNotificationsAsRead() {
   const notifs = getStoredNotifications();
   const updated = notifs.map((n) => ({ ...n, isRead: true }));
   localStorage.setItem(STORAGE_NOTIF_KEY, JSON.stringify(updated));
-  window.dispatchEvent(new Event("sajiwa_pos_data_updated"));
+  window.dispatchEvent(new Event("DameosPOS_pos_data_updated"));
 }
 
 export function markNotificationAsRead(id) {
@@ -727,10 +727,10 @@ export function markNotificationAsRead(id) {
   const notifs = getStoredNotifications();
   const updated = notifs.map((n) => (n.id === id ? { ...n, isRead: true } : n));
   localStorage.setItem(STORAGE_NOTIF_KEY, JSON.stringify(updated));
-  window.dispatchEvent(new Event("sajiwa_pos_data_updated"));
+  window.dispatchEvent(new Event("DameosPOS_pos_data_updated"));
 }
 
-const STORAGE_PROFILE_KEY = "sajiwa_pos_agent_profile";
+const STORAGE_PROFILE_KEY = "DameosPOS_pos_agent_profile";
 
 export function getStoredAgentProfile() {
   const fallback = {

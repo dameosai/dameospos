@@ -201,7 +201,7 @@ export default function ForgotPasswordPage() {
           </div>
           <div>
             <span className="font-bold text-base tracking-tight text-gray-900 dark:text-white block leading-none">
-              Sajiwa POS
+              DameosPOS
             </span>
             <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
               Password Recovery
@@ -298,7 +298,7 @@ export default function ForgotPasswordPage() {
                     id="forgot-identifier"
                     type="text"
                     required
-                    placeholder="angelina or angelina.jolie@sajiwa.pos"
+                    placeholder="angelina or angelina.jolie@DameosPOS.pos"
                     value={identifier}
                     onChange={(e) => {
                       setIdentifier(e.target.value);
@@ -553,7 +553,7 @@ export default function ForgotPasswordPage() {
 
       {/* Footer */}
       <div className="text-center text-[11px] text-gray-400 dark:text-gray-500">
-        Sajiwa POS Terminal &bull; Secure Agent Access
+        DameosPOS Terminal &bull; Secure Agent Access
       </div>
     </div>
   );

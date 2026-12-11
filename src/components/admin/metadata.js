@@ -40,12 +40,12 @@ export function createPageMetadata({
   follow = false,
   index = false,
   canonicalPath = "/cafe-demo/admin/dashboard",
-  keywords = ["Admin", "Dashboard", "Sajiwa", "POS", "Restaurant Operations"],
+  keywords = ["Admin", "Dashboard", "DameosPOS", "POS", "Restaurant Operations"],
 }) {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sajiwa-pos.dameosai.com";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://DameosPOS-pos.dameosai.com";
 
   return {
-    title: `${title} | Sajiwa Admin`,
+    title: `${title} | DameosPOS Admin`,
     description,
     keywords,
     metadataBase: new URL(baseUrl),
@@ -63,10 +63,10 @@ export function createPageMetadata({
       },
     },
     openGraph: {
-      title: `${title} | Sajiwa Admin`,
+      title: `${title} | DameosPOS Admin`,
       description,
       url: `${baseUrl}${canonicalPath}`,
-      siteName: "Sajiwa Admin",
+      siteName: "DameosPOS Admin",
       locale: "en_US",
       type: "website",
       images: [
@@ -74,13 +74,13 @@ export function createPageMetadata({
           url: "/og-pos.png",
           width: 1200,
           height: 630,
-          alt: "Sajiwa Admin Dashboard",
+          alt: "DameosPOS Admin Dashboard",
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | Sajiwa Admin`,
+      title: `${title} | DameosPOS Admin`,
       description,
     },
     other: {
@@ -92,7 +92,7 @@ export function createPageMetadata({
 
 export const adminMetadata = createPageMetadata({
   title: "Admin Operations Portal",
-  description: "Centralized administrative overview for Sajiwa restaurant revenue, orders, floor tables, and menu catalog.",
+  description: "Centralized administrative overview for DameosPOS restaurant revenue, orders, floor tables, and menu catalog.",
   follow: false,
   index: false,
   canonicalPath: "/cafe-demo/admin",
@@ -100,7 +100,7 @@ export const adminMetadata = createPageMetadata({
 
 export const dashboardMetadata = createPageMetadata({
   title: "Admin Dashboard & Operations Overview",
-  description: "Real-time administrative dashboard for Sajiwa restaurant operations, live orders, dining floor availability, and menu categories.",
+  description: "Real-time administrative dashboard for DameosPOS restaurant operations, live orders, dining floor availability, and menu categories.",
   follow: false,
   index: false,
   canonicalPath: "/cafe-demo/admin/dashboard",

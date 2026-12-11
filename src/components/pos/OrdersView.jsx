@@ -81,14 +81,14 @@ export default function OrdersView() {
       setReservations(getStoredReservations());
     };
 
-    window.addEventListener("sajiwa_pos_data_updated", handleUpdate);
+    window.addEventListener("DameosPOS_pos_data_updated", handleUpdate);
     window.addEventListener(RESERVATIONS_UPDATED_EVENT, handleReservationUpdate);
     window.addEventListener("storage", handleUpdate);
     window.addEventListener("storage", handleReservationUpdate);
 
     return () => {
       cancelled = true;
-      window.removeEventListener("sajiwa_pos_data_updated", handleUpdate);
+      window.removeEventListener("DameosPOS_pos_data_updated", handleUpdate);
       window.removeEventListener(RESERVATIONS_UPDATED_EVENT, handleReservationUpdate);
       window.removeEventListener("storage", handleUpdate);
       window.removeEventListener("storage", handleReservationUpdate);

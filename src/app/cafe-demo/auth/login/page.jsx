@@ -68,7 +68,7 @@ export default function AuthLoginPage() {
           </div>
           <div>
             <span className="font-bold text-base tracking-tight text-gray-900 dark:text-white block leading-none">
-              Sajiwa POS
+              DameosPOS
             </span>
             <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
               Account Sign In
@@ -186,7 +186,7 @@ export default function AuthLoginPage() {
 
       {/* Footer */}
       <div className="text-center text-[11px] text-gray-400 dark:text-gray-500">
-        Sajiwa POS Terminal &bull; Secure Agent Access
+        DameosPOS Terminal &bull; Secure Agent Access
       </div>
     </div>
   );

@@ -55,12 +55,12 @@ export function createPageMetadata({
   follow = false,
   index = false,
   canonicalPath = "/cafe-demo/pos/pos",
-  keywords = ["POS", "Point of Sale", "Sajiwa", "Restaurant", "Table Reservation", "Food Ordering"],
+  keywords = ["POS", "Point of Sale", "DameosPOS", "Restaurant", "Table Reservation", "Food Ordering"],
 }) {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sajiwa-pos.dameosai.com";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://DameosPOS-pos.dameosai.com";
 
   return {
-    title: `${title} | Sajiwa POS & Dining`,
+    title: `${title} | DameosPOS & Dining`,
     description,
     keywords,
     metadataBase: new URL(baseUrl),
@@ -78,10 +78,10 @@ export function createPageMetadata({
       },
     },
     openGraph: {
-      title: `${title} | Sajiwa POS`,
+      title: `${title} | DameosPOS`,
       description,
       url: `${baseUrl}${canonicalPath}`,
-      siteName: "Sajiwa POS",
+      siteName: "DameosPOS",
       locale: "en_US",
       type: "website",
       images: [
@@ -89,13 +89,13 @@ export function createPageMetadata({
           url: "/og-pos.png",
           width: 1200,
           height: 630,
-          alt: "Sajiwa POS Dashboard",
+          alt: "DameosPOS Dashboard",
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | Sajiwa POS`,
+      title: `${title} | DameosPOS`,
       description,
     },
     other: {
@@ -108,7 +108,7 @@ export function createPageMetadata({
 // Pre-configured metadata exports for POS & Reservation
 export const posMetadata = createPageMetadata({
   title: "Product Ordering & Terminal",
-  description: "High performance Point-of-Sale terminal for Sajiwa restaurant. Manage product orders, tables, and checkout seamlessly.",
+  description: "High performance Point-of-Sale terminal for DameosPOS restaurant. Manage product orders, tables, and checkout seamlessly.",
   follow: false, // Internal terminal: do not follow for tracking
   index: false,
   canonicalPath: "/cafe-demo/pos/pos",
@@ -116,7 +116,7 @@ export const posMetadata = createPageMetadata({
 
 export const reservationMetadata = createPageMetadata({
   title: "Table Booking & Reservations",
-  description: "Real-time table reservation and seating management for Sajiwa healthy dining. Reserve your bowl and table today.",
+  description: "Real-time table reservation and seating management for DameosPOS healthy dining. Reserve your bowl and table today.",
   follow: true, // Public-facing booking: follow enabled for search indexing
   index: true,
   canonicalPath: "/cafe-demo/pos/reservation",
@@ -148,7 +148,7 @@ export const notificationsMetadata = createPageMetadata({
 
 export const authMetadata = createPageMetadata({
   title: "POS Terminal Authentication & Lock",
-  description: "Sign in or unlock the Sajiwa POS terminal with your agent username and security PIN.",
+  description: "Sign in or unlock the DameosPOS terminal with your agent username and security PIN.",
   follow: false, // Internal authentication: do not follow for tracking
   index: false,
   canonicalPath: "/cafe-demo/pos/auth/login",

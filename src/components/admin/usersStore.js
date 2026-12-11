@@ -1,8 +1,8 @@
 "use client";
 
-export const USERS_STORAGE_KEY = "sajiwa_admin_users";
-export const USERS_UPDATED_EVENT = "sajiwa_admin_users_updated";
-const POS_PROFILE_STORAGE_KEY = "sajiwa_pos_agent_profile";
+export const USERS_STORAGE_KEY = "DameosPOS_admin_users";
+export const USERS_UPDATED_EVENT = "DameosPOS_admin_users_updated";
+const POS_PROFILE_STORAGE_KEY = "DameosPOS_pos_agent_profile";
 
 export const EMPLOYEE_ROLES = [
   {
@@ -76,7 +76,7 @@ export const INITIAL_EMPLOYEES = [
     name: "Angelina Jolie",
     username: "angelina",
     aliases: ["angelina.jolie"],
-    email: "angelina.jolie@sajiwa.pos",
+    email: "angelina.jolie@DameosPOS.pos",
     countryIso: "PK",
     countryCode: "+92",
     mobileNumber: "3001234567",
@@ -99,7 +99,7 @@ export const INITIAL_EMPLOYEES = [
     name: "Marco Pierre",
     username: "marco.pierre",
     aliases: ["marco"],
-    email: "marco.pierre@sajiwa.pos",
+    email: "marco.pierre@DameosPOS.pos",
     countryIso: "PK",
     countryCode: "+92",
     mobileNumber: "3014567890",
@@ -122,7 +122,7 @@ export const INITIAL_EMPLOYEES = [
     name: "Marcus Vance",
     username: "marcus.vance",
     aliases: ["marcus"],
-    email: "marcus.vance@sajiwa.pos",
+    email: "marcus.vance@DameosPOS.pos",
     countryIso: "PK",
     countryCode: "+92",
     mobileNumber: "3027654321",
@@ -145,7 +145,7 @@ export const INITIAL_EMPLOYEES = [
     name: "Sophia Chen",
     username: "sophia.chen",
     aliases: ["sophia"],
-    email: "sophia.chen@sajiwa.pos",
+    email: "sophia.chen@DameosPOS.pos",
     countryIso: "PK",
     countryCode: "+92",
     mobileNumber: "3039871234",
@@ -168,7 +168,7 @@ export const INITIAL_EMPLOYEES = [
     name: "Tariq Mahmood",
     username: "tariq.mahmood",
     aliases: ["tariq"],
-    email: "tariq.mahmood@sajiwa.pos",
+    email: "tariq.mahmood@DameosPOS.pos",
     countryIso: "PK",
     countryCode: "+92",
     mobileNumber: "3045558899",
@@ -191,7 +191,7 @@ export const INITIAL_EMPLOYEES = [
     name: "Ayesha Khan",
     username: "ayesha.khan",
     aliases: ["ayesha"],
-    email: "ayesha.khan@sajiwa.pos",
+    email: "ayesha.khan@DameosPOS.pos",
     countryIso: "PK",
     countryCode: "+92",
     mobileNumber: "3052223344",
@@ -393,7 +393,7 @@ export function getStoredUsers() {
 function notifyUsersChanged() {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new Event(USERS_UPDATED_EVENT));
-  window.dispatchEvent(new Event("sajiwa_pos_data_updated"));
+  window.dispatchEvent(new Event("DameosPOS_pos_data_updated"));
 }
 
 export function saveStoredUsers(users) {
@@ -426,7 +426,7 @@ function syncPosProfileFromUser(user) {
   }
 }
 
-const POS_PASSWORD_STORAGE_KEY = "sajiwa_pos_agent_password";
+const POS_PASSWORD_STORAGE_KEY = "DameosPOS_pos_agent_password";
 
 export function createStoredUser(newUserFields) {
   const users = getStoredUsers();
@@ -462,7 +462,7 @@ export function createStoredUser(newUserFields) {
   const lastName = (newUserFields.lastName || "").trim();
   const username = (newUserFields.username || "").trim().replace(/^@+/, "");
   const name = `${firstName} ${lastName}`.trim() || username;
-  const defaultDomain = department === "User" ? "sajiwa.user" : "sajiwa.pos";
+  const defaultDomain = department === "User" ? "DameosPOS.user" : "DameosPOS.pos";
   const email =
     (newUserFields.email || "").trim() || `${username}@${defaultDomain}`;
   const password =

@@ -22,10 +22,10 @@ export default function ProfileDropdown({
   useEffect(() => {
     const syncProfile = () => setAgentProfile(getStoredAgentProfile());
     syncProfile();
-    window.addEventListener("sajiwa_pos_data_updated", syncProfile);
+    window.addEventListener("DameosPOS_pos_data_updated", syncProfile);
     window.addEventListener("storage", syncProfile);
     return () => {
-      window.removeEventListener("sajiwa_pos_data_updated", syncProfile);
+      window.removeEventListener("DameosPOS_pos_data_updated", syncProfile);
       window.removeEventListener("storage", syncProfile);
     };
   }, []);

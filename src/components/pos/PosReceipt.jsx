@@ -67,7 +67,7 @@ export default function PosReceipt({
           </svg>
         </div>
         <h3 className="text-sm font-bold tracking-wide text-neutral-900">
-          Sajiwa Healthy Dining
+          DameosPOS Healthy Dining
         </h3>
         <p className="text-[10px] text-neutral-600">123 Wellness Ave, CA 12345</p>
         <p className="text-[10px] text-neutral-600">(123) 456-7890</p>

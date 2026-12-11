@@ -18,7 +18,7 @@ export default function HeroSection() {
           <div className="lg:col-span-5 space-y-6">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-orange-200/70 text-[11px] font-semibold tracking-wider uppercase text-orange-600 shadow-xs">
               <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
-              Sajiwa Dining Operations
+              DameosPOS Dining Operations
             </div>
 
             <h1 className="text-4xl sm:text-5xl xl:text-[3.5rem] font-extrabold tracking-tight text-gray-900 leading-[1.08]">

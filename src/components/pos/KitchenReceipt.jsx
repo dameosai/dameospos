@@ -31,7 +31,7 @@ export default function KitchenReceipt({
           KITCHEN ORDER TICKET
         </div>
         <h3 className="text-sm font-bold tracking-wide text-neutral-900">
-          Sajiwa Kitchen Prep
+          DameosPOS Kitchen Prep
         </h3>
         <p className="text-[10px] text-neutral-600">
           {customerInfo?.orderType || "Dine in"} &bull; {customerInfo?.table || "Takeaway"}

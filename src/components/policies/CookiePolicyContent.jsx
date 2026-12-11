@@ -26,7 +26,7 @@ export default function CookiePolicyContent() {
           </li>
           <li>
             <strong>Preference Storage:</strong> Remembers UI settings such as light/dark theme
-            selection (<code className="text-xs bg-gray-100 px-1.5 py-0.5 rounded">sajiwa_pos_theme</code>).
+            selection (<code className="text-xs bg-gray-100 px-1.5 py-0.5 rounded">DameosPOS_pos_theme</code>).
           </li>
           <li>
             <strong>Analytics &amp; Performance:</strong> Helps us understand feature usage and

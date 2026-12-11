@@ -42,10 +42,10 @@ export default function LoginView() {
   useEffect(() => {
     const syncProfile = () => setAgentProfile(getStoredAgentProfile());
     syncProfile();
-    window.addEventListener("sajiwa_pos_data_updated", syncProfile);
+    window.addEventListener("DameosPOS_pos_data_updated", syncProfile);
     window.addEventListener("storage", syncProfile);
     return () => {
-      window.removeEventListener("sajiwa_pos_data_updated", syncProfile);
+      window.removeEventListener("DameosPOS_pos_data_updated", syncProfile);
       window.removeEventListener("storage", syncProfile);
     };
   }, []);
@@ -124,7 +124,7 @@ export default function LoginView() {
           </div>
           <div>
             <span className="font-bold text-lg tracking-tight text-gray-900 dark:text-white block leading-none">
-              Sajiwa
+              DameosPOS
             </span>
             <span className="text-[10px] text-gray-500 dark:text-gray-400 font-medium">
               POS Terminal Authentication
@@ -337,7 +337,7 @@ export default function LoginView() {
 
       {/* Footer */}
       <div className="text-center text-[11px] text-gray-400 dark:text-gray-500">
-        Sajiwa Healthy Dining &bull; Secured POS Terminal 01
+        DameosPOS Healthy Dining &bull; Secured POS Terminal 01
       </div>
     </div>
   );

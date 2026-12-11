@@ -33,7 +33,7 @@ export const DEFAULT_ADMIN_NAV_ITEMS = [
 
 /**
  * Reusable Admin Sidebar matching the rounded card structure of the reference UI
- * while preserving the Sajiwa logo, POS color scheme, and zero dummy links.
+ * while preserving the DameosPOS logo, POS color scheme, and zero dummy links.
  */
 export default function Sidebar({
   navItems = DEFAULT_ADMIN_NAV_ITEMS,
@@ -58,28 +58,18 @@ export default function Sidebar({
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-white dark:bg-[#161d19] border border-gray-200/90 dark:border-[#27352d] lg:rounded-3xl shadow-xs transition-colors duration-200 overflow-hidden">
-      {/* Brand Logo Header - exact Sajiwa logo inside POS primary green badge */}
+      {/* Brand Logo Header - exact DameosPOS logo inside POS primary green badge */}
       <div className="px-5 pt-5 pb-4 flex items-center justify-between">
         <Link
           href="/cafe-demo/admin/dashboard"
           onClick={onClose}
           className="flex items-center gap-2.5 group"
         >
-          <div className="w-9 h-9 rounded-xl bg-[#254d38] dark:bg-[#27533c] text-white flex items-center justify-center shrink-0 shadow-xs transition-colors">
-            <svg viewBox="0 0 32 32" className="w-5 h-5 fill-current">
-              <path
-                d="M12.5 4C9.5 4 7 7.5 7 12c0 3.5 1.5 6 3.8 7.3l-1.8 4.2C8.6 24.3 9.4 25 10.3 25c.3 0 .7-.1.9-.3l4.3-3.6c.5.1 1 .2 1.5.2 6 0 10-5 10-10.5C27 6.5 20.5 4 12.5 4z"
-                opacity="0.9"
-              />
-              <path
-                d="M19.5 28c3 0 5.5-3.5 5.5-8 0-3.5-1.5-6-3.8-7.3l1.8-4.2c.4-.8-.4-1.5-1.3-1.5-.3 0-.7.1-.9.3l-4.3 3.6c-.5-.1-1-.2-1.5-.2-6 0-10 5-10 10.5C5 25.5 11.5 28 19.5 28z"
-                opacity="0.6"
-              />
-            </svg>
-          </div>
-          <span className="font-bold text-xl tracking-tight text-gray-900 dark:text-white font-sans transition-colors">
-            Sajiwa
-          </span>
+          <img
+            src="/logo/dameosai.png"
+            alt="DameosPOS"
+            className="h-9 w-auto object-contain"
+          />
         </Link>
 
         {onClose && (
