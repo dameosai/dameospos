@@ -47,11 +47,19 @@ export default function Footer() {
               Operations made simple, service made smarter — unifying POS ordering, kitchen
               coordination, and dining analytics.
             </p>
-            <div className="flex items-center gap-4 pt-2" aria-label="Social media">
-              <Icon icon="logos:facebook" className="h-5 w-5" aria-label="Facebook" />
-              <Icon icon="logos:instagram-icon" className="h-5 w-5" aria-label="Instagram" />
-              <Icon icon="logos:youtube-icon" className="h-5 w-5" aria-label="YouTube" />
-              <Icon icon="logos:tiktok-icon" className="h-5 w-5" aria-label="TikTok" />
+            <div className="flex items-center gap-3 pt-2" aria-label="Social media">
+              <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook" className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-black transition-colors hover:bg-black hover:text-white">
+                <Icon icon="simple-icons:facebook" className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram" className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-black transition-colors hover:bg-black hover:text-white">
+                <Icon icon="simple-icons:instagram" className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a href="https://youtube.com" target="_blank" rel="noreferrer" aria-label="YouTube" className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-black transition-colors hover:bg-black hover:text-white">
+                <Icon icon="simple-icons:youtube" className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a href="https://tiktok.com" target="_blank" rel="noreferrer" aria-label="TikTok" className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-black transition-colors hover:bg-black hover:text-white">
+                <Icon icon="simple-icons:tiktok" className="h-4 w-4" aria-hidden="true" />
+              </a>
             </div>
           </div>
 
