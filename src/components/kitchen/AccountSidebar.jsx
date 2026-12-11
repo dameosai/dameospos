@@ -17,7 +17,7 @@ import {
   DEFAULT_AGENT_USERNAME,
   lockTerminal,
   logoutTerminal,
-} from "./authStore";
+} from "../auth/authStore";
 
 export default function AccountSidebar({
   children,

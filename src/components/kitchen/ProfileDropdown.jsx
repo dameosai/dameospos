@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { User, Settings, Lock, LogOut, BadgeCheck } from "lucide-react";
 import { getStoredAgentProfile, LOGGED_IN_AGENT } from "./ordersStore";
-import { DEFAULT_AGENT_USERNAME } from "./authStore";
+import { DEFAULT_AGENT_USERNAME } from "../auth/authStore";
 
 export default function ProfileDropdown({
   isOpen,

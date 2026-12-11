@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import AccountSidebar from "./AccountSidebar";
 import { LOGGED_IN_AGENT, getStoredAgentHistory } from "./ordersStore";
-import { DEFAULT_AGENT_USERNAME } from "./authStore";
+import { DEFAULT_AGENT_USERNAME } from "../auth/authStore";
 import { COUNTRY_CODES } from "@/components/pos/countryCodes";
 
 const STORAGE_PROFILE_KEY = "DameosPOS_pos_agent_profile";

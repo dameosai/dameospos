@@ -28,7 +28,7 @@ import {
   setStoredPassword,
   getStoredTwoFactor,
   setStoredTwoFactor,
-} from "./authStore";
+} from "../auth/authStore";
 
 const SETTING_TABS = [
   { id: "password", label: "Password", icon: Lock },

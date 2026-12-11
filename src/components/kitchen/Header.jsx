@@ -13,7 +13,7 @@ import NotificationDropdown from "./NotificationDropdown";
 import ProfileDropdown from "./ProfileDropdown";
 import ThemeToggle from "@/components/pos/ThemeToggle";
 import { getStoredAgentProfile, getStoredNotifications, LOGGED_IN_AGENT } from "./ordersStore";
-import { getAuthStatus, lockTerminal, logoutTerminal } from "./authStore";
+import { getAuthStatus, lockTerminal, logoutTerminal } from "../auth/authStore";
 
 export default function Header() {
   const pathname = usePathname();

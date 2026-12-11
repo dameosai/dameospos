@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import LoginView from "@/components/kitchen/LoginView";
+import LoginView from "@/components/auth/LoginView";
 import { authMetadata } from "@/components/kitchen/metadata";
 
 export const metadata = authMetadata;
@@ -13,7 +13,7 @@ export default function KitchenAuthLoginPage() {
         </div>
       }
     >
-      <LoginView />
+      <LoginView moduleType="kitchen" />
     </Suspense>
   );
 }
