@@ -112,9 +112,12 @@ export default function LoginView({ moduleType = "pos" }) {
       {/* Top Bar */}
       <div className="flex items-center justify-between max-w-5xl w-full mx-auto">
         <div className="flex items-center gap-2.5">
-          <img
+          <Image
             src="/logo/dameosai.png"
             alt="DameosPOS"
+            width={144}
+            height={36}
+            priority
             className="h-9 w-auto object-contain"
           />
         </div>
