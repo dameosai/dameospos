@@ -27,6 +27,7 @@ const PAGES_NAV_LINKS = [
   { label: "About Us", href: "/pages/about-us" },
   { label: "Contact", href: "/pages/contact" },
   { label: "Blogs", href: "/pages/blogs" },
+  { label: "Companies", href: "/pages/companies" },
 ];
 
 export default function Navbar() {

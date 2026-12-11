@@ -192,14 +192,9 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <a
-                  href="https://dameosai.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-orange-600 transition-colors"
-                >
+                <Link href="/pages/companies" className="hover:text-orange-600 transition-colors">
                   Companies
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
