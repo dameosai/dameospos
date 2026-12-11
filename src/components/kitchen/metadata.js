@@ -43,7 +43,7 @@ export function createPageMetadata({
   description,
   follow = false,
   index = false,
-  canonicalPath = "/kitchen/order",
+  canonicalPath = "/cafe-demo/kitchen/order",
   keywords = ["Kitchen", "KDS", "Sajiwa", "Restaurant", "Orders", "Food Preparation"],
 }) {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sajiwa-pos.dameosai.com";
@@ -100,7 +100,7 @@ export const kitchenMetadata = createPageMetadata({
   description: "Real-time kitchen terminal for Sajiwa restaurant. Monitor and manage incoming orders seamlessly.",
   follow: false, // Internal terminal: do not follow for tracking
   index: false,
-  canonicalPath: "/kitchen/order",
+  canonicalPath: "/cafe-demo/kitchen/order",
 });
 
 export const ordersMetadata = createPageMetadata({
@@ -108,7 +108,7 @@ export const ordersMetadata = createPageMetadata({
   description: "Track and manage active table orders with pending, cooking, delivered states and cancellation control.",
   follow: false, // Internal terminal: do not follow for tracking
   index: false,
-  canonicalPath: "/kitchen/order",
+  canonicalPath: "/cafe-demo/kitchen/order",
 });
 
 export const historyMetadata = createPageMetadata({
@@ -116,7 +116,7 @@ export const historyMetadata = createPageMetadata({
   description: "Permanent audit log of historical transactions, kitchen agent IDs, and settled table orders.",
   follow: false, // Internal audit: do not follow for tracking
   index: false,
-  canonicalPath: "/kitchen/history",
+  canonicalPath: "/cafe-demo/kitchen/history",
 });
 
 export const notificationsMetadata = createPageMetadata({
@@ -124,7 +124,7 @@ export const notificationsMetadata = createPageMetadata({
   description: "Complete log of live order status changes, order creation events, cancellations, and table reservations.",
   follow: false, // Internal alerts: do not follow for tracking
   index: false,
-  canonicalPath: "/kitchen/notifications",
+  canonicalPath: "/cafe-demo/kitchen/notifications",
 });
 
 export const authMetadata = createPageMetadata({
@@ -132,7 +132,7 @@ export const authMetadata = createPageMetadata({
   description: "Sign in or unlock the Sajiwa Kitchen terminal with your agent username and security PIN.",
   follow: false, // Internal authentication: do not follow for tracking
   index: false,
-  canonicalPath: "/kitchen/auth/login",
+  canonicalPath: "/cafe-demo/kitchen/auth/login",
 });
 
 export const profileMetadata = createPageMetadata({
@@ -140,7 +140,7 @@ export const profileMetadata = createPageMetadata({
   description: "View active Kitchen agent identity, assigned terminal, and session details.",
   follow: false, // Internal profile: do not follow for tracking
   index: false,
-  canonicalPath: "/kitchen/profile",
+  canonicalPath: "/cafe-demo/kitchen/profile",
 });
 
 export const settingMetadata = createPageMetadata({
@@ -148,5 +148,5 @@ export const settingMetadata = createPageMetadata({
   description: "Configure Kitchen security PIN and terminal preferences.",
   follow: false, // Internal setting: do not follow for tracking
   index: false,
-  canonicalPath: "/kitchen/setting",
+  canonicalPath: "/cafe-demo/kitchen/setting",
 });

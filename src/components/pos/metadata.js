@@ -54,7 +54,7 @@ export function createPageMetadata({
   description,
   follow = false,
   index = false,
-  canonicalPath = "/pos/pos",
+  canonicalPath = "/cafe-demo/pos/pos",
   keywords = ["POS", "Point of Sale", "Sajiwa", "Restaurant", "Table Reservation", "Food Ordering"],
 }) {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sajiwa-pos.dameosai.com";
@@ -111,7 +111,7 @@ export const posMetadata = createPageMetadata({
   description: "High performance Point-of-Sale terminal for Sajiwa restaurant. Manage product orders, tables, and checkout seamlessly.",
   follow: false, // Internal terminal: do not follow for tracking
   index: false,
-  canonicalPath: "/pos/pos",
+  canonicalPath: "/cafe-demo/pos/pos",
 });
 
 export const reservationMetadata = createPageMetadata({
@@ -119,7 +119,7 @@ export const reservationMetadata = createPageMetadata({
   description: "Real-time table reservation and seating management for Sajiwa healthy dining. Reserve your bowl and table today.",
   follow: true, // Public-facing booking: follow enabled for search indexing
   index: true,
-  canonicalPath: "/pos/reservation",
+  canonicalPath: "/cafe-demo/pos/reservation",
 });
 
 export const historyMetadata = createPageMetadata({
@@ -127,7 +127,7 @@ export const historyMetadata = createPageMetadata({
   description: "Permanent audit log of historical transactions, POS agent IDs, and settled table orders.",
   follow: false, // Internal audit: do not follow for tracking
   index: false,
-  canonicalPath: "/pos/history",
+  canonicalPath: "/cafe-demo/pos/history",
 });
 
 export const ordersMetadata = createPageMetadata({
@@ -135,7 +135,7 @@ export const ordersMetadata = createPageMetadata({
   description: "Track and manage active table orders with pending, cooking, delivered states and cancellation control.",
   follow: false, // Internal terminal: do not follow for tracking
   index: false,
-  canonicalPath: "/pos/orders",
+  canonicalPath: "/cafe-demo/pos/orders",
 });
 
 export const notificationsMetadata = createPageMetadata({
@@ -143,7 +143,7 @@ export const notificationsMetadata = createPageMetadata({
   description: "Complete log of live order status changes, order creation events, cancellations, and table reservations.",
   follow: false, // Internal alerts: do not follow for tracking
   index: false,
-  canonicalPath: "/pos/notifications",
+  canonicalPath: "/cafe-demo/pos/notifications",
 });
 
 export const authMetadata = createPageMetadata({
@@ -151,7 +151,7 @@ export const authMetadata = createPageMetadata({
   description: "Sign in or unlock the Sajiwa POS terminal with your agent username and security PIN.",
   follow: false, // Internal authentication: do not follow for tracking
   index: false,
-  canonicalPath: "/pos/auth/login",
+  canonicalPath: "/cafe-demo/pos/auth/login",
 });
 
 export const profileMetadata = createPageMetadata({
@@ -159,7 +159,7 @@ export const profileMetadata = createPageMetadata({
   description: "View active POS agent identity, assigned terminal, and session details.",
   follow: false, // Internal profile: do not follow for tracking
   index: false,
-  canonicalPath: "/pos/profile",
+  canonicalPath: "/cafe-demo/pos/profile",
 });
 
 export const settingMetadata = createPageMetadata({
@@ -167,5 +167,5 @@ export const settingMetadata = createPageMetadata({
   description: "Configure POS security PIN and terminal preferences.",
   follow: false, // Internal setting: do not follow for tracking
   index: false,
-  canonicalPath: "/pos/setting",
+  canonicalPath: "/cafe-demo/pos/setting",
 });

@@ -39,7 +39,7 @@ export function createPageMetadata({
   description,
   follow = false,
   index = false,
-  canonicalPath = "/admin/dashboard",
+  canonicalPath = "/cafe-demo/admin/dashboard",
   keywords = ["Admin", "Dashboard", "Sajiwa", "POS", "Restaurant Operations"],
 }) {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sajiwa-pos.dameosai.com";
@@ -95,7 +95,7 @@ export const adminMetadata = createPageMetadata({
   description: "Centralized administrative overview for Sajiwa restaurant revenue, orders, floor tables, and menu catalog.",
   follow: false,
   index: false,
-  canonicalPath: "/admin",
+  canonicalPath: "/cafe-demo/admin",
 });
 
 export const dashboardMetadata = createPageMetadata({
@@ -103,7 +103,7 @@ export const dashboardMetadata = createPageMetadata({
   description: "Real-time administrative dashboard for Sajiwa restaurant operations, live orders, dining floor availability, and menu categories.",
   follow: false,
   index: false,
-  canonicalPath: "/admin/dashboard",
+  canonicalPath: "/cafe-demo/admin/dashboard",
 });
 
 export const employeesMetadata = createPageMetadata({
@@ -111,7 +111,7 @@ export const employeesMetadata = createPageMetadata({
   description: "Manage Admin, POS, and Kitchen employee profiles, roles, terminal permissions, and active account status.",
   follow: false,
   index: false,
-  canonicalPath: "/admin/employees",
+  canonicalPath: "/cafe-demo/admin/employees",
 });
 
 export const menuMetadata = createPageMetadata({
@@ -119,7 +119,7 @@ export const menuMetadata = createPageMetadata({
   description: "Manage restaurant menu categories, dishes, pricing, descriptions, and item availability synced with POS.",
   follow: false,
   index: false,
-  canonicalPath: "/admin/menu",
+  canonicalPath: "/cafe-demo/admin/menu",
 });
 
 export const userMetadata = createPageMetadata({
@@ -127,5 +127,5 @@ export const userMetadata = createPageMetadata({
   description: "Manage registered user accounts with User role access and active account status.",
   follow: false,
   index: false,
-  canonicalPath: "/admin/user",
+  canonicalPath: "/cafe-demo/admin/user",
 });

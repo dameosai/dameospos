@@ -8,25 +8,25 @@ import { logoutTerminal } from "@/components/auth/authStore";
 export const DEFAULT_ADMIN_NAV_ITEMS = [
   {
     label: "Dashboard",
-    href: "/admin/dashboard",
+    href: "/cafe-demo/admin/dashboard",
     icon: LayoutGrid,
     isRoot: true,
   },
   {
     label: "Menu",
-    href: "/admin/menu",
-    matchPrefix: "/admin/menu",
+    href: "/cafe-demo/admin/menu",
+    matchPrefix: "/cafe-demo/admin/menu",
     icon: UtensilsCrossed,
   },
   {
     label: "Employees",
-    href: "/admin/employees",
-    matchPrefix: "/admin/employee",
+    href: "/cafe-demo/admin/employees",
+    matchPrefix: "/cafe-demo/admin/employee",
     icon: Briefcase,
   },
   {
     label: "User",
-    href: "/admin/user",
+    href: "/cafe-demo/admin/user",
     icon: Users,
   },
 ];
@@ -46,12 +46,12 @@ export default function Sidebar({
   const handleLogout = () => {
     logoutTerminal();
     onClose?.();
-    router.push("/auth/login");
+    router.push("/cafe-demo/auth/login");
   };
 
   const isNavItemActive = (item) => {
     if (item.isRoot) {
-      return pathname === "/admin" || pathname === "/admin/dashboard";
+      return pathname === "/cafe-demo/admin" || pathname === "/cafe-demo/admin/dashboard";
     }
     return pathname.startsWith(item.matchPrefix || item.href);
   };
@@ -61,7 +61,7 @@ export default function Sidebar({
       {/* Brand Logo Header - exact Sajiwa logo inside POS primary green badge */}
       <div className="px-5 pt-5 pb-4 flex items-center justify-between">
         <Link
-          href="/admin/dashboard"
+          href="/cafe-demo/admin/dashboard"
           onClick={onClose}
           className="flex items-center gap-2.5 group"
         >

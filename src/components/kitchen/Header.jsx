@@ -43,9 +43,9 @@ export default function Header() {
     const checkAuth = () => {
       const status = getAuthStatus();
       if (status === "locked") {
-        router.replace("/kitchen/auth/login?mode=lock");
+        router.replace("/cafe-demo/kitchen/auth/login?mode=lock");
       } else if (status === "logged_out") {
-        router.replace("/auth/login");
+        router.replace("/cafe-demo/auth/login");
       }
     };
 
@@ -61,12 +61,12 @@ export default function Header() {
 
   const handleLock = () => {
     lockTerminal();
-    router.push("/kitchen/auth/login?mode=lock");
+    router.push("/cafe-demo/kitchen/auth/login?mode=lock");
   };
 
   const handleLogout = () => {
     logoutTerminal();
-    router.push("/auth/login");
+    router.push("/cafe-demo/auth/login");
   };
 
   // Monitor unread notifications
@@ -88,8 +88,8 @@ export default function Header() {
   }, []);
 
   const navItems = [
-    { label: "Orders", href: "/kitchen/order", icon: ReceiptText, isOrderRoot: true },
-    { label: "History", href: "/kitchen/history", icon: History },
+    { label: "Orders", href: "/cafe-demo/kitchen/order", icon: ReceiptText, isOrderRoot: true },
+    { label: "History", href: "/cafe-demo/kitchen/history", icon: History },
   ];
 
   return (
@@ -97,7 +97,7 @@ export default function Header() {
       <header className="bg-white dark:bg-[#161d19] border-b border-gray-200/80 dark:border-[#27352d] px-6 py-3 flex items-center justify-between sticky top-0 z-30 shadow-xs transition-colors duration-200">
       {/* Left Logo */}
       <div className="flex items-center gap-3">
-        <Link href="/kitchen/order" className="flex items-center gap-2 group">
+        <Link href="/cafe-demo/kitchen/order" className="flex items-center gap-2 group">
           {/* Sajiwa abstract black dual petal logo with dark mode inversion/adaptation */}
           <div className="w-8 h-8 flex items-center justify-center">
             <svg viewBox="0 0 32 32" className="w-7 h-7 text-gray-900 dark:text-emerald-400 fill-current transition-colors">
@@ -116,7 +116,7 @@ export default function Header() {
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = item.isOrderRoot
-            ? (pathname === "/kitchen" || pathname.startsWith("/kitchen/order"))
+            ? (pathname === "/cafe-demo/kitchen" || pathname.startsWith("/cafe-demo/kitchen/order"))
             : pathname.startsWith(item.href);
 
           return (

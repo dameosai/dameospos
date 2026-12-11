@@ -70,7 +70,7 @@ export default function Navbar() {
         {/* Desktop Actions */}
         <div className="hidden md:flex items-center gap-2.5 shrink-0">
           <Link
-            href="/auth/login"
+            href="/cafe-demo/auth/login"
             className="px-4 py-2 rounded-full text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
           >
             Sign In
@@ -121,7 +121,7 @@ export default function Navbar() {
           ))}
           <div className="pt-3 border-t border-gray-100 flex flex-col gap-2">
             <Link
-              href="/auth/login"
+              href="/cafe-demo/auth/login"
               onClick={() => setMobileOpen(false)}
               className="w-full text-center px-4 py-2.5 rounded-full border border-gray-200 text-sm font-semibold text-gray-800"
             >

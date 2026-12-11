@@ -20,10 +20,10 @@ import {
 } from "./ordersStore";
 
 function resolveKitchenNotifLink(link) {
-  if (!link) return "/kitchen/order";
-  if (link === "/pos/orders" || link === "/pos/reservation") return "/kitchen/order";
-  if (link === "/pos/history") return "/kitchen/history";
-  if (link === "/pos/notifications") return "/kitchen/notifications";
+  if (!link) return "/cafe-demo/kitchen/order";
+  if (link === "/cafe-demo/pos/orders" || link === "/cafe-demo/pos/reservation") return "/cafe-demo/kitchen/order";
+  if (link === "/cafe-demo/pos/history") return "/cafe-demo/kitchen/history";
+  if (link === "/cafe-demo/pos/notifications") return "/cafe-demo/kitchen/notifications";
   return link;
 }
 

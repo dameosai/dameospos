@@ -94,7 +94,7 @@ export default function LoginView() {
       return;
     }
 
-    router.push("/pos/pos");
+    router.push("/cafe-demo/pos/pos");
   };
 
   const handleSwitchUser = () => {
@@ -102,7 +102,7 @@ export default function LoginView() {
     setUsername("");
     setPin("");
     setError("");
-    router.replace("/auth/login");
+    router.replace("/cafe-demo/auth/login");
   };
 
   return (

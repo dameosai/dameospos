@@ -178,7 +178,7 @@ export default function ForgotPasswordPage() {
     setStoredPassword(newPassword);
     setSuccessMsg("Password updated successfully! Redirecting to sign in...");
     setTimeout(() => {
-      router.push("/auth/login");
+      router.push("/cafe-demo/auth/login");
     }, 1200);
   };
 
@@ -541,7 +541,7 @@ export default function ForgotPasswordPage() {
 
           <div className="pt-3 border-t border-gray-100 dark:border-[#27352d] text-center">
             <Link
-              href="/auth/login"
+              href="/cafe-demo/auth/login"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#254d38] dark:text-emerald-400 hover:underline"
             >
               <ArrowLeft className="w-3.5 h-3.5" />

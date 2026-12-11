@@ -43,28 +43,28 @@ export default function AccountSidebar({
 
   const handleLock = () => {
     lockTerminal();
-    router.push("/kitchen/auth/login?mode=lock");
+    router.push("/cafe-demo/kitchen/auth/login?mode=lock");
   };
 
   const handleLogout = () => {
     logoutTerminal();
-    router.push("/auth/login");
+    router.push("/cafe-demo/auth/login");
   };
 
   const navLinks = [
     {
       label: "Profile",
       description: "Agent identity & session",
-      href: "/kitchen/profile",
+      href: "/cafe-demo/kitchen/profile",
       icon: User,
-      isActive: pathname === "/kitchen/profile",
+      isActive: pathname === "/cafe-demo/kitchen/profile",
     },
     {
       label: "Setting",
       description: "PIN security & display",
-      href: "/kitchen/setting",
+      href: "/cafe-demo/kitchen/setting",
       icon: Settings,
-      isActive: pathname === "/kitchen/setting",
+      isActive: pathname === "/cafe-demo/kitchen/setting",
     },
   ];
 
@@ -73,7 +73,7 @@ export default function AccountSidebar({
       {/* Back to Kitchen Terminal */}
       <div className="mb-4">
         <Link
-          href="/kitchen/order"
+          href="/cafe-demo/kitchen/order"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-[#254d38] dark:hover:text-emerald-400 transition"
         >
           <ArrowLeft className="w-3.5 h-3.5" />

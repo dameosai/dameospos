@@ -688,7 +688,7 @@ export default function ProfileView() {
             </p>
           </div>
           <Link
-            href="/kitchen/history"
+            href="/cafe-demo/kitchen/history"
             className="inline-flex items-center gap-1 text-xs font-bold text-[#254d38] dark:text-emerald-400 hover:underline shrink-0"
           >
             <span>View Full History</span>

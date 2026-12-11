@@ -244,7 +244,7 @@ export default function NotificationDropdown({ isOpen, onClose }) {
           Showing 5 of {notifications.length} alerts
         </span>
         <Link
-          href="/pos/notifications"
+          href="/cafe-demo/pos/notifications"
           onClick={onClose}
           className="inline-flex items-center gap-1 font-bold text-xs text-[#254d38] dark:text-emerald-400 hover:underline bg-[#f0f7f3] dark:bg-[#202d25] border border-[#254d38]/20 dark:border-emerald-700/30 px-3 py-1.5 rounded-xl transition hover:bg-[#e4efe8] dark:hover:bg-[#26372d]"
         >

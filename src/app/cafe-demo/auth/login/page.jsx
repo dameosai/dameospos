@@ -41,11 +41,11 @@ export default function AuthLoginPage() {
 
     const department = result.user?.department;
     if (department === "Admin") {
-      router.push("/admin/dashboard");
+      router.push("/cafe-demo/admin/dashboard");
     } else if (department === "Kitchen") {
-      router.push("/kitchen/order");
+      router.push("/cafe-demo/kitchen/order");
     } else {
-      router.push("/pos/pos");
+      router.push("/cafe-demo/pos/pos");
     }
   };
 
@@ -136,7 +136,7 @@ export default function AuthLoginPage() {
                   Password
                 </label>
                 <Link
-                  href="/auth/forgot-password"
+                  href="/cafe-demo/auth/forgot-password"
                   className="text-[11px] font-semibold text-[#254d38] dark:text-emerald-400 hover:underline"
                 >
                   Forgot password?

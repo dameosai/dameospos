@@ -17,10 +17,10 @@ import {
 } from "./ordersStore";
 
 function resolveKitchenNotifLink(link) {
-  if (!link) return "/kitchen/order";
-  if (link === "/pos/orders" || link === "/pos/reservation") return "/kitchen/order";
-  if (link === "/pos/history") return "/kitchen/history";
-  if (link === "/pos/notifications") return "/kitchen/notifications";
+  if (!link) return "/cafe-demo/kitchen/order";
+  if (link === "/cafe-demo/pos/orders" || link === "/cafe-demo/pos/reservation") return "/cafe-demo/kitchen/order";
+  if (link === "/cafe-demo/pos/history") return "/cafe-demo/kitchen/history";
+  if (link === "/cafe-demo/pos/notifications") return "/cafe-demo/kitchen/notifications";
   return link;
 }
 
@@ -226,7 +226,7 @@ export default function NotificationDropdown({ isOpen, onClose }) {
           Showing 5 of {notifications.length} alerts
         </span>
         <Link
-          href="/kitchen/notifications"
+          href="/cafe-demo/kitchen/notifications"
           onClick={onClose}
           className="inline-flex items-center gap-1 font-bold text-xs text-[#254d38] dark:text-emerald-400 hover:underline bg-[#f0f7f3] dark:bg-[#202d25] border border-[#254d38]/20 dark:border-emerald-700/30 px-3 py-1.5 rounded-xl transition hover:bg-[#e4efe8] dark:hover:bg-[#26372d]"
         >
