@@ -68,12 +68,12 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-gray-500">
               <li>
                 <Link href="/cafe-demo/auth/login" className="hover:text-orange-600 transition-colors">
-                  POS (for Cafe)
+                  POS (Cafe)
                 </Link>
               </li>
               <li>
                 <Link href="/#pricing" className="hover:text-orange-600 transition-colors">
-                  POS (for General Store)
+                  POS (General Store)
                 </Link>
               </li>
             </ul>
