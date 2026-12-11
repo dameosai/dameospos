@@ -43,8 +43,7 @@ const PRINCIPLES = [
 
 const TEAM = [
   { name: "Talha Abdullah Bangyal", role: "Founder & CEO, DameosAI", initials: "TB", bg: "bg-orange-100 text-orange-700" },
-  { name: "Ayesha Khan", role: "Head of Product, DameosPOS", initials: "AK", bg: "bg-emerald-100 text-emerald-700" },
-  { name: "Tariq Mahmood", role: "Lead Systems Architect", initials: "TM", bg: "bg-amber-100 text-amber-700" },
+  { name: "Muhammad Haseeb", role: "Head of Product, DameosPOS", initials: "MH", bg: "bg-emerald-100 text-emerald-700" },
 ];
 
 const RECENT_TX = [
@@ -253,7 +252,7 @@ export default function AboutUsContent() {
             Dedicated to building fast, dependable hospitality software.
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto gap-6">
           {TEAM.map((member) => (
             <div
               key={member.name}
