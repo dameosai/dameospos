@@ -27,8 +27,9 @@ export default function HeroSection() {
             </h1>
 
             <p className="text-base sm:text-lg text-gray-600 max-w-md leading-relaxed">
-              All the features you need in one App — unifying POS ordering, live Kitchen Display,
-              table reservations, and executive analytics.
+              Two purpose-built POS solutions in one platform — <strong>POS for Cafe</strong>{" "}
+              (ordering, KDS &amp; table management) and <strong>POS for General Store</strong>{" "}
+              (fast retail checkout, inventory &amp; billing).
             </p>
 
             {/* Primary CTA Buttons */}

@@ -67,8 +67,10 @@ export default function AboutUsContent() {
               Redefining the Future of Dining Ops
             </h1>
             <p className="text-base text-gray-600 leading-relaxed max-w-xl">
-              DameosPOS is built by DameosAI to unify point-of-sale ordering, kitchen display
-              coordination, floor management, and real-time PKR analytics in one reliable platform.
+              DameosPOS by DameosAI currently provides two specialized POS systems:{" "}
+              <strong>POS for Cafe</strong> (ordering, Kitchen Display &amp; floor management) and{" "}
+              <strong>POS for General Store</strong> (fast retail checkout, inventory &amp; PKR
+              analytics).
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Link

@@ -18,8 +18,9 @@ export default function FeaturesSection() {
 
           <div className="max-w-sm space-y-4">
             <p className="text-sm text-gray-500 leading-relaxed">
-              Manage dine-in, takeaway, kitchen prep queues, and executive analytics from one
-              cohesive workspace built for busy hospitality teams.
+              Currently offering two dedicated POS systems: <strong>POS for Cafe</strong> (dine-in,
+              takeaway &amp; kitchen prep queues) and <strong>POS for General Store</strong> (quick
+              retail billing, stock control &amp; executive analytics).
             </p>
             <a
               href="#pricing"
