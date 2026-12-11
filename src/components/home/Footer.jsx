@@ -23,7 +23,7 @@ export default function Footer() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-10 border-b border-white/10">
           <Link href="/" aria-label="DameosPOS home" className="flex w-full items-center">
             <Image
-              src="/logo/dameosai.jpg"
+              src="/logo/dameosai.png"
               alt="DameosPOS"
               width={140}
               height={36}

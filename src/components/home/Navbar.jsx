@@ -22,7 +22,7 @@ export default function Navbar() {
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
           <Image
-            src="/logo/dameosai.jpg"
+            src="/logo/dameosai.png"
             alt="DameosPOS"
             width={140}
             height={36}
