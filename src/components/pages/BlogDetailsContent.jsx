@@ -58,7 +58,7 @@ export default function BlogDetailsContent({ slug }) {
   };
 
   return (
-    <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <article className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
       <Link
         href="/pages/blogs"
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-orange-600 transition-colors"
