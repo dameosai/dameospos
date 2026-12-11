@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Building2, Layers, Sparkles } from "lucide-react";
+import { ArrowUpRight, Building2, GraduationCap, Layers, Sparkles } from "lucide-react";
 
 const SISTER_COMPANIES = [
   {
@@ -21,6 +21,16 @@ const SISTER_COMPANIES = [
     cta: "Visit DameosAI",
     external: true,
     icon: Sparkles,
+  },
+  {
+    name: "StudyBzr",
+    tag: "Educational Products",
+    description:
+      "Educational products, learning resources, and digital academic tools built for students and educators.",
+    href: "https://studybzr.com/",
+    cta: "Visit StudyBzr",
+    external: true,
+    icon: GraduationCap,
   },
 ];
 
@@ -70,7 +80,7 @@ export default function CompaniesContent() {
       {/* Sister Companies */}
       <section className="space-y-6">
         <h2 className="text-2xl font-extrabold text-gray-900">Sister Companies &amp; Products</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {SISTER_COMPANIES.map((company) => {
             const Icon = company.icon;
             return (
