@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
+import { Icon } from "@iconify/react";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -46,6 +47,12 @@ export default function Footer() {
               Operations made simple, service made smarter — unifying POS ordering, kitchen
               coordination, and dining analytics.
             </p>
+            <div className="flex items-center gap-4 pt-2" aria-label="Social media">
+              <Icon icon="logos:facebook" className="h-5 w-5" aria-label="Facebook" />
+              <Icon icon="logos:instagram-icon" className="h-5 w-5" aria-label="Instagram" />
+              <Icon icon="logos:youtube-icon" className="h-5 w-5" aria-label="YouTube" />
+              <Icon icon="logos:tiktok-icon" className="h-5 w-5" aria-label="TikTok" />
+            </div>
           </div>
 
           <div className="lg:col-span-2 space-y-3">
