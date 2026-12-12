@@ -1,5 +1,6 @@
 "use client";
 
+import ThermalPrintButton from "./ThermalPrintButton";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -44,25 +45,10 @@ export default function OrdersView() {
   const [cancellationNotice, setCancellationNotice] = useState(null);
   const [reprintOrder, setReprintOrder] = useState(null);
   const [reprintTab, setReprintTab] = useState("kitchen");
-  const [reprintNotice, setReprintNotice] = useState("");
 
   const openReprintModal = (order, tab) => {
     setReprintOrder(order);
     setReprintTab(tab);
-    setReprintNotice("");
-  };
-
-  const handleReprintKot = () => {
-    if (!reprintOrder) return;
-    if (reprintTab === "kitchen") {
-      setReprintNotice(
-        `Order #${reprintOrder.orderId}: Kitchen Receipt reprinted on Kitchen KOT Printer.`,
-      );
-    } else {
-      setReprintNotice(
-        `Order #${reprintOrder.orderId}: Customer Receipt reprinted on POS Terminal KOT Printer.`,
-      );
-    }
   };
 
   // Load orders & reservations on mount & subscribe to store updates
@@ -602,12 +588,6 @@ export default function OrdersView() {
                 </button>
               </div>
 
-              {reprintNotice && (
-                <div className="max-w-90 mx-auto w-full px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold flex items-center gap-2">
-                  <Printer className="w-3.5 h-3.5 shrink-0" />
-                  <span>{reprintNotice}</span>
-                </div>
-              )}
 
               {(() => {
                 const isOffPremise =
@@ -631,7 +611,7 @@ export default function OrdersView() {
                   Number(reprintOrder.total || 0) / totalUnits,
                 );
                 const mappedItems = (reprintOrder.items || []).map((item) => ({
-                  name: item.name,
+                  ...item,
                   quantity: item.qty || 1,
                   notes: item.notes || "",
                   price: item.price ?? fallbackUnitPrice,
@@ -677,18 +657,9 @@ export default function OrdersView() {
               >
                 Close
               </button>
-              <button
-                type="button"
-                onClick={handleReprintKot}
-                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 bg-[#254d38] dark:bg-[#27533c] hover:bg-[#1d3d2c] text-white rounded-xl text-xs font-semibold transition shadow-xs cursor-pointer"
-              >
-                <Printer className="w-4 h-4" />
-                <span>
-                  {reprintTab === "kitchen"
-                    ? "Reprint Kitchen KOT"
-                    : "Reprint POS Terminal KOT"}
-                </span>
-              </button>
+              <ThermalPrintButton key={reprintTab} kind={reprintTab} order={reprintOrder}>
+                {reprintTab === "kitchen" ? "Reprint Kitchen KOT" : "Reprint Receipt"}
+              </ThermalPrintButton>
             </div>
           </div>
         </div>

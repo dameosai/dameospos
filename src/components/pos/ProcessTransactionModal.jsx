@@ -1,12 +1,12 @@
 "use client";
 
+import ThermalPrintButton from "./ThermalPrintButton";
 import { useState, useRef } from "react";
 import {
   X,
   CreditCard,
   Banknote,
   QrCode,
-  Printer,
   CheckCircle,
   Receipt,
   ChefHat,
@@ -58,7 +58,6 @@ export default function ProcessTransactionModal({
   const [orderId, setOrderId] = useState("");
   const [paidAt, setPaidAt] = useState(null);
   const [receiptTab, setReceiptTab] = useState("customer"); // "customer" | "kitchen"
-  const [printNotice, setPrintNotice] = useState("");
 
   const paying = useRef(false);
   if (!isOpen) return null;
@@ -90,9 +89,6 @@ export default function ProcessTransactionModal({
     setOrderId(nextOrderId);
     setPaidAt(now.toISOString());
     setReceiptTab("customer");
-    setPrintNotice(
-      `Customer Receipt printed on POS Terminal KOT • Kitchen Receipt printed on Kitchen KOT`,
-    );
     try {
       await addOrderFromPos({
         paymentMethod,
@@ -113,7 +109,6 @@ export default function ProcessTransactionModal({
 
   const handleFinish = () => {
     setIsSuccess(false);
-    setPrintNotice("");
     onCompleteTransaction();
     onClose();
   };
@@ -148,12 +143,6 @@ export default function ProcessTransactionModal({
               <p className="text-[11px] font-mono text-gray-500 dark:text-gray-400">
                 Receipt ID: {receiptNumber}
               </p>
-              {printNotice && (
-                <div className="mt-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/80 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold">
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>{printNotice}</span>
-                </div>
-              )}
             </div>
 
             {/* Receipt Type Tabs */}
@@ -209,10 +198,24 @@ export default function ProcessTransactionModal({
             )}
 
             <div className="flex gap-3 pt-1 max-w-90 mx-auto w-full">
+              <ThermalPrintButton
+                key={receiptTab}
+                kind={receiptTab}
+                order={{
+                  ...dynamicTotals, orderId, receiptNumber, items: cartItems, paymentMethod,
+                  orderTime: new Date(paidAt).toLocaleString(),
+                  tableNumber: customerInfo.orderType === "Dine in"
+                    ? customerInfo.table || "Dine in" : customerInfo.orderType,
+                  cashTendered: paymentMethod === "cash" ? cashNum : 0,
+                  changeDue,
+                }}
+              >
+                {receiptTab === "kitchen" ? "Print KOT" : "Print Receipt"}
+              </ThermalPrintButton>
               <button
                 type="button"
                 onClick={handleFinish}
-                className="w-full py-2.5 rounded-xl bg-[#254d38] dark:bg-[#27533c] hover:bg-[#1d3d2c] text-white text-xs font-semibold transition shadow-xs cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-[#254d38] dark:bg-[#27533c] hover:bg-[#1d3d2c] text-white text-xs font-semibold transition shadow-xs cursor-pointer"
               >
                 Close
               </button>

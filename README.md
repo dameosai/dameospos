@@ -1,5 +1,13 @@
 # DameosPOS
 
+## Bluetooth kitchen tickets
+
+Load paper, switch on the GB02 advertising as **SC03h-9DA9**, and disconnect any companion app. Open POS directly over HTTPS (including Vercel) or localhost in a Web Bluetooth browser such as Chrome on Android or Chrome/Edge on Windows. Enable Bluetooth and allow nearby device access.
+
+With an empty cart, click **Test Printer**, select your printer and verify the test strip. With items, **Print KOT** sends an unpaid kitchen ticket without saving a sale. After payment select the kitchen or customer tab to print. For a saved order use **Orders → Reprint KOT** and confirm the selected receipt. Keep the tab open through transfer. Check the paper before retrying. A sent message confirms transfer only.
+
+The browser communicates directly with the [SC03h iPrint protocol](https://github.com/shubhambelbase/mini-print-studio/blob/main/iPrint_SC03h_Protocol_Documentation.md) printer. No Vercel environment variables, drivers or database changes are required. Other firmware or Bluetooth names may need a different profile.
+
 DameosPOS brings counter sales, kitchen tickets, menu management, reservations, staff accounts and sales reporting together in one Next.js and Express application. Supabase PostgreSQL holds the operational records, image uploads, public form submissions and session state. The browser retains only the display theme across sessions. There is no second Supabase Auth login.
 
 ## First installation

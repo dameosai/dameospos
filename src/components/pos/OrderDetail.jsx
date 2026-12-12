@@ -1,5 +1,6 @@
 "use client";
 
+import ThermalPrintButton from "./ThermalPrintButton";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { 
@@ -406,6 +407,18 @@ export default function OrderDetail({
             <span className="text-lg">Rs. {Math.round(total).toLocaleString()}</span>
           </div>
         </div>
+
+        <ThermalPrintButton
+          key={cartItems.length ? "cart" : "test"}
+          kind={cartItems.length ? "kitchen" : "test"}
+          order={{
+            items: cartItems,
+            tableNumber: customerInfo.orderType === "Dine in"
+              ? customerInfo.table || "Dine in" : customerInfo.orderType,
+          }}
+        >
+          {cartItems.length ? "Print KOT" : "Test Printer"}
+        </ThermalPrintButton>
 
         {/* Process Transaction Button */}
         <button
