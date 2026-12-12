@@ -35,6 +35,7 @@ import { COUNTRY_CODES } from "@/components/pos/countryCodes";
 const STORAGE_PROFILE_KEY = "DameosPOS_pos_agent_profile";
 
 const DEFAULT_PROFILE = {
+  username: "",
   firstName: "",
   lastName: "",
   email: "",
