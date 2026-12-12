@@ -1,6 +1,5 @@
 // SC03h iPrint raster protocol, 384 dots per line.
-const name = "SC03h-9DA9";
-const serviceId = 0xae30;
+export const name = "SC03h-9DA9";
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export function packet(command, data) {
@@ -38,6 +37,13 @@ export function linesFor(order, kind) {
   return lines.filter(Boolean);
 }
 
+export function packRow(pixels, offset = 0) {
+  const row = new Uint8Array(48);
+  for (let x = 0; x < 384; x++)
+    if (pixels[offset + x * 4] < 160) row[x >> 3] |= 1 << (x % 8);
+  return row;
+}
+
 export function raster(lines) {
   const canvas = document.createElement("canvas");
   canvas.width = 384;
@@ -52,12 +58,7 @@ export function raster(lines) {
     ctx.fillStyle = "black";
     ctx.fillText(text, 6, 18);
     const pixels = ctx.getImageData(0, 0, 384, 36).data;
-    for (let y = 0; y < 36; y++) {
-      const row = new Uint8Array(48);
-      for (let x = 0; x < 384; x++)
-        if (pixels[(384 * y + x) * 4] < 160) row[x >> 3] |= 128 >> (x % 8);
-      rows.push(row);
-    }
+    for (let y = 0; y < 36; y++) rows.push(packRow(pixels, 384 * y * 4));
   }
   lines.forEach((text, index) => {
     ctx.font = index ? "bold 23px Arial" : "bold 29px Arial";
@@ -82,34 +83,26 @@ export function raster(lines) {
 }
 
 function* commands(rows) {
-  yield packet(0xa3, [0]);
+  // iPrint Utility image mode, medium quality and SC03h default speed.
+  yield packet(0xa8, [0]);
   yield packet(0xa4, [0x33]);
-  yield packet(0xaf, [0x70, 0x44]);
   yield packet(0xbe, [0]);
-  yield packet(0xbd, [0x23]);
-  for (const row of rows) yield packet(0xa2, row);
-  for (let i = 0; i < 50; i++) yield packet(0xbd, [0x23]);
+  const advance = packet(0xbd, [45]);
+  for (const row of rows) {
+    // iPrint sends 58 bytes per image line, including two trailing zeros.
+    yield Uint8Array.of(...packet(0xa2, row), 0, 0);
+    yield advance;
+  }
+  yield packet(0xa1, [48, 0]);
+  yield packet(0xa1, [48, 0]);
 }
 
 export async function transmit(rows, write, sleep = wait) {
-  let chunk = [], burst = 0;
-  const large = rows.length * 56 + 496 > 20000;
-  async function flush() {
-    await write(Uint8Array.from(chunk));
-    chunk = [];
-    await sleep(large ? 25 : 10);
-  }
+  // Preserve BLE write boundaries. Combining commands can silently drop a job.
   for (const cmd of commands(rows)) {
-    if (chunk.length + cmd.length > 180) await flush();
-    if (large && burst + cmd.length > 4096) {
-      if (chunk.length) await flush();
-      await sleep(600);
-      burst = 0;
-    }
-    chunk.push(...cmd);
-    burst += cmd.length;
+    await write(cmd);
+    await sleep(1);
   }
-  if (chunk.length) await flush();
 }
 
 async function timed(operation) {
@@ -123,47 +116,93 @@ async function timed(operation) {
   }
 }
 
-let device, busy = false;
-export async function printTicket(order, kind, status) {
-  if (busy) throw new Error("Another print is in progress.");
+let device, output, busy = false;
+const subscribers = new Set();
+const disconnected = "Disconnected";
+let connection = disconnected;
+
+export function subscribePrinter(listener) {
+  subscribers.add(listener);
+  return () => subscribers.delete(listener);
+}
+export const getPrinterStatus = () => connection;
+function update(value) {
+  connection = value;
+  subscribers.forEach(fn => fn());
+}
+
+function clearDevice() {
+  const previous = device;
+  device = output = undefined;
+  previous?.removeEventListener?.("gattserverdisconnected", clearDevice);
+  if (previous?.gatt.connected) previous.gatt.disconnect();
+  update(disconnected);
+}
+
+export function disconnectPrinter() {
+  if (!busy) clearDevice();
+}
+
+async function openPrinter() {
+  if (device?.gatt.connected && output) return output;
   if (!globalThis.isSecureContext || !navigator.bluetooth)
-    throw new Error("Open the HTTPS site in Chrome on Android or Chrome/Edge on Windows with Bluetooth enabled.");
-  busy = true;
-  let started = false;
+    throw new Error("Use HTTPS or localhost in Chrome on Android or Chrome/Edge on Windows.");
+  clearDevice();
+  update("Connecting");
   try {
-    const lines = linesFor(order, kind);
-    if (!device) {
-      status("Select " + name);
-      try {
-        device = await navigator.bluetooth.requestDevice({
-          filters: [{ name }], optionalServices: [serviceId],
-        });
-      } catch {
-        throw new Error("No printer selected. Turn on " + name + ", close iPrint and allow Bluetooth.");
-      }
-    }
-    status("Connecting to " + name + "…");
-    const rows = raster(lines);
-    const server = device.gatt.connected ? device.gatt : await timed(device.gatt.connect());
-    const service = await timed(server.getPrimaryService(serviceId));
-    const chars = await timed(service.getCharacteristics());
-    for (const c of chars)
-      if (c.properties.notify || c.properties.indicate) await timed(c.startNotifications());
-    const output = chars.find(c => c.uuid.startsWith("0000ae01-"));
-    if (!output || !(output.properties.writeWithoutResponse || output.properties.write))
-      throw new Error("SC03h write characteristic unavailable");
-    status("Sending… Keep this tab open.");
-    started = true;
-    await transmit(rows, bytes => timed(output.properties.writeWithoutResponse
-      ? output.writeValueWithoutResponse(bytes) : output.writeValueWithResponse(bytes)));
-    status("Sent to " + name + ". Check the paper.");
-  } catch (error) {
-    if (!device) throw error;
-    device.gatt?.disconnect();
-    device = undefined;
-    throw new Error(started ? "Transfer interrupted. Check for a partial print before retrying."
-      : "Cannot connect or prepare ticket. Check SC03h power, compatibility and Bluetooth, then retry.");
+    device = await navigator.bluetooth.requestDevice({
+      filters: [{ name }], optionalServices: [0xae30],
+    });
+  } catch {
+    update(disconnected);
+    throw new Error("No printer selected. Turn on " + name + ", disconnect iPrint and allow Bluetooth.");
+  }
+  try {
+    const selected = device;
+    selected.addEventListener?.("gattserverdisconnected", clearDevice);
+    const server = selected.gatt.connected ? selected.gatt : await timed(selected.gatt.connect());
+    // AE3B also accepts writes but did not print. Never fall back to it.
+    const service = await timed(server.getPrimaryService(0xae30));
+    const writer = await timed(service.getCharacteristic(0xae01));
+    if (device !== selected || !server.connected || !writer.properties.writeWithoutResponse)
+      throw new Error();
+    output = writer;
+    update("Connected");
+    return writer;
+  } catch {
+    clearDevice();
+    throw new Error("Cannot open the printer. Disconnect iPrint or other devices, then reconnect.");
+  }
+}
+
+async function exclusive(action) {
+  if (busy) throw new Error("Another printer operation is in progress.");
+  busy = true;
+  try {
+    return await action();
   } finally {
     busy = false;
   }
+}
+
+export const connectPrinter = () => exclusive(openPrinter);
+
+export function printTicket(order, kind, status) {
+  return exclusive(async () => {
+    const lines = linesFor(order, kind);
+    status("Connecting to " + name + "…");
+    const writer = await openPrinter();
+    const rows = raster(lines);
+    update("Printing");
+    status("Sending… Keep this tab open.");
+    try {
+      await transmit(rows, bytes => timed(writer.writeValueWithoutResponse(bytes)));
+      if (!device?.gatt.connected) throw new Error();
+      update("Connected");
+      status("Sent to " + name + ". Check the paper.");
+    } catch {
+      clearDevice();
+      throw new Error("Transfer interrupted. Check for a partial print before retrying.");
+    }
+  });
 }

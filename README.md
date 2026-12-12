@@ -2,6 +2,10 @@
 
 ## Bluetooth kitchen tickets
 
+In either **POS → Terminal Setting → Printer** or **Kitchen → Terminal Setting → Printer**, choose **Connect Printer**, select **SC03h-9DA9**, then use **Test Print**. In Kitchen, open an order’s **KOT** preview and click **Print KOT**. Use **Disconnect** before switching terminals. A reload or new tab may require selecting the printer again.
+
+Only one app should hold this printer. Disconnect iPrint Utility even if Windows already shows the printer as paired. The browser sends the ticket directly over Bluetooth on AE30/AE01 using iPrint-compatible raster lines. No desktop bridge runs on Vercel.
+
 Load paper, switch on the GB02 advertising as **SC03h-9DA9**, and disconnect any companion app. Open POS directly over HTTPS (including Vercel) or localhost in a Web Bluetooth browser such as Chrome on Android or Chrome/Edge on Windows. Enable Bluetooth and allow nearby device access.
 
 With an empty cart, click **Test Printer**, select your printer and verify the test strip. With items, **Print KOT** sends an unpaid kitchen ticket without saving a sale. After payment select the kitchen or customer tab to print. For a saved order use **Orders → Reprint KOT** and confirm the selected receipt. Keep the tab open through transfer. Check the paper before retrying. A sent message confirms transfer only.

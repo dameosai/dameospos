@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import {
   Settings,
+  Printer,
   KeyRound,
   Lock,
   Eye,
@@ -18,6 +19,7 @@ import {
   Check,
   X,
 } from "lucide-react";
+import PrinterSettings from "../PrinterSettings";
 import AccountSidebar from "./AccountSidebar";
 import { LOGGED_IN_AGENT } from "./ordersStore";
 import {
@@ -27,6 +29,7 @@ import {
 } from "../auth/authStore";
 
 const SETTING_TABS = [
+  { id: "printer", label: "Printer", icon: Printer },
   { id: "password", label: "Password", icon: Lock },
   { id: "pin", label: "PIN", icon: KeyRound },
   { id: "two_factor", label: "2-Step Authentication", icon: ShieldCheck },
@@ -248,7 +251,7 @@ export default function SettingsView() {
               Terminal Setting
             </h1>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              {LOGGED_IN_AGENT.name} ({LOGGED_IN_AGENT.id}) — Password, PIN
+              {LOGGED_IN_AGENT.name} ({LOGGED_IN_AGENT.id}) — Printer, Password, PIN
               &amp; 2-Step Authentication
             </p>
           </div>
@@ -295,6 +298,8 @@ export default function SettingsView() {
               <span>{successMsg}</span>
             </div>
           )}
+
+          {activeTab === "printer" && <PrinterSettings terminal="Kitchen" />}
 
           {/* TAB 1: PASSWORD */}
           {activeTab === "password" && (
