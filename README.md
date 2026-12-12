@@ -1,5 +1,9 @@
 # DameosPOS
 
+## POS product views
+
+Choose **Card** or **List** beside the product search field. List view shows a thumbnail, category, availability, price and cart action in each row. Switching views keeps the current search, category and cart. The browser remembers the selection and defaults to Card.
+
 ## Bluetooth kitchen tickets
 
 **Terminal Setting → Printer → Print darkness** applies to both portals in the current browser. Start with **High** (default). Choose **Highest** if paper looks faint or **Medium** if characters run together. Use **Test Print** to check the selected level and a sample item before printing a full receipt.
@@ -16,7 +20,7 @@ With an empty cart, click **Test Printer**, select your printer and verify the t
 
 The browser communicates directly with the [SC03h iPrint protocol](https://github.com/shubhambelbase/mini-print-studio/blob/main/iPrint_SC03h_Protocol_Documentation.md) printer. No Vercel environment variables, drivers or database changes are required. Other firmware or Bluetooth names may need a different profile.
 
-DameosPOS brings counter sales, kitchen tickets, menu management, reservations, staff accounts and sales reporting together in one Next.js and Express application. Supabase PostgreSQL holds the operational records, image uploads, public form submissions and session state. The browser remembers the display theme and printer darkness across sessions. There is no second Supabase Auth login.
+DameosPOS brings counter sales, kitchen tickets, menu management, reservations, staff accounts and sales reporting together in one Next.js and Express application. Supabase PostgreSQL holds the operational records, image uploads, public form submissions and session state. The browser remembers the display theme, catalog view and printer darkness across sessions. There is no second Supabase Auth login.
 
 ## First installation
 
