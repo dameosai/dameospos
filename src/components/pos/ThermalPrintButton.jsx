@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Printer } from "lucide-react";
 import { printTicket } from "./thermal.mjs";
 
-export default function ThermalPrintButton({ order, kind, children }) {
+export default function ThermalPrintButton({ receiptRef, kind, children }) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -12,7 +12,7 @@ export default function ThermalPrintButton({ order, kind, children }) {
     setBusy(true);
     setFailed(false);
     try {
-      await printTicket({ ...order, orderTime: order?.orderTime || new Date().toLocaleString() }, kind, setStatus);
+      await printTicket(receiptRef?.current, kind, setStatus);
     } catch (error) {
       setFailed(true);
       setStatus(error.message);

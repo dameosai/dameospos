@@ -3,6 +3,7 @@
 import { LOGGED_IN_AGENT } from "./ordersStore";
 
 export default function KitchenReceipt({
+  receiptRef,
   receiptNumber,
   orderId,
   customerInfo,
@@ -24,7 +25,7 @@ export default function KitchenReceipt({
   const totalUnits = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <div className="bg-white text-neutral-900 font-mono text-[11px] leading-snug p-5 sm:p-6 rounded-2xl border border-neutral-200 shadow-inner max-w-90 w-full mx-auto select-text print:shadow-none print:border-none print:p-2">
+    <div ref={receiptRef} data-receipt="kitchen" className="bg-white text-neutral-900 font-mono text-[11px] leading-snug p-5 sm:p-6 rounded-2xl border border-neutral-200 shadow-inner max-w-90 w-full mx-auto select-text print:shadow-none print:border-none print:p-2">
       {/* Kitchen Ticket Header */}
       <div className="text-center space-y-1 pb-2.5">
         <div className="inline-block bg-neutral-900 text-white text-[10px] font-bold px-3 py-1 tracking-widest uppercase mb-1">
@@ -79,7 +80,7 @@ export default function KitchenReceipt({
       <div className="border-t border-dashed border-neutral-400 my-2" />
 
       {/* Kitchen Items Header (NO PRICES) */}
-      <div className="grid grid-cols-[28px_1fr_40px] gap-1.5 text-[10px] font-bold text-neutral-800 py-1">
+      <div data-receipt-row="" className="grid grid-cols-[28px_1fr_40px] gap-1.5 text-[10px] font-bold text-neutral-800 py-1">
         <span>Sl no.</span>
         <span>PRODUCT NAME</span>
         <span className="text-right">QTY</span>
@@ -91,7 +92,7 @@ export default function KitchenReceipt({
       <div className="space-y-2.5 py-1">
         {cartItems.map((item, idx) => (
           <div key={item.cartItemId || `${item.id}-${idx}`} className="space-y-0.5">
-            <div className="grid grid-cols-[28px_1fr_40px] gap-1.5 items-start text-[11px]">
+            <div data-receipt-row="" className="grid grid-cols-[28px_1fr_40px] gap-1.5 items-start text-[11px]">
               <span className="text-neutral-700">{idx + 1}</span>
               <span className="font-bold text-neutral-900 leading-tight">{item.name}</span>
               <span className="text-right font-extrabold text-neutral-900">

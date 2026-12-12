@@ -1,7 +1,8 @@
 "use client";
 
+import KitchenReceipt from "./KitchenReceipt";
 import ThermalPrintButton from "./ThermalPrintButton";
-import { useState, useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import { 
   ChevronDown, 
@@ -28,6 +29,7 @@ export default function OrderDetail({
   promoDiscount = 0,
   taxRate = 8,
 }) {
+  const receiptRef = useRef(null);
   const [editingItem, setEditingItem] = useState(null);
   const [isProcessModalOpen, setIsProcessModalOpen] = useState(false);
   const [promoCode, setPromoCode] = useState(promoDiscount);
@@ -408,14 +410,21 @@ export default function OrderDetail({
           </div>
         </div>
 
+        {cartItems.length > 0 && (
+          <div hidden>
+            <KitchenReceipt
+              receiptRef={receiptRef}
+              orderId="OPEN CART"
+              receiptNumber="UNPAID"
+              customerInfo={customerInfo}
+              cartItems={cartItems}
+            />
+          </div>
+        )}
         <ThermalPrintButton
           key={cartItems.length ? "cart" : "test"}
           kind={cartItems.length ? "kitchen" : "test"}
-          order={{
-            items: cartItems,
-            tableNumber: customerInfo.orderType === "Dine in"
-              ? customerInfo.table || "Dine in" : customerInfo.orderType,
-          }}
+          receiptRef={receiptRef}
         >
           {cartItems.length ? "Print KOT" : "Test Printer"}
         </ThermalPrintButton>

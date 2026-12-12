@@ -3,6 +3,7 @@
 import { LOGGED_IN_AGENT } from "./ordersStore";
 
 export default function PosReceipt({
+  receiptRef,
   receiptNumber,
   orderId,
   customerInfo,
@@ -56,7 +57,7 @@ export default function PosReceipt({
         : "QRIS / Scan";
 
   return (
-    <div className="bg-white text-neutral-900 font-mono text-[11px] leading-snug p-5 sm:p-6 rounded-2xl border border-neutral-200 shadow-inner max-w-90 w-full mx-auto select-text print:shadow-none print:border-none print:p-2">
+    <div ref={receiptRef} data-receipt="customer" className="bg-white text-neutral-900 font-mono text-[11px] leading-snug p-5 sm:p-6 rounded-2xl border border-neutral-200 shadow-inner max-w-90 w-full mx-auto select-text print:shadow-none print:border-none print:p-2">
       {/* Top Brand Logo & Store Header */}
       <div className="text-center space-y-1 pb-3">
         <div className="flex justify-center mb-1.5">
@@ -148,7 +149,7 @@ export default function PosReceipt({
       <div className="border-t border-dashed border-neutral-400 my-2" />
 
       {/* Items Table Header */}
-      <div className="grid grid-cols-[28px_1fr_32px_58px] gap-1.5 text-[10px] font-bold text-neutral-800 py-1">
+      <div data-receipt-row="" className="grid grid-cols-[28px_1fr_32px_58px] gap-1.5 text-[10px] font-bold text-neutral-800 py-1">
         <span>Sl no.</span>
         <span>ITEM / SKU</span>
         <span className="text-center">QTY</span>
@@ -166,7 +167,7 @@ export default function PosReceipt({
               key={item.cartItemId || `${item.id}-${idx}`}
               className="space-y-0.5"
             >
-              <div className="grid grid-cols-[28px_1fr_32px_58px] gap-1.5 items-start text-[10.5px]">
+              <div data-receipt-row="" className="grid grid-cols-[28px_1fr_32px_58px] gap-1.5 items-start text-[10.5px]">
                 <span className="text-neutral-700">{idx + 1}</span>
                 <div className="min-w-0">
                   <p className="font-semibold text-neutral-900 leading-tight">

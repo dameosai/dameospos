@@ -1,3 +1,5 @@
+import { snapshotReceipt, receiptPixels } from "./receiptImage.mjs";
+
 // SC03h iPrint raster protocol, 384 dots per line.
 export const name = "SC03h-9DA9";
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -12,31 +14,6 @@ export function packet(command, data) {
   return Uint8Array.of(0x51, 0x78, command, 0, data.length, 0, ...data, crc, 255);
 }
 
-export function linesFor(order, kind) {
-  if (kind === "test") return ["DameosPOS", name, "TEST 0123456789", "----------------------"];
-  const customer = kind === "customer";
-  const lines = [customer ? "DameosPOS" : "KITCHEN KOT",
-    order.orderId ? "Order #" + order.orderId : "OPEN CART - UNPAID",
-    order.receiptNumber, order.tableNumber, order.orderTime, "----------------------"];
-  const money = value => "Rs. " + Math.round(value).toLocaleString("en-US");
-  for (const item of order.items) {
-    const qty = item.quantity ?? item.qty;
-    lines.push(qty + " x " + item.name);
-    if (customer) lines.push(money(qty * item.price));
-    if (item.allergies?.length) lines.push("! ALLERGY: " + item.allergies.join(", "));
-    if (item.extras?.length) lines.push("+ " + item.extras.map(e => e.name ?? e).join(", "));
-    if (item.notes) lines.push("Note: " + item.notes);
-  }
-  lines.push("----------------------");
-  if (customer) {
-    lines.push("Subtotal " + money(order.subtotal), "Tax " + money(order.tax));
-    if (order.discount) lines.push("Discount -" + money(order.discount));
-    lines.push("Total " + money(order.total), order.paymentMethod?.toUpperCase());
-    if (order.cashTendered) lines.push("Cash " + money(order.cashTendered), "Change " + money(order.changeDue));
-  }
-  return lines.filter(Boolean);
-}
-
 export function packRow(pixels, offset = 0) {
   const row = new Uint8Array(48);
   for (let x = 0; x < 384; x++)
@@ -44,40 +21,22 @@ export function packRow(pixels, offset = 0) {
   return row;
 }
 
-export function raster(lines) {
+function testRows() {
+  const lines = ["DameosPOS", name, "TEST 0123456789", "----------------------"];
   const canvas = document.createElement("canvas");
   canvas.width = 384;
   canvas.height = 36;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   ctx.textBaseline = "middle";
   const rows = [];
-  function draw(text) {
-    if (rows.length >= 12000) throw new Error("Receipt too long. Split the order before printing.");
+  lines.forEach((text, index) => {
+    ctx.font = index ? "bold 23px Arial" : "bold 29px Arial";
     ctx.fillStyle = "white";
     ctx.fillRect(0, 0, 384, 36);
     ctx.fillStyle = "black";
     ctx.fillText(text, 6, 18);
     const pixels = ctx.getImageData(0, 0, 384, 36).data;
     for (let y = 0; y < 36; y++) rows.push(packRow(pixels, 384 * y * 4));
-  }
-  lines.forEach((text, index) => {
-    ctx.font = index ? "bold 23px Arial" : "bold 29px Arial";
-    let line = "";
-    for (const word of String(text).split(/\s+/)) {
-      if (line && ctx.measureText(line + " " + word).width > 372) {
-        draw(line);
-        line = "";
-      }
-      if (line) line += " ";
-      for (const letter of word) {
-        if (ctx.measureText(line + letter).width > 372) {
-          draw(line);
-          line = "";
-        }
-        line += letter;
-      }
-    }
-    draw(line);
   });
   return rows;
 }
@@ -187,12 +146,20 @@ async function exclusive(action) {
 
 export const connectPrinter = () => exclusive(openPrinter);
 
-export function printTicket(order, kind, status) {
+export function printTicket(element, kind, status) {
   return exclusive(async () => {
-    const lines = linesFor(order, kind);
+    const copy = kind === "test" ? null : snapshotReceipt(element, kind);
     status("Connecting to " + name + "…");
     const writer = await openPrinter();
-    const rows = raster(lines);
+    status("Preparing receipt…");
+    let rows;
+    if (copy) {
+      const { data, height } = await receiptPixels(copy);
+      rows = Array.from({ length: height }, (_, y) => packRow(data, 384 * y * 4));
+      if (!rows.some(row => row.some(Boolean))) throw new Error("Receipt image is blank. Please retry.");
+    } else {
+      rows = testRows();
+    }
     update("Printing");
     status("Sending… Keep this tab open.");
     try {

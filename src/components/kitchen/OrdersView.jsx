@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useRef, useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -40,6 +40,7 @@ export default function OrdersView() {
   const [search, setSearch] = useState("");
   const [statusNotice, setStatusNotice] = useState(null);
   const [reprintOrder, setReprintOrder] = useState(null);
+  const receiptRef = useRef(null);
   const [reprintTab, setReprintTab] = useState("kitchen");
 
   const openReprintModal = (order, tab) => {
@@ -702,6 +703,7 @@ export default function OrdersView() {
                   <div className="space-y-4">
                     {reprintTab === "kitchen" && (
                       <KitchenReceipt
+                        receiptRef={receiptRef}
                         receiptNumber={reprintOrder.receiptNumber}
                         orderId={reprintOrder.orderId}
                         customerInfo={customerInfo}
@@ -710,6 +712,7 @@ export default function OrdersView() {
                     )}
                     {reprintTab === "customer" && (
                       <PosReceipt
+                        receiptRef={receiptRef}
                         receiptNumber={reprintOrder.receiptNumber}
                         orderId={reprintOrder.orderId}
                         customerInfo={customerInfo}
@@ -731,7 +734,7 @@ export default function OrdersView() {
               >
                 Close
               </button>
-              <ThermalPrintButton key={reprintTab} kind={reprintTab} order={reprintOrder}>
+              <ThermalPrintButton key={reprintTab} kind={reprintTab} receiptRef={receiptRef}>
                 {reprintTab === "kitchen" ? "Print KOT" : "Print Receipt"}
               </ThermalPrintButton>
             </div>

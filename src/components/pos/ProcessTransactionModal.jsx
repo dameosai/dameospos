@@ -57,6 +57,7 @@ export default function ProcessTransactionModal({
   const [receiptNumber, setReceiptNumber] = useState("");
   const [orderId, setOrderId] = useState("");
   const [paidAt, setPaidAt] = useState(null);
+  const receiptRef = useRef(null);
   const [receiptTab, setReceiptTab] = useState("customer"); // "customer" | "kitchen"
 
   const paying = useRef(false);
@@ -175,6 +176,7 @@ export default function ProcessTransactionModal({
 
             {receiptTab === "customer" && (
               <PosReceipt
+                receiptRef={receiptRef}
                 receiptNumber={receiptNumber}
                 orderId={orderId}
                 customerInfo={customerInfo}
@@ -189,6 +191,7 @@ export default function ProcessTransactionModal({
 
             {receiptTab === "kitchen" && (
               <KitchenReceipt
+                receiptRef={receiptRef}
                 receiptNumber={receiptNumber}
                 orderId={orderId}
                 customerInfo={customerInfo}
@@ -201,14 +204,7 @@ export default function ProcessTransactionModal({
               <ThermalPrintButton
                 key={receiptTab}
                 kind={receiptTab}
-                order={{
-                  ...dynamicTotals, orderId, receiptNumber, items: cartItems, paymentMethod,
-                  orderTime: new Date(paidAt).toLocaleString(),
-                  tableNumber: customerInfo.orderType === "Dine in"
-                    ? customerInfo.table || "Dine in" : customerInfo.orderType,
-                  cashTendered: paymentMethod === "cash" ? cashNum : 0,
-                  changeDue,
-                }}
+                receiptRef={receiptRef}
               >
                 {receiptTab === "kitchen" ? "Print KOT" : "Print Receipt"}
               </ThermalPrintButton>

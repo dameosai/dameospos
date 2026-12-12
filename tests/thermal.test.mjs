@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { connectPrinter, disconnectPrinter, getPrinterStatus, linesFor, packet, packRow, printTicket, transmit } from "../src/components/pos/thermal.mjs";
+import { connectPrinter, disconnectPrinter, getPrinterStatus, packet, packRow, printTicket, transmit } from "../src/components/pos/thermal.mjs";
 
 test("SC03h uses the low bit for the leftmost dot", () => {
   const pixels = new Uint8Array(384 * 4).fill(255);
@@ -8,17 +8,19 @@ test("SC03h uses the low bit for the leftmost dot", () => {
   assert.deepEqual([...packRow(pixels).slice(0, 2)], [129, 1]);
 });
 
-test("KOT keeps kitchen instructions and omits prices and customer details", () => {
-  const order = {customerName:"Private", total:100, tax:0, subtotal:100, items:[
-    {qty:2,name:"Tea",price:50,allergies:["milk"],extras:[{name:"mint"}],notes:"hot"}
-  ]};
-  const kitchen = linesFor(order,"kitchen");
-  assert.ok(kitchen.includes("2 x Tea"));
-  assert.ok(kitchen.includes("! ALLERGY: milk"));
-  assert.ok(kitchen.includes("+ mint"));
-  assert.ok(kitchen.includes("Note: hot"));
-  assert.doesNotMatch(kitchen.join(" "), /Rs\.|Private/);
-  assert.ok(linesFor(order,"customer").includes("Total Rs. 100"));
+test("only the selected receipt can be captured and the click freezes its contents", async () => {
+  const { snapshotReceipt } = await import("../src/components/pos/receiptImage.mjs");
+  const preview = {
+    dataset: { receipt: "kitchen" }, textContent: "Tea",
+    cloneNode(deep) { assert.equal(deep, true); return { textContent: this.textContent }; },
+  };
+  assert.throws(() => snapshotReceipt(preview, "customer"), /unavailable/);
+  assert.throws(() => snapshotReceipt(null, "kitchen"), /unavailable/);
+  const snapshot = snapshotReceipt(preview, "kitchen");
+  preview.textContent = "Coffee";
+  assert.equal(snapshot.textContent, "Tea");
+  preview.dataset.receipt = "customer";
+  assert.equal(snapshotReceipt(preview, "customer").textContent, "Coffee");
 });
 
 test("long job sends one command per write, padded raster rows and two feeds", async () => {
