@@ -117,65 +117,72 @@ export default function AccountDirectoryView({ variant = "employee" }) {
     }, 4500);
   };
 
-  const handleCreate = (newFields) => {
+  const handleCreate = async (newFields) => {
     const payload =
       variant === "user"
         ? { ...newFields, role: "User", department: "User" }
         : newFields;
-    const created = createStoredUser(payload);
+    const created = await createStoredUser(payload);
     setUsers(getStoredUsers());
     setIsCreateOpen(false);
     if (created) {
       showNotice(
         "success",
-        `${created.name} (${created.userId}) created with ${created.role} access.`
+        `${created.name} (${created.userId}) created with ${created.role} access.`,
       );
     }
   };
 
-  const handleSaveEdit = (userId, updatedFields) => {
+  const handleSaveEdit = async (userId, updatedFields) => {
     const payload =
       variant === "user"
         ? { ...updatedFields, role: "User", department: "User" }
         : updatedFields;
-    const saved = updateStoredUser(userId, payload);
+    const saved = await updateStoredUser(userId, payload);
     setUsers(getStoredUsers());
     setEditingUser(null);
     if (saved) {
       showNotice(
         "success",
-        `${saved.name} (${saved.userId}) profile updated successfully.`
+        `${saved.name} (${saved.userId}) profile updated successfully.`,
       );
     }
   };
 
-  const handleConfirmDelete = (userId) => {
+  const handleConfirmDelete = async (userId) => {
     const target = users.find((u) => u.userId === userId);
-    deleteStoredUser(userId);
+    try {
+      await deleteStoredUser(userId);
+    } catch (e) {
+      showNotice("danger", e.message);
+      return;
+    }
     setUsers(getStoredUsers());
     setDeletingUser(null);
     if (target) {
       showNotice(
         "danger",
-        `${target.name} (${target.userId}) profile has been deleted.`
+        `${target.name} (${target.userId}) profile has been deleted.`,
       );
     }
   };
 
-  const handleConfirmDisable = (userId) => {
-    const updated = toggleDisableStoredUser(userId);
+  const handleConfirmDisable = async (userId) => {
+    const updated = await toggleDisableStoredUser(userId).catch((e) =>
+      showNotice("danger", e.message),
+    );
     setUsers(getStoredUsers());
     setDisablingUser(null);
     if (updated) {
       if (updated.status === "Disabled") {
         showNotice(
           "warning",
-          `${updated.name} (${updated.userId}) has been disabled and can no longer sign in.`
+          `${updated.name} (${updated.userId}) has been disabled and can no longer sign in.`,
         );
       } else {
         showNotice(
           "success",
-          `${updated.name} (${updated.userId}) has been re-enabled and can now sign in.`
+          `${updated.name} (${updated.userId}) has been re-enabled and can now sign in.`,
         );
       }
     }
@@ -183,7 +190,7 @@ export default function AccountDirectoryView({ variant = "employee" }) {
 
   const scopedUsers = useMemo(
     () => users.filter((u) => config.isMember(u)),
-    [users, config]
+    [users, config],
   );
 
   const filteredUsers = useMemo(() => {
@@ -212,7 +219,7 @@ export default function AccountDirectoryView({ variant = "employee" }) {
 
   const activeCount = scopedUsers.filter((u) => u.status !== "Disabled").length;
   const disabledCount = scopedUsers.filter(
-    (u) => u.status === "Disabled"
+    (u) => u.status === "Disabled",
   ).length;
 
   return (
@@ -231,8 +238,8 @@ export default function AccountDirectoryView({ variant = "employee" }) {
               notice.type === "danger"
                 ? "bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-300"
                 : notice.type === "warning"
-                ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/50 text-amber-800 dark:text-amber-300"
-                : "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 text-[#254d38] dark:text-emerald-300"
+                  ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/50 text-amber-800 dark:text-amber-300"
+                  : "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 text-[#254d38] dark:text-emerald-300"
             }`}
           >
             <div className="flex items-center gap-2.5">
@@ -267,8 +274,8 @@ export default function AccountDirectoryView({ variant = "employee" }) {
                   {config.cardTitle}
                 </h2>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                  {filteredUsers.length} shown &bull; {activeCount} Active &bull;{" "}
-                  {disabledCount} Disabled
+                  {filteredUsers.length} shown &bull; {activeCount} Active
+                  &bull; {disabledCount} Disabled
                 </p>
               </div>
             </div>
@@ -313,7 +320,8 @@ export default function AccountDirectoryView({ variant = "employee" }) {
                 {config.emptyTitle}
               </p>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                Clear the search box or switch back to &quot;All&quot; to view all accounts.
+                Clear the search box or switch back to &quot;All&quot; to view
+                all accounts.
               </p>
               {(searchQuery || activeFilter !== "All") && (
                 <button
@@ -395,7 +403,9 @@ export default function AccountDirectoryView({ variant = "employee" }) {
                                 ) : (
                                   <ShieldCheck className="w-2.5 h-2.5" />
                                 )}
-                                <span>{isDisabled ? "Disabled" : "Active"}</span>
+                                <span>
+                                  {isDisabled ? "Disabled" : "Active"}
+                                </span>
                               </span>
                             </div>
                           </div>
@@ -424,7 +434,7 @@ export default function AccountDirectoryView({ variant = "employee" }) {
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${getRoleBadgeClass(
-                              user.department
+                              user.department,
                             )}`}
                           >
                             {user.role}

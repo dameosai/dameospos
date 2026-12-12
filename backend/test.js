@@ -1,0 +1,130 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { PGlite } = require("@electric-sql/pglite");
+const { readFileSync } = require("node:fs");
+const { randomBytes } = require("node:crypto");
+const { api } = require("./api");
+test("private PostgreSQL bootstrap, role checks and session rotation", async (t) => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  await db.exec("create role anon; create role authenticated;");
+  const current = randomBytes(16).toString("hex");
+  const schema = readFileSync("database.sql", "utf8").replace(
+    /\$2b\$12\$[./A-Za-z0-9]{53}/,
+    require("bcryptjs").hashSync(current, 10),
+  );
+  await db.exec(schema);
+  await db.exec(schema);
+  const pool = {
+    connect: async () => ({ query: (q, p) => db.query(q, p), release() {} }),
+  };
+  const origin = "http://localhost";
+  const server = api(
+    pool,
+    randomBytes(48).toString("hex"),
+    origin,
+    true,
+  ).listen(0, "127.0.0.1");
+  await new Promise((resolve) => server.once("listening", resolve));
+  t.after(() => server.close());
+  let cookie = "";
+  async function call(path, body, status = 200) {
+    const res = await fetch(
+      "http://127.0.0.1:" + server.address().port + "/api/" + path,
+      {
+        method: body ? "POST" : "GET",
+        headers: { cookie, origin, "content-type": "application/json" },
+        body: JSON.stringify(body ?? undefined),
+      },
+    );
+    const value = await res.json();
+    assert.equal(res.status, status, path + JSON.stringify(value.error));
+    if (res.headers.has("set-cookie"))
+      cookie = res.headers
+        .getSetCookie()
+        .map((c) => c.split(";")[0])
+        .join("; ");
+    return value;
+  }
+  await call("state", null, 401);
+  const identifier = "talhabangyal",
+    password = randomBytes(18).toString("hex");
+  assert.equal(
+    (await call("login", { identifier, password: current })).mustChange,
+    true,
+  );
+  await call("state", null, 403);
+  await call("password", { current, password });
+  await call("state", null, 401);
+  await db.exec(schema);
+  await call("login", { identifier, password });
+  assert.equal((await call("state")).users.length, 1);
+  await call("admin/accounts", {
+    action: "create",
+    values: { department: "POS", username: "testoperator", password },
+  });
+  const product = {
+    id: "p",
+    name: "Test",
+    category: "food",
+    price: 100,
+    status: "Available",
+  };
+  await db.query("select dameos.add_dining_table('Test',2,'Main')");
+  assert.equal((await call("state")).documents[0].data.length, 1);
+  const form = new FormData();
+  const png = await require("sharp")({
+    create: { width: 2, height: 2, channels: 3, background: "blue" },
+  })
+    .png()
+    .toBuffer();
+  form.set("file", new Blob([png], { type: "image/png" }), "test.png");
+  const base = "http://127.0.0.1:" + server.address().port;
+  const response = await fetch(base + "/api/profile/upload", {
+    method: "POST",
+    body: form,
+    headers: { cookie, origin },
+  });
+  assert.equal(response.status, 200);
+  const image = await fetch(base + (await response.json()).url, {
+    headers: { cookie },
+  });
+  assert.equal(image.headers.get("content-type"), "image/webp");
+  await call("documents", {
+    products: { revision: 0, data: [product] },
+    categories: { revision: 0, data: [{ name: "food", id: "c" }] },
+  });
+  await call("orders", {
+    customerInfo: { orderType: "Takeaway" },
+    orderId: "XX0123",
+    receiptNumber: "123456789012",
+    cartItems: [{ ...product, quantity: 1 }],
+    paymentMethod: "card",
+    discount: 0,
+    total: 108,
+  });
+  await call("status", { id: "XX0123", status: "Cooking" });
+  await call("status", { id: "XX0123", status: "Completed" });
+  const snapshot = await call("state");
+  assert.equal(snapshot.events.length, 3);
+  assert.equal(snapshot.orders[0].status, "Completed");
+  await call("seen", {});
+  assert.ok((await call("state")).events.every((x) => x.read));
+  await call("submit/newsletter", { email: "test@example.invalid" });
+  assert.equal((await call("admin/submissions")).length, 1);
+  await call("pin", { current: password, pin: "897614" });
+  await call("lock", {});
+  await call("state", null, 403);
+  await call("unlock", { username: identifier, pin: "897614" });
+  await call("refresh", {});
+  await call("logout", {});
+  await call("state", null, 401);
+  await call("login", { identifier: "testoperator", password });
+  const next = randomBytes(18).toString("hex");
+  await call("password", { current: password, password: next });
+  await call("login", { identifier: "testoperator", password: next });
+  await call("admin/submissions", null, 403);
+  await call("admin/accounts", { action: "create" }, 403);
+  assert.deepEqual((await call("state")).users, []);
+  await call("documents", { products: { revision: 1, data: [] } }, 403);
+});

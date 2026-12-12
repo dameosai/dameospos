@@ -2,20 +2,20 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { 
-  Users, 
-  Calendar, 
-  Clock, 
-  CheckCircle2, 
-  Plus, 
-  Search, 
-  UtensilsCrossed, 
+import {
+  Users,
+  Calendar,
+  Clock,
+  CheckCircle2,
+  Plus,
+  Search,
+  UtensilsCrossed,
   ArrowRight,
   Filter,
   Phone,
   Mail,
   MapPin,
-  AlertCircle
+  AlertCircle,
 } from "lucide-react";
 import {
   INITIAL_TABLES,
@@ -33,15 +33,13 @@ export default function ReservationManager() {
   const [reservations, setReservations] = useState(INITIAL_RESERVATIONS);
 
   useEffect(() => {
-    let cancelled = false;
-    Promise.resolve().then(() => {
-      if (cancelled) return;
+    const sync = () => {
       setTables(getStoredTables());
       setReservations(getStoredReservations());
-    });
-    return () => {
-      cancelled = true;
     };
+    sync();
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
   }, []);
   const [selectedSection, setSelectedSection] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -53,7 +51,7 @@ export default function ReservationManager() {
     phone: "",
     email: "",
     partySize: 2,
-    table: "Table 01",
+    table: "",
     time: "1:00 PM",
     date: "Today",
     notes: "",
@@ -65,10 +63,13 @@ export default function ReservationManager() {
 
   const handleAddReservation = (e) => {
     e.preventDefault();
-    if (!newRes.guestName) return;
+    const assigned = tables.find((t) => t.name === newRes.table);
+    if (!newRes.guestName || !assigned || assigned.status !== "Available")
+      return alert("Choose an available table");
 
     const resEntry = {
-      id: "RES-" + Math.floor(100 + Math.random() * 900),
+      id: crypto.randomUUID(),
+      section: assigned.section,
       ...newRes,
       status: "Confirmed",
     };
@@ -80,8 +81,12 @@ export default function ReservationManager() {
     // Update table status to Reserved
     const nextTables = tables.map((t) =>
       t.name === newRes.table
-        ? { ...t, status: "Reserved", reservedFor: `${newRes.guestName} - ${newRes.time}` }
-        : t
+        ? {
+            ...t,
+            status: "Reserved",
+            reservedFor: `${newRes.guestName} - ${newRes.time}`,
+          }
+        : t,
     );
     setTables(nextTables);
     saveStoredTables(nextTables);
@@ -92,7 +97,7 @@ export default function ReservationManager() {
       phone: "",
       email: "",
       partySize: 2,
-      table: "Table 01",
+      table: "",
       time: "1:00 PM",
       date: "Today",
       notes: "",
@@ -101,15 +106,20 @@ export default function ReservationManager() {
 
   const handleSeatGuest = (resId, tableName, guestName) => {
     const nextReservations = reservations.map((r) =>
-      r.id === resId ? { ...r, status: "Seated" } : r
+      r.id === resId ? { ...r, status: "Seated" } : r,
     );
     setReservations(nextReservations);
     saveStoredReservations(nextReservations);
 
     const nextTables = tables.map((t) =>
       t.name === tableName
-        ? { ...t, status: "Occupied", currentGuest: guestName, reservedFor: null }
-        : t
+        ? {
+            ...t,
+            status: "Occupied",
+            currentGuest: guestName,
+            reservedFor: null,
+          }
+        : t,
     );
     setTables(nextTables);
     saveStoredTables(nextTables);
@@ -119,7 +129,7 @@ export default function ReservationManager() {
     (r) =>
       r.guestName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       r.table.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      r.phone.includes(searchQuery)
+      r.phone.includes(searchQuery),
   );
 
   return (
@@ -132,7 +142,8 @@ export default function ReservationManager() {
               Table Reservations & Floor Plan
             </h1>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Manage dining room availability, seat guests, and link reservations directly to POS orders.
+              Manage dining room availability, seat guests, and link
+              reservations directly to POS orders.
             </p>
           </div>
 
@@ -154,8 +165,12 @@ export default function ReservationManager() {
               {availableCount}
             </div>
             <div>
-              <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium">Available Tables</span>
-              <span className="block text-sm font-bold text-gray-900 dark:text-white">Ready for Seating</span>
+              <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium">
+                Available Tables
+              </span>
+              <span className="block text-sm font-bold text-gray-900 dark:text-white">
+                Ready for Seating
+              </span>
             </div>
           </div>
 
@@ -164,8 +179,12 @@ export default function ReservationManager() {
               {occupiedCount}
             </div>
             <div>
-              <span className="text-[11px] text-blue-700 dark:text-blue-300 font-medium">Occupied Tables</span>
-              <span className="block text-sm font-bold text-gray-900 dark:text-white">Active Dining</span>
+              <span className="text-[11px] text-blue-700 dark:text-blue-300 font-medium">
+                Occupied Tables
+              </span>
+              <span className="block text-sm font-bold text-gray-900 dark:text-white">
+                Active Dining
+              </span>
             </div>
           </div>
 
@@ -174,8 +193,12 @@ export default function ReservationManager() {
               {reservedCount}
             </div>
             <div>
-              <span className="text-[11px] text-amber-800 dark:text-amber-300 font-medium">Upcoming Bookings</span>
-              <span className="block text-sm font-bold text-gray-900 dark:text-white">Reserved</span>
+              <span className="text-[11px] text-amber-800 dark:text-amber-300 font-medium">
+                Upcoming Bookings
+              </span>
+              <span className="block text-sm font-bold text-gray-900 dark:text-white">
+                Reserved
+              </span>
             </div>
           </div>
 
@@ -184,8 +207,12 @@ export default function ReservationManager() {
               {tables.length}
             </div>
             <div>
-              <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium">Total Tables</span>
-              <span className="block text-sm font-bold text-gray-900 dark:text-white">Capacity ~42 Guests</span>
+              <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium">
+                Total Tables
+              </span>
+              <span className="block text-sm font-bold text-gray-900 dark:text-white">
+                Capacity ~42 Guests
+              </span>
             </div>
           </div>
         </div>
@@ -202,13 +229,16 @@ export default function ReservationManager() {
             </h2>
             <div className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
               <span className="flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Available
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>{" "}
+                Available
               </span>
               <span className="flex items-center gap-1 ml-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Occupied
+                <span className="w-2.5 h-2.5 rounded-full bg-blue-500"></span>{" "}
+                Occupied
               </span>
               <span className="flex items-center gap-1 ml-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Reserved
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>{" "}
+                Reserved
               </span>
             </div>
           </div>
@@ -227,8 +257,8 @@ export default function ReservationManager() {
                     isOccupied
                       ? "bg-blue-50/60 dark:bg-blue-950/30 border-blue-200 dark:border-blue-900/40"
                       : isReserved
-                      ? "bg-amber-50/60 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/40"
-                      : "bg-[#fbfbfa] dark:bg-[#1a231f] border-gray-200/80 dark:border-gray-800 hover:border-[#254d38] dark:hover:border-emerald-600"
+                        ? "bg-amber-50/60 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/40"
+                        : "bg-[#fbfbfa] dark:bg-[#1a231f] border-gray-200/80 dark:border-gray-800 hover:border-[#254d38] dark:hover:border-emerald-600"
                   }`}
                 >
                   <div className="flex items-start justify-between">
@@ -246,8 +276,8 @@ export default function ReservationManager() {
                         isOccupied
                           ? "bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200"
                           : isReserved
-                          ? "bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200"
-                          : "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200"
+                            ? "bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200"
+                            : "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200"
                       }`}
                     >
                       {table.status}
@@ -258,13 +288,15 @@ export default function ReservationManager() {
                   <div className="mt-3 pt-2 border-t border-gray-200/60 dark:border-gray-800 text-xs">
                     {isOccupied ? (
                       <div>
-                        <span className="text-gray-500 dark:text-gray-400 text-[10px] block">Seated Guest:</span>
+                        <span className="text-gray-500 dark:text-gray-400 text-[10px] block">
+                          Seated Guest:
+                        </span>
                         <span className="font-semibold text-gray-900 dark:text-white truncate block">
                           {table.currentGuest}
                         </span>
                         <Link
                           href={`/cafe-demo/pos/pos?table=${encodeURIComponent(table.name)}&customer=${encodeURIComponent(
-                            table.currentGuest || ""
+                            table.currentGuest || "",
                           )}`}
                           className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#254d38] dark:text-emerald-400 hover:underline"
                         >
@@ -274,7 +306,9 @@ export default function ReservationManager() {
                       </div>
                     ) : isReserved ? (
                       <div>
-                        <span className="text-gray-500 dark:text-gray-400 text-[10px] block">Booking:</span>
+                        <span className="text-gray-500 dark:text-gray-400 text-[10px] block">
+                          Booking:
+                        </span>
                         <span className="font-medium text-amber-900 dark:text-amber-300 truncate block">
                           {table.reservedFor}
                         </span>
@@ -330,7 +364,9 @@ export default function ReservationManager() {
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <h4 className="text-sm font-bold text-gray-900 dark:text-white">{res.guestName}</h4>
+                    <h4 className="text-sm font-bold text-gray-900 dark:text-white">
+                      {res.guestName}
+                    </h4>
                     <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" /> {res.time}
@@ -359,20 +395,26 @@ export default function ReservationManager() {
 
                 {res.notes && (
                   <p className="text-[11px] text-gray-600 dark:text-gray-300 bg-white dark:bg-[#151c18] border border-gray-100 dark:border-gray-800 rounded-lg p-2 mt-2">
-                    <span className="font-semibold text-gray-800 dark:text-gray-200">Note: </span>
+                    <span className="font-semibold text-gray-800 dark:text-gray-200">
+                      Note:{" "}
+                    </span>
                     {res.notes}
                   </p>
                 )}
 
                 {/* Actions */}
                 <div className="mt-3 pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between text-xs">
-                  <span className="text-[11px] text-gray-400 dark:text-gray-500">{res.phone}</span>
+                  <span className="text-[11px] text-gray-400 dark:text-gray-500">
+                    {res.phone}
+                  </span>
 
                   <div className="flex items-center gap-2">
                     {res.status !== "Seated" && (
                       <button
                         type="button"
-                        onClick={() => handleSeatGuest(res.id, res.table, res.guestName)}
+                        onClick={() =>
+                          handleSeatGuest(res.id, res.table, res.guestName)
+                        }
                         className="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 rounded-lg text-xs font-semibold transition"
                       >
                         Check In & Seat
@@ -380,7 +422,7 @@ export default function ReservationManager() {
                     )}
                     <Link
                       href={`/cafe-demo/pos/pos?table=${encodeURIComponent(res.table)}&customer=${encodeURIComponent(
-                        res.guestName
+                        res.guestName,
                       )}`}
                       className="flex items-center gap-1 px-3 py-1 bg-[#254d38] hover:bg-[#1c3c2b] dark:bg-[#2e6247] dark:hover:bg-[#254d38] text-white rounded-lg text-xs font-semibold transition shadow-2xs"
                     >
@@ -400,7 +442,9 @@ export default function ReservationManager() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-2xs p-4 animate-in fade-in">
           <div className="bg-white dark:bg-[#151c18] border border-gray-100 dark:border-gray-800 rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
-              <h3 className="text-base font-bold text-gray-900 dark:text-white">Create Table Reservation</h3>
+              <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                Create Table Reservation
+              </h3>
               <button
                 onClick={() => setIsNewModalOpen(false)}
                 className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-sm font-semibold"
@@ -409,39 +453,55 @@ export default function ReservationManager() {
               </button>
             </div>
 
-            <form onSubmit={handleAddReservation} className="p-6 space-y-3.5 text-xs">
+            <form
+              onSubmit={handleAddReservation}
+              className="p-6 space-y-3.5 text-xs"
+            >
               <div>
-                <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Guest Full Name</label>
+                <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                  Guest Full Name
+                </label>
                 <input
                   required
                   type="text"
                   placeholder="e.g. Leonardo DiCaprio"
                   value={newRes.guestName}
-                  onChange={(e) => setNewRes({ ...newRes, guestName: e.target.value })}
+                  onChange={(e) =>
+                    setNewRes({ ...newRes, guestName: e.target.value })
+                  }
                   className="w-full p-2.5 bg-white dark:bg-[#1a231f] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-600"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Phone Number</label>
+                  <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                    Phone Number
+                  </label>
                   <input
                     type="tel"
                     placeholder="+1 (555) 000-0000"
                     value={newRes.phone}
-                    onChange={(e) => setNewRes({ ...newRes, phone: e.target.value })}
+                    onChange={(e) =>
+                      setNewRes({ ...newRes, phone: e.target.value })
+                    }
                     className="w-full p-2.5 bg-white dark:bg-[#1a231f] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-600"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Party Size (Guests)</label>
+                  <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                    Party Size (Guests)
+                  </label>
                   <input
                     type="number"
                     min="1"
                     max="12"
                     value={newRes.partySize}
                     onChange={(e) =>
-                      setNewRes({ ...newRes, partySize: parseInt(e.target.value) || 1 })
+                      setNewRes({
+                        ...newRes,
+                        partySize: parseInt(e.target.value) || 1,
+                      })
                     }
                     className="w-full p-2.5 bg-white dark:bg-[#1a231f] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-600"
                   />
@@ -450,33 +510,81 @@ export default function ReservationManager() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Assign Table</label>
+                  <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                    Assign Table
+                  </label>
                   <select
                     value={newRes.table}
-                    onChange={(e) => setNewRes({ ...newRes, table: e.target.value })}
+                    onChange={(e) =>
+                      setNewRes({ ...newRes, table: e.target.value })
+                    }
                     className="w-full p-2.5 bg-white dark:bg-[#1a231f] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-600"
                   >
+                    <option value="">Select a table</option>
                     {tables.map((t) => (
-                      <option key={t.id} value={t.name} className="dark:bg-[#1a231f] dark:text-white">
+                      <option
+                        key={t.id}
+                        value={t.name}
+                        className="dark:bg-[#1a231f] dark:text-white"
+                      >
                         {t.name} ({t.capacity} seats - {t.status})
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Reservation Time</label>
+                  <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                    Reservation Time
+                  </label>
                   <select
                     value={newRes.time}
-                    onChange={(e) => setNewRes({ ...newRes, time: e.target.value })}
+                    onChange={(e) =>
+                      setNewRes({ ...newRes, time: e.target.value })
+                    }
                     className="w-full p-2.5 bg-white dark:bg-[#1a231f] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-600"
                   >
-                    <option value="12:00 PM" className="dark:bg-[#1a231f] dark:text-white">12:00 PM</option>
-                    <option value="12:30 PM" className="dark:bg-[#1a231f] dark:text-white">12:30 PM</option>
-                    <option value="1:00 PM" className="dark:bg-[#1a231f] dark:text-white">1:00 PM</option>
-                    <option value="1:30 PM" className="dark:bg-[#1a231f] dark:text-white">1:30 PM</option>
-                    <option value="2:00 PM" className="dark:bg-[#1a231f] dark:text-white">2:00 PM</option>
-                    <option value="6:00 PM" className="dark:bg-[#1a231f] dark:text-white">6:00 PM</option>
-                    <option value="7:30 PM" className="dark:bg-[#1a231f] dark:text-white">7:30 PM</option>
+                    <option
+                      value="12:00 PM"
+                      className="dark:bg-[#1a231f] dark:text-white"
+                    >
+                      12:00 PM
+                    </option>
+                    <option
+                      value="12:30 PM"
+                      className="dark:bg-[#1a231f] dark:text-white"
+                    >
+                      12:30 PM
+                    </option>
+                    <option
+                      value="1:00 PM"
+                      className="dark:bg-[#1a231f] dark:text-white"
+                    >
+                      1:00 PM
+                    </option>
+                    <option
+                      value="1:30 PM"
+                      className="dark:bg-[#1a231f] dark:text-white"
+                    >
+                      1:30 PM
+                    </option>
+                    <option
+                      value="2:00 PM"
+                      className="dark:bg-[#1a231f] dark:text-white"
+                    >
+                      2:00 PM
+                    </option>
+                    <option
+                      value="6:00 PM"
+                      className="dark:bg-[#1a231f] dark:text-white"
+                    >
+                      6:00 PM
+                    </option>
+                    <option
+                      value="7:30 PM"
+                      className="dark:bg-[#1a231f] dark:text-white"
+                    >
+                      7:30 PM
+                    </option>
                   </select>
                 </div>
               </div>
@@ -489,7 +597,9 @@ export default function ReservationManager() {
                   rows={2}
                   placeholder="e.g. High chair needed, anniversary cake, quiet seating"
                   value={newRes.notes}
-                  onChange={(e) => setNewRes({ ...newRes, notes: e.target.value })}
+                  onChange={(e) =>
+                    setNewRes({ ...newRes, notes: e.target.value })
+                  }
                   className="w-full p-2.5 bg-white dark:bg-[#1a231f] border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-600"
                 />
               </div>

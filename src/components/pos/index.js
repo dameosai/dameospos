@@ -7,8 +7,12 @@ export { default as CustomizationModal } from "./CustomizationModal";
 export { default as KitchenReceipt } from "./KitchenReceipt";
 export { default as PosReceipt } from "./PosReceipt";
 export { default as ProcessTransactionModal } from "./ProcessTransactionModal";
-export { default as ReservationManager, INITIAL_TABLES, INITIAL_RESERVATIONS } from "./ReservationManager";
-export { default as ReservationTable, MOCK_RESERVATION_TABLE_DATA } from "./ReservationTable";
+export {
+  default as ReservationManager,
+  INITIAL_TABLES,
+  INITIAL_RESERVATIONS,
+} from "./ReservationManager";
+export { default as ReservationTable } from "./ReservationTable";
 export { default as HistoryTable } from "./HistoryTable";
 export { default as OrdersView } from "./OrdersView";
 export { default as NotificationDropdown } from "./NotificationDropdown";

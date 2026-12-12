@@ -83,7 +83,10 @@ export default function UserEditModal({
 
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (countryMenuRef.current && !countryMenuRef.current.contains(e.target)) {
+      if (
+        countryMenuRef.current &&
+        !countryMenuRef.current.contains(e.target)
+      ) {
         setIsCountryOpen(false);
       }
     };
@@ -98,7 +101,7 @@ export default function UserEditModal({
       (c) =>
         c.name.toLowerCase().includes(q) ||
         c.iso.toLowerCase().includes(q) ||
-        c.dialCode.toLowerCase().includes(q)
+        c.dialCode.toLowerCase().includes(q),
     );
   }, [countrySearch]);
 
@@ -145,15 +148,14 @@ export default function UserEditModal({
       return;
     }
 
-    const hasPasswordInput =
-      password.length > 0 || confirmPassword.length > 0;
+    const hasPasswordInput = password.length > 0 || confirmPassword.length > 0;
     if (isCreate && !password) {
       setError("Password is required when creating a new profile.");
       setIsSaving(false);
       return;
     }
-    if ((isCreate || hasPasswordInput) && password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    if ((isCreate || hasPasswordInput) && password.length < 12) {
+      setError("Password must be at least 12 characters.");
       setIsSaving(false);
       return;
     }
@@ -200,9 +202,9 @@ export default function UserEditModal({
       }
 
       if (isCreate) {
-        onSave(payload);
+        await onSave(payload);
       } else {
-        onSave(user.userId, payload);
+        await onSave(user.userId, payload);
       }
     } catch (err) {
       setError(err?.message || "Failed to save profile changes.");
@@ -456,7 +458,10 @@ export default function UserEditModal({
                     required
                     value={form.shiftTime}
                     onChange={(e) =>
-                      setForm((prev) => ({ ...prev, shiftTime: e.target.value }))
+                      setForm((prev) => ({
+                        ...prev,
+                        shiftTime: e.target.value,
+                      }))
                     }
                     className="w-full px-3.5 py-2.5 text-sm bg-[#f4f7f5] dark:bg-[#1e2722] border border-gray-200 dark:border-[#2c3b32] text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-500"
                   />
@@ -555,7 +560,9 @@ export default function UserEditModal({
                               </span>
                               <span className="flex items-center gap-1.5 font-mono text-[11px] shrink-0">
                                 <span>{c.dialCode}</span>
-                                {isSelected && <Check className="w-3.5 h-3.5" />}
+                                {isSelected && (
+                                  <Check className="w-3.5 h-3.5" />
+                                )}
                               </span>
                             </button>
                           );

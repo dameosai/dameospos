@@ -20,16 +20,14 @@ import {
   RotateCcw,
 } from "lucide-react";
 import ThemeToggle from "@/components/pos/ThemeToggle";
-import {
-  verifyAgentIdentifier,
-  setStoredPassword,
-} from "@/components/auth/authStore";
+import { request } from "@/components/client";
 
 const CODE_LENGTH = 4;
 const RESEND_TIMER_SECONDS = 30;
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
+  const [token, setToken] = useState("");
   const [step, setStep] = useState(1);
 
   // Step 1: Email or Username + Channel
@@ -60,16 +58,18 @@ export default function ForgotPasswordPage() {
     return () => clearInterval(timer);
   }, [step, secondsLeft]);
 
-  const channelLabel =
-    deliveryChannel === "whatsapp" ? "WhatsApp" : "Email";
+  const channelLabel = deliveryChannel === "whatsapp" ? "WhatsApp" : "Email";
 
   // Step 1 submit
-  const handleIdentifierSubmit = (e) => {
+  const handleIdentifierSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setSuccessMsg("");
 
-    const check = verifyAgentIdentifier(identifier);
+    const check = await request("recovery/send", {
+      identifier,
+      channel: deliveryChannel,
+    }).catch((e) => ({ error: e.message }));
     if (!check.ok) {
       setError(check.error);
       return;
@@ -77,7 +77,9 @@ export default function ForgotPasswordPage() {
 
     setOtpDigits(["", "", "", ""]);
     setSecondsLeft(RESEND_TIMER_SECONDS);
-    setResendNotice(`A 4-digit verification code has been sent via ${channelLabel}.`);
+    setResendNotice(
+      `A 4-digit verification code has been sent via ${channelLabel}.`,
+    );
     setStep(2);
     setTimeout(() => {
       otpRefs.current[0]?.focus();
@@ -131,9 +133,15 @@ export default function ForgotPasswordPage() {
     otpRefs.current[nextIndex]?.focus();
   };
 
-  const handleResendCode = (channelOverride) => {
+  const handleResendCode = async (channelOverride) => {
     if (secondsLeft > 0) return;
     const nextChannel = channelOverride || deliveryChannel;
+    try {
+      await request("recovery/send", { identifier, channel: nextChannel });
+    } catch (e) {
+      setError(e.message);
+      return;
+    }
     if (channelOverride) {
       setDeliveryChannel(channelOverride);
     }
@@ -143,12 +151,12 @@ export default function ForgotPasswordPage() {
     setResendNotice(
       `A new 4-digit code has been sent to your ${
         nextChannel === "whatsapp" ? "WhatsApp" : "Email"
-      }.`
+      }.`,
     );
     otpRefs.current[0]?.focus();
   };
 
-  const handleVerifyCode = (e) => {
+  const handleVerifyCode = async (e) => {
     e.preventDefault();
     setError("");
     const code = otpDigits.join("");
@@ -157,17 +165,25 @@ export default function ForgotPasswordPage() {
       return;
     }
 
+    const result = await request("recovery/verify", { identifier, code }).catch(
+      (e) => ({ error: e.message }),
+    );
+    if (!result.token) {
+      setError(result.error);
+      return;
+    }
+    setToken(result.token);
     setStep(3);
   };
 
   // Step 3 submit
-  const handleResetPassword = (e) => {
+  const handleResetPassword = async (e) => {
     e.preventDefault();
     setError("");
     setSuccessMsg("");
 
-    if (newPassword.length < 6) {
-      setError("New password must be at least 6 characters.");
+    if (newPassword.length < 12) {
+      setError("New password must be at least 12 characters.");
       return;
     }
 
@@ -176,7 +192,15 @@ export default function ForgotPasswordPage() {
       return;
     }
 
-    setStoredPassword(newPassword);
+    const result = await request("recovery/reset", {
+      identifier,
+      token,
+      password: newPassword,
+    }).catch((e) => ({ error: e.message }));
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
     setSuccessMsg("Password updated successfully! Redirecting to sign in...");
     setTimeout(() => {
       router.push("/cafe-demo/auth/login");

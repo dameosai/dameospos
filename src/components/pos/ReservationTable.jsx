@@ -2,11 +2,11 @@
 
 import { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
-import { 
-  Search, 
-  Clock, 
-  Users, 
-  ArrowRight, 
+import {
+  Search,
+  Clock,
+  Users,
+  ArrowRight,
   UtensilsCrossed,
   Edit3,
   Ban,
@@ -16,117 +16,15 @@ import {
   Filter,
   ChevronDown,
   Check,
-  MapPin
+  MapPin,
 } from "lucide-react";
 
-export const MOCK_RESERVATION_TABLE_DATA = [
-  {
-    id: "RES-801",
-    guestName: "Angelina Jolie",
-    phone: "+1 (555) 234-5678",
-    email: "angelina.jolie@hollywood.com",
-    partySize: 4,
-    table: "Table 06",
-    section: "Window Side",
-    date: "Today, Nov 12",
-    time: "11:30 AM",
-    status: "Seated",
-    dietary: "Nuts Allergy, No Tomato",
-    notes: "Prefers window seat with natural sunlight",
-    isVip: true,
-  },
-  {
-    id: "RES-802",
-    guestName: "Sophia Lauren",
-    phone: "+1 (555) 876-5432",
-    email: "sophia.l@cinema.org",
-    partySize: 5,
-    table: "Table 04",
-    section: "Main Dining",
-    date: "Today, Nov 12",
-    time: "12:30 PM",
-    status: "Confirmed",
-    dietary: "Vegetarian",
-    notes: "Birthday party, request complimentary candle",
-    isVip: false,
-  },
-  {
-    id: "RES-803",
-    guestName: "Alexander Hamilton",
-    phone: "+1 (555) 987-1234",
-    email: "a.hamilton@treasury.gov",
-    partySize: 6,
-    table: "VIP Booth",
-    section: "VIP Lounge",
-    date: "Today, Nov 12",
-    time: "2:00 PM",
-    status: "Confirmed",
-    dietary: "Gluten Free",
-    notes: "High profile corporate lunch, discreet service",
-    isVip: true,
-  },
-  {
-    id: "RES-804",
-    guestName: "David Miller",
-    phone: "+1 (555) 345-6789",
-    email: "david.miller@techcorp.io",
-    partySize: 2,
-    table: "Table 02",
-    section: "Main Dining",
-    date: "Today, Nov 12",
-    time: "1:00 PM",
-    status: "Seated",
-    dietary: "Standard",
-    notes: "Quick lunch break",
-    isVip: false,
-  },
-  {
-    id: "RES-805",
-    guestName: "Marcus Aurelius",
-    phone: "+1 (555) 456-7890",
-    email: "marcus@meditations.org",
-    partySize: 2,
-    table: "Table 01",
-    section: "Main Dining",
-    date: "Today, Nov 12",
-    time: "6:00 PM",
-    status: "Confirmed",
-    dietary: "Low Carb",
-    notes: "Quiet corner away from speaker",
-    isVip: false,
-  },
-  {
-    id: "RES-806",
-    guestName: "Emma Watson",
-    phone: "+1 (555) 789-0123",
-    email: "emma.watson@un.org",
-    partySize: 3,
-    table: "Table 05",
-    section: "Window Side",
-    date: "Today, Nov 12",
-    time: "7:15 PM",
-    status: "Pending",
-    dietary: "Vegan, No Dairy",
-    notes: "Awaiting phone confirmation",
-    isVip: true,
-  },
-  {
-    id: "RES-807",
-    guestName: "Robert Downey",
-    phone: "+1 (555) 654-3210",
-    email: "rdj@stark.com",
-    partySize: 8,
-    table: "Table 07",
-    section: "Patio Terrace",
-    date: "Tomorrow, Nov 13",
-    time: "1:00 PM",
-    status: "Confirmed",
-    dietary: "Extra Protein Bowls",
-    notes: "Terrace heating lamps requested",
-    isVip: true,
-  },
-];
-
+import {
+  getStoredTables,
+  getStoredReservations,
+  saveStoredTables,
+  saveStoredReservations,
+} from "./reservationStore";
 function parseTimeToMinutes(timeStr) {
   if (!timeStr) return null;
   const match = String(timeStr)
@@ -147,7 +45,8 @@ function matchesReservationDate(itemDate, dateFilter, monthDateOptions) {
   if (dateFilter === "All") return true;
   const itemDateLower = String(itemDate || "").toLowerCase();
   const selectedIdx = monthDateOptions.findIndex(
-    (o) => o.value === dateFilter || o.iso === dateFilter || o.label === dateFilter
+    (o) =>
+      o.value === dateFilter || o.iso === dateFilter || o.label === dateFilter,
   );
   if (selectedIdx === -1) {
     return itemDateLower.includes(String(dateFilter).toLowerCase());
@@ -171,7 +70,9 @@ function matchesReservationTime(itemTime, timeFilter) {
   if (timeFilter === "Evening") return mins >= 17 * 60 && mins < 21 * 60;
   if (timeFilter === "Night") return mins >= 21 * 60;
   const targetMins = parseTimeToMinutes(timeFilter);
-  return targetMins !== null ? mins === targetMins : String(itemTime).trim() === timeFilter;
+  return targetMins !== null
+    ? mins === targetMins
+    : String(itemTime).trim() === timeFilter;
 }
 
 function buildMonthDateOptions() {
@@ -181,7 +82,7 @@ function buildMonthDateOptions() {
     const d = new Date(base);
     d.setDate(base.getDate() + i);
     const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-      d.getDate()
+      d.getDate(),
     ).padStart(2, "0")}`;
     const shortDate = d.toLocaleDateString("en-US", {
       month: "short",
@@ -216,7 +117,37 @@ function buildTimeOptions() {
 }
 
 export default function ReservationTable({ onSelectReservation }) {
-  const [data, setData] = useState(MOCK_RESERVATION_TABLE_DATA);
+  const [data, renderRows] = useState(getStoredReservations);
+  useEffect(() => {
+    const reload = () => renderRows(getStoredReservations());
+    window.addEventListener("storage", reload);
+    return () => window.removeEventListener("storage", reload);
+  }, []);
+  function setData(update) {
+    const next = update(data);
+    saveStoredReservations(next);
+    saveStoredTables(
+      getStoredTables().map((t) => {
+        const r = next.find(
+          (x) =>
+            x.table === t.name &&
+            ["Seated", "Confirmed", "Reserved"].includes(x.status),
+        );
+        if (!r && !data.some((x) => x.table === t.name)) return t;
+        return {
+          ...t,
+          status: !r
+            ? "Available"
+            : r.status === "Seated"
+              ? "Occupied"
+              : "Reserved",
+          currentGuest: r?.guestName,
+          reservedFor: r?.guestName,
+        };
+      }),
+    );
+    renderRows(next);
+  }
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [sectionFilter, setSectionFilter] = useState("All");
@@ -241,13 +172,22 @@ export default function ReservationTable({ onSelectReservation }) {
       if (timeMenuRef.current && !timeMenuRef.current.contains(e.target)) {
         setIsTimeMenuOpen(false);
       }
-      if (sectionMenuRef.current && !sectionMenuRef.current.contains(e.target)) {
+      if (
+        sectionMenuRef.current &&
+        !sectionMenuRef.current.contains(e.target)
+      ) {
         setIsSectionMenuOpen(false);
       }
-      if (editDateMenuRef.current && !editDateMenuRef.current.contains(e.target)) {
+      if (
+        editDateMenuRef.current &&
+        !editDateMenuRef.current.contains(e.target)
+      ) {
         setIsEditDateMenuOpen(false);
       }
-      if (editTimeMenuRef.current && !editTimeMenuRef.current.contains(e.target)) {
+      if (
+        editTimeMenuRef.current &&
+        !editTimeMenuRef.current.contains(e.target)
+      ) {
         setIsEditTimeMenuOpen(false);
       }
     };
@@ -295,7 +235,11 @@ export default function ReservationTable({ onSelectReservation }) {
     const todayShort = now
       .toLocaleDateString("en-US", { month: "short", day: "numeric" })
       .toLowerCase();
-    if (dateLower && !dateLower.includes("today") && !dateLower.includes(todayShort)) {
+    if (
+      dateLower &&
+      !dateLower.includes("today") &&
+      !dateLower.includes(todayShort)
+    ) {
       return true;
     }
 
@@ -327,8 +271,8 @@ export default function ReservationTable({ onSelectReservation }) {
               date: editDate.trim() || r.date,
               notes: editNotes.trim(),
             }
-          : r
-      )
+          : r,
+      ),
     );
     setEditingRes(null);
   };
@@ -337,14 +281,14 @@ export default function ReservationTable({ onSelectReservation }) {
     if (!cancellingRes) return;
     if (!canCancelBefore30Mins(cancellingRes)) {
       setCancelError(
-        "Reservations can only be cancelled at least 30 minutes before the scheduled time."
+        "Reservations can only be cancelled at least 30 minutes before the scheduled time.",
       );
       return;
     }
     setData((prev) =>
       prev.map((r) =>
-        r.id === cancellingRes.id ? { ...r, status: "Cancelled" } : r
-      )
+        r.id === cancellingRes.id ? { ...r, status: "Cancelled" } : r,
+      ),
     );
     setCancellingRes(null);
     setCancelError("");
@@ -372,18 +316,32 @@ export default function ReservationTable({ onSelectReservation }) {
       const matchesDate = matchesReservationDate(
         item.date,
         dateFilter,
-        monthDateOptions
+        monthDateOptions,
       );
 
       const matchesTime = matchesReservationTime(item.time, timeFilter);
 
-      return matchesSearch && matchesStatus && matchesSection && matchesDate && matchesTime;
+      return (
+        matchesSearch &&
+        matchesStatus &&
+        matchesSection &&
+        matchesDate &&
+        matchesTime
+      );
     });
-  }, [data, search, statusFilter, sectionFilter, dateFilter, timeFilter, monthDateOptions]);
+  }, [
+    data,
+    search,
+    statusFilter,
+    sectionFilter,
+    dateFilter,
+    timeFilter,
+    monthDateOptions,
+  ]);
 
   const handleUpdateStatus = (id, newStatus) => {
     setData((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, status: newStatus } : r))
+      prev.map((r) => (r.id === id ? { ...r, status: newStatus } : r)),
     );
   };
 
@@ -412,7 +370,8 @@ export default function ReservationTable({ onSelectReservation }) {
             <span>Reservation Master Table</span>
           </h2>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            Real-time tabular view of customer reservations, seating status, and table assignments.
+            Real-time tabular view of customer reservations, seating status, and
+            table assignments.
           </p>
         </div>
 
@@ -440,19 +399,21 @@ export default function ReservationTable({ onSelectReservation }) {
         {/* Filter Pills & UI Dropdowns */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1 bg-gray-50 dark:bg-[#1e2722] p-1 rounded-xl border border-gray-200 dark:border-[#27352d]">
-            {["All", "Confirmed", "Seated", "Pending", "Cancelled"].map((st) => (
-              <button
-                key={st}
-                onClick={() => setStatusFilter(st)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  statusFilter === st
-                    ? "bg-[#254d38] dark:bg-[#27533c] text-white shadow-2xs"
-                    : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                }`}
-              >
-                {st}
-              </button>
-            ))}
+            {["All", "Confirmed", "Seated", "Pending", "Cancelled"].map(
+              (st) => (
+                <button
+                  key={st}
+                  onClick={() => setStatusFilter(st)}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    statusFilter === st
+                      ? "bg-[#254d38] dark:bg-[#27533c] text-white shadow-2xs"
+                      : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                  }`}
+                >
+                  {st}
+                </button>
+              ),
+            )}
           </div>
 
           {/* 1-Month Date Filter UI Dropdown */}
@@ -476,7 +437,8 @@ export default function ReservationTable({ onSelectReservation }) {
               <span>
                 {dateFilter === "All"
                   ? "All Dates (30 Days)"
-                  : monthDateOptions.find((o) => o.value === dateFilter)?.label || dateFilter}
+                  : monthDateOptions.find((o) => o.value === dateFilter)
+                      ?.label || dateFilter}
               </span>
               <ChevronDown
                 className={`w-3.5 h-3.5 opacity-70 transition-transform ${
@@ -518,7 +480,9 @@ export default function ReservationTable({ onSelectReservation }) {
                     }`}
                   >
                     <span>All Dates (30 Days)</span>
-                    {dateFilter === "All" && <Check className="w-3.5 h-3.5 shrink-0" />}
+                    {dateFilter === "All" && (
+                      <Check className="w-3.5 h-3.5 shrink-0" />
+                    )}
                   </button>
 
                   {monthDateOptions.map((opt) => {
@@ -538,7 +502,9 @@ export default function ReservationTable({ onSelectReservation }) {
                         }`}
                       >
                         <span>{opt.label}</span>
-                        {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                        {isSelected && (
+                          <Check className="w-3.5 h-3.5 shrink-0" />
+                        )}
                       </button>
                     );
                   })}
@@ -615,7 +581,9 @@ export default function ReservationTable({ onSelectReservation }) {
                         }`}
                       >
                         <span>{period.label}</span>
-                        {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                        {isSelected && (
+                          <Check className="w-3.5 h-3.5 shrink-0" />
+                        )}
                       </button>
                     );
                   })}
@@ -641,7 +609,9 @@ export default function ReservationTable({ onSelectReservation }) {
                         }`}
                       >
                         <span>{slot}</span>
-                        {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                        {isSelected && (
+                          <Check className="w-3.5 h-3.5 shrink-0" />
+                        )}
                       </button>
                     );
                   })}
@@ -667,7 +637,9 @@ export default function ReservationTable({ onSelectReservation }) {
               }`}
             >
               <MapPin className="w-3.5 h-3.5 opacity-75 shrink-0" />
-              <span>{sectionFilter === "All" ? "All Sections" : sectionFilter}</span>
+              <span>
+                {sectionFilter === "All" ? "All Sections" : sectionFilter}
+              </span>
               <ChevronDown
                 className={`w-3.5 h-3.5 opacity-70 transition-transform ${
                   isSectionMenuOpen ? "rotate-180" : ""
@@ -678,29 +650,35 @@ export default function ReservationTable({ onSelectReservation }) {
             {isSectionMenuOpen && (
               <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-[#161d19] border border-gray-200/90 dark:border-[#27352d] rounded-2xl shadow-2xl z-40 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
                 <div className="p-1.5 space-y-0.5 text-xs">
-                  {["All", "Main Dining", "Window Side", "Patio Terrace", "VIP Lounge"].map(
-                    (sec) => {
-                      const isSelected = sectionFilter === sec;
-                      return (
-                        <button
-                          key={sec}
-                          type="button"
-                          onClick={() => {
-                            setSectionFilter(sec);
-                            setIsSectionMenuOpen(false);
-                          }}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition cursor-pointer text-left ${
-                            isSelected
-                              ? "bg-[#f0f7f3] dark:bg-[#192b21] text-[#254d38] dark:text-emerald-400 font-semibold"
-                              : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#1e2722]"
-                          }`}
-                        >
-                          <span>{sec === "All" ? "All Sections" : sec}</span>
-                          {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
-                        </button>
-                      );
-                    }
-                  )}
+                  {[
+                    "All",
+                    "Main Dining",
+                    "Window Side",
+                    "Patio Terrace",
+                    "VIP Lounge",
+                  ].map((sec) => {
+                    const isSelected = sectionFilter === sec;
+                    return (
+                      <button
+                        key={sec}
+                        type="button"
+                        onClick={() => {
+                          setSectionFilter(sec);
+                          setIsSectionMenuOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition cursor-pointer text-left ${
+                          isSelected
+                            ? "bg-[#f0f7f3] dark:bg-[#192b21] text-[#254d38] dark:text-emerald-400 font-semibold"
+                            : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#1e2722]"
+                        }`}
+                      >
+                        <span>{sec === "All" ? "All Sections" : sec}</span>
+                        {isSelected && (
+                          <Check className="w-3.5 h-3.5 shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -725,7 +703,10 @@ export default function ReservationTable({ onSelectReservation }) {
           <tbody className="divide-y divide-gray-100 dark:divide-[#27352d]">
             {filteredData.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-10 text-center text-gray-400 dark:text-gray-500 text-xs">
+                <td
+                  colSpan={7}
+                  className="py-10 text-center text-gray-400 dark:text-gray-500 text-xs"
+                >
                   No reservations matching your filter criteria.
                 </td>
               </tr>
@@ -743,22 +724,30 @@ export default function ReservationTable({ onSelectReservation }) {
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-gray-900 dark:text-gray-100">{res.guestName}</span>
+                          <span className="font-bold text-gray-900 dark:text-gray-100">
+                            {res.guestName}
+                          </span>
                           {res.isVip && (
                             <span className="text-[9px] bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-bold px-1.5 py-0.2 rounded-md">
                               VIP
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-gray-400 dark:text-gray-500 block">{res.phone}</span>
+                        <span className="text-[11px] text-gray-400 dark:text-gray-500 block">
+                          {res.phone}
+                        </span>
                       </div>
                     </div>
                   </td>
 
                   {/* Table & Section */}
                   <td className="py-3.5 px-4">
-                    <span className="font-bold text-gray-900 dark:text-gray-100 block">{res.table}</span>
-                    <span className="text-[11px] text-gray-500 dark:text-gray-400">{res.section}</span>
+                    <span className="font-bold text-gray-900 dark:text-gray-100 block">
+                      {res.table}
+                    </span>
+                    <span className="text-[11px] text-gray-500 dark:text-gray-400">
+                      {res.section}
+                    </span>
                   </td>
 
                   {/* Party Size */}
@@ -775,14 +764,16 @@ export default function ReservationTable({ onSelectReservation }) {
                       <Clock className="w-3.5 h-3.5 text-[#254d38] dark:text-emerald-400" />
                       <span>{res.time}</span>
                     </div>
-                    <span className="text-[11px] text-gray-400 dark:text-gray-500">{res.date}</span>
+                    <span className="text-[11px] text-gray-400 dark:text-gray-500">
+                      {res.date}
+                    </span>
                   </td>
 
                   {/* Status */}
                   <td className="py-3.5 px-4">
                     <span
                       className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${getStatusBadge(
-                        res.status
+                        res.status,
                       )}`}
                     >
                       {res.status}
@@ -794,7 +785,9 @@ export default function ReservationTable({ onSelectReservation }) {
                     <p className="text-[11px] text-gray-700 dark:text-gray-300 truncate font-medium">
                       {res.dietary}
                     </p>
-                    <p className="text-[10px] text-gray-400 dark:text-gray-500 truncate">{res.notes}</p>
+                    <p className="text-[10px] text-gray-400 dark:text-gray-500 truncate">
+                      {res.notes}
+                    </p>
                   </td>
 
                   {/* Actions */}
@@ -824,37 +817,39 @@ export default function ReservationTable({ onSelectReservation }) {
                       )}
 
                       {/* Cancel Reservation (only allowed >= 30 mins before scheduled time) */}
-                      {res.status !== "Seated" && res.status !== "Cancelled" && (() => {
-                        const isCancellable = canCancelBefore30Mins(res);
-                        return (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setCancelError("");
-                              setCancellingRes(res);
-                            }}
-                            title={
-                              isCancellable
-                                ? "Cancel reservation"
-                                : "Cancellation only allowed 30+ mins before reservation time"
-                            }
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-lg border transition cursor-pointer ${
-                              isCancellable
-                                ? "text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/60 border-red-200 dark:border-red-900"
-                                : "text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-[#1e2722] border-gray-200 dark:border-[#27352d] opacity-70"
-                            }`}
-                          >
-                            <Ban className="w-3 h-3" />
-                            <span>Cancel</span>
-                          </button>
-                        );
-                      })()}
+                      {res.status !== "Seated" &&
+                        res.status !== "Cancelled" &&
+                        (() => {
+                          const isCancellable = canCancelBefore30Mins(res);
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCancelError("");
+                                setCancellingRes(res);
+                              }}
+                              title={
+                                isCancellable
+                                  ? "Cancel reservation"
+                                  : "Cancellation only allowed 30+ mins before reservation time"
+                              }
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-lg border transition cursor-pointer ${
+                                isCancellable
+                                  ? "text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/60 border-red-200 dark:border-red-900"
+                                  : "text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-[#1e2722] border-gray-200 dark:border-[#27352d] opacity-70"
+                              }`}
+                            >
+                              <Ban className="w-3 h-3" />
+                              <span>Cancel</span>
+                            </button>
+                          );
+                        })()}
 
                       {/* Direct link to POS terminal (only shown once guests are Seated) */}
                       {res.status === "Seated" && (
                         <Link
                           href={`/cafe-demo/pos/pos?table=${encodeURIComponent(
-                            res.table
+                            res.table,
                           )}&customer=${encodeURIComponent(res.guestName)}`}
                           className="inline-flex items-center gap-1 px-3 py-1 bg-[#254d38] dark:bg-[#2b5840] hover:bg-[#1c3c2b] dark:hover:bg-[#33684c] text-white rounded-lg text-[11px] font-semibold transition shadow-2xs cursor-pointer"
                         >
@@ -922,7 +917,9 @@ export default function ReservationTable({ onSelectReservation }) {
                   >
                     <span className="flex items-center gap-1.5 text-gray-900 dark:text-white font-medium truncate">
                       <Calendar className="w-3.5 h-3.5 text-[#254d38] dark:text-emerald-400 shrink-0" />
-                      <span className="truncate">{editDate || "Select date"}</span>
+                      <span className="truncate">
+                        {editDate || "Select date"}
+                      </span>
                     </span>
                     <ChevronDown
                       className={`w-3.5 h-3.5 text-gray-400 shrink-0 transition-transform ${
@@ -936,7 +933,8 @@ export default function ReservationTable({ onSelectReservation }) {
                       <div className="max-h-48 overflow-y-auto p-1.5 space-y-0.5 text-xs">
                         {monthDateOptions.map((opt) => {
                           const displayValue = opt.label;
-                          const isSelected = editDate === displayValue || editDate === opt.value;
+                          const isSelected =
+                            editDate === displayValue || editDate === opt.value;
                           return (
                             <button
                               key={opt.iso}
@@ -952,7 +950,9 @@ export default function ReservationTable({ onSelectReservation }) {
                               }`}
                             >
                               <span className="truncate">{opt.label}</span>
-                              {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                              {isSelected && (
+                                <Check className="w-3.5 h-3.5 shrink-0" />
+                              )}
                             </button>
                           );
                         })}
@@ -978,7 +978,9 @@ export default function ReservationTable({ onSelectReservation }) {
                   >
                     <span className="flex items-center gap-2 text-gray-900 dark:text-white truncate">
                       <Clock className="w-3.5 h-3.5 text-[#254d38] dark:text-emerald-400 shrink-0" />
-                      <span className="truncate">{editTime || "Select time"}</span>
+                      <span className="truncate">
+                        {editTime || "Select time"}
+                      </span>
                     </span>
                     <ChevronDown
                       className={`w-3.5 h-3.5 text-gray-400 dark:text-gray-500 shrink-0 transition-transform ${
@@ -1012,7 +1014,9 @@ export default function ReservationTable({ onSelectReservation }) {
                               }`}
                             >
                               <span>{slot}</span>
-                              {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                              {isSelected && (
+                                <Check className="w-3.5 h-3.5 shrink-0" />
+                              )}
                             </button>
                           );
                         })}
@@ -1028,22 +1032,27 @@ export default function ReservationTable({ onSelectReservation }) {
                   Quick Time Presets
                 </span>
                 <div className="flex flex-wrap gap-1.5">
-                  {["1:00 PM", "2:30 PM", "5:00 PM", "7:00 PM", "8:30 PM", "9:30 PM"].map(
-                    (slot) => (
-                      <button
-                        key={slot}
-                        type="button"
-                        onClick={() => setEditTime(slot)}
-                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer ${
-                          editTime === slot
-                            ? "bg-[#254d38] dark:bg-[#27533c] text-white border-[#254d38]"
-                            : "bg-gray-50 dark:bg-[#1e2722] text-gray-700 dark:text-gray-300 border-gray-200 dark:border-[#27352d] hover:bg-gray-100 dark:hover:bg-[#25322b]"
-                        }`}
-                      >
-                        {slot}
-                      </button>
-                    )
-                  )}
+                  {[
+                    "1:00 PM",
+                    "2:30 PM",
+                    "5:00 PM",
+                    "7:00 PM",
+                    "8:30 PM",
+                    "9:30 PM",
+                  ].map((slot) => (
+                    <button
+                      key={slot}
+                      type="button"
+                      onClick={() => setEditTime(slot)}
+                      className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer ${
+                        editTime === slot
+                          ? "bg-[#254d38] dark:bg-[#27533c] text-white border-[#254d38]"
+                          : "bg-gray-50 dark:bg-[#1e2722] text-gray-700 dark:text-gray-300 border-gray-200 dark:border-[#27352d] hover:bg-gray-100 dark:hover:bg-[#25322b]"
+                      }`}
+                    >
+                      {slot}
+                    </button>
+                  ))}
                 </div>
               </div>
 
@@ -1105,7 +1114,8 @@ export default function ReservationTable({ onSelectReservation }) {
               </div>
             ) : (
               <p className="text-gray-600 dark:text-gray-300 text-center leading-relaxed">
-                This reservation is more than 30 minutes away and is eligible for cancellation.
+                This reservation is more than 30 minutes away and is eligible
+                for cancellation.
               </p>
             )}
 

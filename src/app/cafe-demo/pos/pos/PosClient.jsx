@@ -9,66 +9,14 @@ import OrderDetail from "@/components/pos/OrderDetail";
 import { LOGGED_IN_AGENT } from "@/components/pos/ordersStore";
 import { getFreeTables } from "@/components/pos/reservationStore";
 
-// Initial cart items from Nova Grill menu
-const INITIAL_CART = [
-  {
-    cartItemId: "cart-1",
-    id: "ng-wrap-1",
-    name: "Nova Signature Wrap",
-    price: 649,
-    quantity: 1,
-    image: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=400&q=80",
-    notes: "Extra garlic sauce",
-    allergies: [],
-    extras: [],
-    hasCustomizations: true,
-  },
-  {
-    cartItemId: "cart-2",
-    id: "ng-burger-8",
-    name: "Zinger Burger",
-    price: 400,
-    quantity: 1,
-    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80",
-    notes: "No mayo",
-    allergies: [],
-    extras: [],
-    hasCustomizations: true,
-  },
-  {
-    cartItemId: "cart-3",
-    id: "ng-fries-3",
-    name: "Masala Fries",
-    price: 329,
-    quantity: 1,
-    image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=400&q=80",
-    notes: "",
-    allergies: [],
-    extras: [],
-    hasCustomizations: false,
-  },
-  {
-    cartItemId: "cart-4",
-    id: "ng-shake-15",
-    name: "Oreo Shake",
-    price: 300,
-    quantity: 1,
-    image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=400&q=80",
-    notes: "Chilled",
-    allergies: [],
-    extras: [],
-    hasCustomizations: false,
-  },
-];
-
 export default function PosClient() {
   const searchParams = useSearchParams();
 
   // Customer info matching screenshot
   const [customerInfo, setCustomerInfo] = useState({
-    name: "Angelina Jolie",
+    name: "",
     orderType: "Dine in",
-    table: "Table 06",
+    table: "",
   });
 
   // Read URL query params if linked from Table Reservations, otherwise default to first free table
@@ -88,9 +36,10 @@ export default function PosClient() {
         const free = getFreeTables();
         if (free.length > 0) {
           setCustomerInfo((prev) =>
-            prev.orderType === "Dine in" && !free.some((t) => t.name === prev.table)
+            prev.orderType === "Dine in" &&
+            !free.some((t) => t.name === prev.table)
               ? { ...prev, table: free[0].name }
-              : prev
+              : prev,
           );
         }
       }
@@ -105,12 +54,14 @@ export default function PosClient() {
   // Add Product to Cart handler
   const handleAddToCart = (product) => {
     setCartItems((prevItems) => {
-      const existing = prevItems.find((item) => item.id === product.id && !item.hasCustomizations);
+      const existing = prevItems.find(
+        (item) => item.id === product.id && !item.hasCustomizations,
+      );
       if (existing) {
         return prevItems.map((item) =>
           item.cartItemId === existing.cartItemId
             ? { ...item, quantity: item.quantity + 1 }
-            : item
+            : item,
         );
       } else {
         const newItem = {
@@ -133,12 +84,14 @@ export default function PosClient() {
   // Update item quantity
   const handleUpdateQuantity = (cartItemId, newQty) => {
     if (newQty <= 0) {
-      setCartItems((prev) => prev.filter((item) => item.cartItemId !== cartItemId));
+      setCartItems((prev) =>
+        prev.filter((item) => item.cartItemId !== cartItemId),
+      );
     } else {
       setCartItems((prev) =>
         prev.map((item) =>
-          item.cartItemId === cartItemId ? { ...item, quantity: newQty } : item
-        )
+          item.cartItemId === cartItemId ? { ...item, quantity: newQty } : item,
+        ),
       );
     }
   };
@@ -158,8 +111,8 @@ export default function PosClient() {
               ...customizations,
               hasCustomizations: true,
             }
-          : item
-      )
+          : item,
+      ),
     );
   };
 

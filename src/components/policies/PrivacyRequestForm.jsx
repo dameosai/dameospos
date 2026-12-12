@@ -1,4 +1,5 @@
 "use client";
+import { submit } from "../client";
 
 import { useState } from "react";
 import PolicyLayout from "./PolicyLayout";
@@ -10,9 +11,11 @@ export default function PrivacyRequestForm() {
   const [details, setDetails] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name.trim() || !email.trim()) return;
+    if (!(await submit("privacy", { requestType, name, email, details })))
+      return;
     setSubmitted(true);
   };
 
@@ -26,8 +29,8 @@ export default function PrivacyRequestForm() {
       <section className="space-y-3">
         <h2 className="text-lg font-bold text-gray-900">Submit a Request</h2>
         <p className="text-gray-600">
-          We process verified privacy requests within 14 business days. You can use the form below
-          or email{" "}
+          We process verified privacy requests within 14 business days. You can
+          use the form below or email{" "}
           <a
             href="mailto:support@dameosai.com?subject=Privacy%20%2F%20Data%20Deletion%20Request"
             className="text-orange-600 font-medium hover:underline"
@@ -40,12 +43,17 @@ export default function PrivacyRequestForm() {
 
       {submitted ? (
         <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-6 space-y-2">
-          <h3 className="text-base font-bold text-emerald-900">Request Recorded</h3>
+          <h3 className="text-base font-bold text-emerald-900">
+            Request Recorded
+          </h3>
           <p className="text-sm text-emerald-800">
             Thank you, <strong>{name}</strong>. Your{" "}
-            <strong>{requestType === "deletion" ? "Data Deletion" : "Data Access"}</strong> request
-            for <strong>{email}</strong> has been logged. Our privacy team will follow up via email
-            to verify ownership and complete your request.
+            <strong>
+              {requestType === "deletion" ? "Data Deletion" : "Data Access"}
+            </strong>{" "}
+            request for <strong>{email}</strong> has been logged. Our privacy
+            team will follow up via email to verify ownership and complete your
+            request.
           </p>
           <button
             type="button"
@@ -63,7 +71,10 @@ export default function PrivacyRequestForm() {
       ) : (
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label htmlFor="requestType" className="block text-sm font-semibold text-gray-800 mb-1.5">
+            <label
+              htmlFor="requestType"
+              className="block text-sm font-semibold text-gray-800 mb-1.5"
+            >
               Request Type
             </label>
             <select
@@ -72,15 +83,24 @@ export default function PrivacyRequestForm() {
               onChange={(e) => setRequestType(e.target.value)}
               className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-900 focus:outline-none focus:border-orange-500"
             >
-              <option value="deletion">Data Deletion (Erase my personal data)</option>
-              <option value="access">Data Access / Export (Copy of my data)</option>
-              <option value="correction">Data Correction (Update inaccurate info)</option>
+              <option value="deletion">
+                Data Deletion (Erase my personal data)
+              </option>
+              <option value="access">
+                Data Access / Export (Copy of my data)
+              </option>
+              <option value="correction">
+                Data Correction (Update inaccurate info)
+              </option>
             </select>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="fullName" className="block text-sm font-semibold text-gray-800 mb-1.5">
+              <label
+                htmlFor="fullName"
+                className="block text-sm font-semibold text-gray-800 mb-1.5"
+              >
                 Full Name
               </label>
               <input
@@ -95,7 +115,10 @@ export default function PrivacyRequestForm() {
             </div>
 
             <div>
-              <label htmlFor="email" className="block text-sm font-semibold text-gray-800 mb-1.5">
+              <label
+                htmlFor="email"
+                className="block text-sm font-semibold text-gray-800 mb-1.5"
+              >
                 Account Email
               </label>
               <input
@@ -111,7 +134,10 @@ export default function PrivacyRequestForm() {
           </div>
 
           <div>
-            <label htmlFor="details" className="block text-sm font-semibold text-gray-800 mb-1.5">
+            <label
+              htmlFor="details"
+              className="block text-sm font-semibold text-gray-800 mb-1.5"
+            >
               Additional Details (Optional)
             </label>
             <textarea

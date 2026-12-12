@@ -1,11 +1,24 @@
 "use client";
+import { agent } from "../client";
 
 import Image from "next/image";
-import { X, User, ShieldCheck, KeyRound, Lock, Terminal, BadgeCheck } from "lucide-react";
+import {
+  X,
+  User,
+  ShieldCheck,
+  KeyRound,
+  Lock,
+  Terminal,
+  BadgeCheck,
+} from "lucide-react";
 import { LOGGED_IN_AGENT } from "./ordersStore";
-import { DEFAULT_AGENT_USERNAME } from "../auth/authStore";
 
-export default function ProfileModal({ isOpen, onClose, onOpenSettings, onLock }) {
+export default function ProfileModal({
+  isOpen,
+  onClose,
+  onOpenSettings,
+  onLock,
+}) {
   if (!isOpen) return null;
 
   return (
@@ -15,7 +28,9 @@ export default function ProfileModal({ isOpen, onClose, onOpenSettings, onLock }
         <div className="px-6 py-4 border-b border-gray-100 dark:border-[#27352d] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <User className="w-5 h-5 text-[#254d38] dark:text-emerald-400" />
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">Agent Profile</h2>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              Agent Profile
+            </h2>
           </div>
           <button
             type="button"
@@ -55,7 +70,7 @@ export default function ProfileModal({ isOpen, onClose, onOpenSettings, onLock }
                   ID: {LOGGED_IN_AGENT.id}
                 </span>
                 <span className="text-[11px] text-gray-500 dark:text-gray-400 font-mono">
-                  @{DEFAULT_AGENT_USERNAME}
+                  @{agent.username || ""}
                 </span>
               </div>
             </div>
@@ -68,7 +83,9 @@ export default function ProfileModal({ isOpen, onClose, onOpenSettings, onLock }
                 <Terminal className="w-4 h-4 text-gray-400 dark:text-gray-500" />
                 Assigned Terminal
               </span>
-              <span className="font-semibold text-gray-900 dark:text-gray-100">Terminal 01 (Main Floor)</span>
+              <span className="font-semibold text-gray-900 dark:text-gray-100">
+                Terminal 01 (Main Floor)
+              </span>
             </div>
             <div className="px-4 py-3 flex items-center justify-between">
               <span className="text-gray-500 dark:text-gray-400 flex items-center gap-2">
@@ -86,7 +103,7 @@ export default function ProfileModal({ isOpen, onClose, onOpenSettings, onLock }
                 Login Username
               </span>
               <span className="font-mono font-semibold text-gray-900 dark:text-gray-100">
-                {DEFAULT_AGENT_USERNAME}
+                {agent.username || ""}
               </span>
             </div>
           </div>

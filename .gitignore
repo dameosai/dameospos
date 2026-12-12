@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-local-*/
 /out/
 
 # production
@@ -42,4 +43,5 @@ next-env.d.ts
 
 # local agent records & security audits (do not push to GitHub)
 /md/
+/database.sql
 md/

@@ -1,0 +1,301 @@
+const express = require("express");
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
+const { randomUUID, createHash } = require("node:crypto");
+const { rateLimit } = require("express-rate-limit");
+const multer = require("multer");
+const sharp = require("sharp");
+const { business, publicUser } = require("./business");
+const digest = (s) => createHash("sha256").update(s).digest("hex");
+function check(ok, status = 400, message = "Invalid request") {
+  if (!ok)
+    throw Object.assign(Error(message), { status, publicMessage: message });
+}
+function api(pool, key, origin, dev = false) {
+  const app = express();
+  app.disable("x-powered-by");
+  app.use((req, res, next) => {
+    res.set({
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+    });
+    if (req.method !== "GET" && req.headers.origin !== origin)
+      return res.sendStatus(403);
+    next();
+  });
+  app.get("/api/health", (_, res) => res.json({ ok: true }));
+  app.use(require("cookie-parser")(), express.json({ limit: "512kb" }));
+  app.use(
+    [
+      "/api/login",
+      "/api/password",
+      "/api/pin",
+      "/api/unlock",
+      "/api/submit",
+      "/api/recovery",
+      "/api/factor",
+    ],
+    rateLimit({ windowMs: 60000, limit: 15 }),
+  );
+  const cookie = {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: !dev,
+    path: "/api",
+  };
+  function token(req, type) {
+    try {
+      const v = jwt.verify(req.cookies[type], key, {
+        algorithms: ["HS256"],
+        issuer: "dameos",
+        audience: type,
+      });
+      return v.sid;
+    } catch {
+      return null;
+    }
+  }
+  function route(method, path, fn) {
+    app[method]("/api/" + path, async (req, res) => {
+      const db = await pool.connect();
+      try {
+        await db.query("begin");
+        await db.query("set local role dameos_api");
+        await db.query("set local search_path=dameos,pg_catalog");
+        const sql = async (q, ...p) => (await db.query(q, p)).rows;
+        const result = await fn({ sql, req, res, b: req.body || {}, check });
+        await db.query("commit");
+        if (Buffer.isBuffer(result)) return res.type("image/webp").send(result);
+        res.json(result ?? { ok: true });
+      } catch (e) {
+        await db.query("rollback");
+        throw e;
+      } finally {
+        db.release();
+      }
+    });
+  }
+  function issue(res, sid) {
+    const refresh = jwt.sign({ sid }, key, {
+      issuer: "dameos",
+      audience: "refresh",
+      jwtid: randomUUID(),
+      expiresIn: "7d",
+    });
+    const access = jwt.sign({ sid }, key, {
+      issuer: "dameos",
+      audience: "access",
+      expiresIn: "10m",
+    });
+    res.cookie("refresh", refresh, { ...cookie, maxAge: 604800000 });
+    res.cookie("access", access, { ...cookie, maxAge: 600000 });
+    return digest(refresh);
+  }
+  route("post", "login", async ({ sql, b, res }) => {
+    check(
+      typeof b.identifier === "string" &&
+        typeof b.password === "string" &&
+        Buffer.byteLength(b.password) <= 72,
+    );
+    const [u] = await sql(
+      "select * from accounts where enabled and (username=$1 or email=$1) for update",
+      b.identifier.trim().toLowerCase(),
+    );
+    check(
+      u &&
+        (dev || u.id !== "ADM-001" || !u.must_change) &&
+        (await bcrypt.compare(b.password, u.password_hash)),
+      401,
+      "Invalid credentials or inactive account",
+    );
+    if (!(await secondFactor(sql, u, b, check)))
+      return { challenge: true, error: b.code ? "Invalid code" : null };
+    const sid = randomUUID();
+    await sql("delete from sessions where expires<=now()");
+    await sql(
+      "insert into sessions(id,account,digest,expires) values($1,$2,$3,now()+interval '7 days')",
+      sid,
+      u.id,
+      issue(res, sid),
+    );
+    return { ok: true, user: publicUser(u), mustChange: u.must_change };
+  });
+  route("post", "refresh", async ({ req, res, sql }) => {
+    const sid = token(req, "refresh");
+    check(sid, 401);
+    const rows = await sql(
+      "select id from sessions where id=$1 and digest=$2 and expires>now() for update",
+      sid,
+      digest(req.cookies.refresh),
+    );
+    check(rows.length, 401);
+    await sql(
+      "update sessions set digest=$2 where id=$1",
+      sid,
+      issue(res, sid),
+    );
+  });
+  route("post", "logout", async ({ req, res, sql }) => {
+    await sql(
+      "delete from sessions where id=$1 or id=$2",
+      token(req, "refresh"),
+      token(req, "access"),
+    );
+    for (const n of ["access", "refresh"]) res.clearCookie(n, cookie);
+  });
+  route("post", "submit/:kind", async ({ req, b, sql }) => {
+    check(
+      ["contact", "privacy", "newsletter", "post"].includes(req.params.kind) &&
+        Object.keys(b).length &&
+        JSON.stringify(b).length <= 16000 &&
+        Object.values(b).every((x) => typeof x === "string"),
+    );
+    const required = {
+      contact: ["firstName", "email", "message"],
+      privacy: ["email", "name", "requestType"],
+      post: ["authorName", "postBody"],
+      newsletter: ["email"],
+    };
+    check(
+      required[req.params.kind].every((k) => b[k]?.trim()) &&
+        (!b.email || /^[^@\s]+@[^@\s]+$/.test(b.email)),
+    );
+    await sql(
+      "insert into submissions(kind,data) values($1,$2)",
+      req.params.kind,
+      b,
+    );
+  });
+  function auth(method, path, roles, fn) {
+    route(method, path, async (ctx) => {
+      const { req, sql, b } = ctx;
+      const sid = token(req, "access");
+      check(sid, 401, "Please sign in");
+      const [u] = await sql(
+        "select a.*,s.locked from sessions s join accounts a on a.id=s.account where s.id=$1 and s.expires>now() and a.enabled for share of a",
+        sid,
+      );
+      check(u, 401);
+      check(!u.locked || path === "unlock", 403, "Terminal locked");
+      check(
+        !u.must_change || path === "password",
+        403,
+        "Change password first",
+      );
+      check(
+        !roles || u.department === "Admin" || roles.includes(u.department),
+        403,
+        "Access denied",
+      );
+      return fn({ ...ctx, u, sid });
+    });
+  }
+  auth("post", "password", null, async ({ sql, b, u }) => {
+    check(
+      typeof b.current === "string" &&
+        (await bcrypt.compare(b.current, u.password_hash)),
+      400,
+      "Incorrect current password",
+    );
+    check(
+      typeof b.password === "string" &&
+        b.password.trim().length >= 12 &&
+        Buffer.byteLength(b.password) <= 72 &&
+        b.password !== b.current,
+      400,
+      "Choose a new password of at least 12 characters and at most 72 bytes",
+    );
+    await sql(
+      "update accounts set password_hash=$2,must_change=false where id=$1",
+      u.id,
+      await bcrypt.hash(b.password, 12),
+    );
+    await sql("delete from sessions where account=$1", u.id);
+  });
+  auth("post", "pin", null, async ({ sql, b, u }) => {
+    check(
+      typeof b.pin === "string" &&
+        /^\d{4,6}$/.test(b.pin) &&
+        (await bcrypt.compare(b.current || "", u.pin_hash || u.password_hash)),
+      400,
+      "Enter current PIN or account password for first setup",
+    );
+    await sql(
+      "update accounts set pin_hash=$2 where id=$1",
+      u.id,
+      await bcrypt.hash(b.pin, 12),
+    );
+  });
+  auth("post", "lock", null, async ({ sql, sid, u }) => {
+    if (!u.pin_hash) {
+      await sql("delete from sessions where id=$1", sid);
+      return { password: true };
+    }
+    await sql("update sessions set locked=true where id=$1", sid);
+  });
+  auth("post", "unlock", null, async ({ sql, sid, b, u }) => {
+    check(
+      u.locked &&
+        u.username === b.username &&
+        u.pin_hash &&
+        (await bcrypt.compare(b.pin, u.pin_hash)),
+      400,
+      "Incorrect username or PIN",
+    );
+    await sql("update sessions set locked=false where id=$1", sid);
+  });
+  const upload = multer({
+    limits: { fileSize: 2097152, files: 1, fields: 2, fieldSize: 256 },
+  }).single("file");
+  auth("post", "profile/upload", null, async ({ req, res, sql, u }) => {
+    await new Promise((resolve, reject) =>
+      upload(req, res, (e) => (e ? reject(e) : resolve())),
+    );
+    check(req.file);
+    const img = sharp(req.file.buffer, { limitInputPixels: 16000000 });
+    check(["png", "jpeg", "webp"].includes((await img.metadata()).format));
+    const image = await img
+      .rotate()
+      .resize(1024, 1024, { fit: "inside", withoutEnlargement: true })
+      .webp()
+      .toBuffer();
+    const [row] = await sql(
+      "insert into uploads(owner_id,image) values($1,$2) returning id",
+      u.id,
+      image,
+    );
+    return { url: "/api/images/" + row.id };
+  });
+  auth("get", "images/:id", null, async ({ sql, req, u }) => {
+    const [file] = await sql(
+      "select image from uploads where id=$1 and (owner_id=$2 or $3='Admin' or exists(select from documents d,jsonb_array_elements(d.data) p where kind='products' and p->>'image'=$4))",
+      req.params.id,
+      u.id,
+      u.department,
+      "/api/images/" + req.params.id,
+    );
+    check(file, 404);
+    return Buffer.from(file.image);
+  });
+  const secondFactor = require("./factors").factors(route, auth, key);
+  business(auth);
+  app.use((err, req, res, next) => {
+    res.removeHeader("Set-Cookie");
+    const code =
+      err.code === "23505"
+        ? 409
+        : err instanceof multer.MulterError
+          ? 413
+          : err.status || 500;
+    res.status(code).json({
+      error:
+        err.publicMessage ||
+        (code === 409
+          ? "Duplicate entry"
+          : "Request failed. Check service configuration or input."),
+    });
+  });
+  return app;
+}
+module.exports = { api };

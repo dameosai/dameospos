@@ -1,4 +1,5 @@
 "use client";
+import { agent } from "../client";
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
@@ -13,11 +14,7 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import { getStoredAgentProfile, LOGGED_IN_AGENT } from "./ordersStore";
-import {
-  DEFAULT_AGENT_USERNAME,
-  lockTerminal,
-  logoutTerminal,
-} from "../auth/authStore";
+import { lockTerminal, logoutTerminal } from "../auth/authStore";
 
 export default function AccountSidebar({
   children,
@@ -41,14 +38,13 @@ export default function AccountSidebar({
     };
   }, []);
 
-  const handleLock = () => {
-    lockTerminal();
+  const handleLock = async () => {
+    if (!(await lockTerminal())) return;
     router.push("/cafe-demo/kitchen/auth/login?mode=lock");
   };
 
-  const handleLogout = () => {
-    logoutTerminal();
-    router.push("/cafe-demo/auth/login");
+  const handleLogout = async () => {
+    return logoutTerminal();
   };
 
   const navLinks = [
@@ -107,7 +103,7 @@ export default function AccountSidebar({
                 ID: {LOGGED_IN_AGENT.id}
               </p>
               <p className="text-[10px] font-mono text-gray-400 dark:text-gray-500 truncate">
-                @{agentProfile.username || DEFAULT_AGENT_USERNAME}
+                @{agentProfile.username || agent.username || ""}
               </p>
             </div>
           </div>

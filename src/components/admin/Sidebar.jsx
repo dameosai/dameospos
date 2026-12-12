@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutGrid, Briefcase, Users, UtensilsCrossed, LogOut, X } from "lucide-react";
+import {
+  LayoutGrid,
+  Briefcase,
+  Users,
+  UtensilsCrossed,
+  LogOut,
+  X,
+} from "lucide-react";
 import { logoutTerminal } from "@/components/auth/authStore";
 
 export const DEFAULT_ADMIN_NAV_ITEMS = [
@@ -43,15 +50,16 @@ export default function Sidebar({
   const pathname = usePathname();
   const router = useRouter();
 
-  const handleLogout = () => {
-    logoutTerminal();
-    onClose?.();
-    router.push("/cafe-demo/auth/login");
+  const handleLogout = async () => {
+    return logoutTerminal();
   };
 
   const isNavItemActive = (item) => {
     if (item.isRoot) {
-      return pathname === "/cafe-demo/admin" || pathname === "/cafe-demo/admin/dashboard";
+      return (
+        pathname === "/cafe-demo/admin" ||
+        pathname === "/cafe-demo/admin/dashboard"
+      );
     }
     return pathname.startsWith(item.matchPrefix || item.href);
   };

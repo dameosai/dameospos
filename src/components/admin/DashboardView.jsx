@@ -35,11 +35,18 @@ import {
   getStoredReservations,
   RESERVATIONS_UPDATED_EVENT,
 } from "@/components/pos/reservationStore";
-import { INITIAL_PRODUCTS } from "@/components/pos/ProductGrid";
+import { getStoredProducts } from "./menuStore";
+const INITIAL_PRODUCTS = getStoredProducts();
 
 const MAX_LIVE_ORDERS = 5;
 const KITCHEN_ORDERS_STORAGE_KEY = "DameosPOS_kitchen_orders";
-const ORDER_STATUS_FILTERS = ["All", "Pending", "Cooking", "Delivered", "Cancelled"];
+const ORDER_STATUS_FILTERS = [
+  "All",
+  "Pending",
+  "Cooking",
+  "Delivered",
+  "Cancelled",
+];
 const FLOOR_STATUS_FILTERS = ["All", "Available", "Occupied", "Reserved"];
 
 const FALLBACK_PRODUCT_IMAGE =
@@ -47,11 +54,11 @@ const FALLBACK_PRODUCT_IMAGE =
   "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80";
 
 const PRODUCT_BY_NAME = new Map(
-  INITIAL_PRODUCTS.map((p) => [p.name.toLowerCase(), p])
+  INITIAL_PRODUCTS.map((p) => [p.name.toLowerCase(), p]),
 );
 
 const PRODUCT_IMAGE_LOOKUP = new Map(
-  INITIAL_PRODUCTS.map((p) => [p.name.toLowerCase(), p.image])
+  INITIAL_PRODUCTS.map((p) => [p.name.toLowerCase(), p.image]),
 );
 
 function findProductForItemName(name = "") {
@@ -59,10 +66,10 @@ function findProductForItemName(name = "") {
   const exact = PRODUCT_BY_NAME.get(lower);
   if (exact) return exact;
   return (
-    INITIAL_PRODUCTS.find(
+    getStoredProducts().find(
       (p) =>
         lower.includes(p.name.toLowerCase()) ||
-        p.name.toLowerCase().includes(lower)
+        p.name.toLowerCase().includes(lower),
     ) || null
   );
 }
@@ -79,7 +86,11 @@ function getOrderProductImage(items = []) {
 
 function normalizeAdminOrderStatus(status) {
   const lower = (status || "").toLowerCase();
-  if (lower === "completed" || lower === "delivered" || lower === "delivered/sent") {
+  if (
+    lower === "completed" ||
+    lower === "delivered" ||
+    lower === "delivered/sent"
+  ) {
     return "Delivered";
   }
   if (lower === "cooking") return "Cooking";
@@ -131,35 +142,21 @@ function mergeAdminOrders(kitchenList = [], posList = []) {
 
   return Array.from(mergedMap.values())
     .sort((a, b) => {
-      const diff = (Number(b.order.updatedAtMs) || 0) - (Number(a.order.updatedAtMs) || 0);
+      const diff =
+        (Number(b.order.updatedAtMs) || 0) - (Number(a.order.updatedAtMs) || 0);
       if (diff !== 0) return diff;
       return a.index - b.index;
     })
     .map((entry) => entry.order);
 }
 
-const INITIAL_ADMIN_ORDERS = mergeAdminOrders(INITIAL_KITCHEN_ORDERS, INITIAL_POS_ORDERS);
+const INITIAL_ADMIN_ORDERS = mergeAdminOrders(
+  INITIAL_KITCHEN_ORDERS,
+  INITIAL_POS_ORDERS,
+);
 
 function getLiveAdminOrders() {
-  if (typeof window === "undefined") return INITIAL_ADMIN_ORDERS;
-
-  const kitchenActive = getStoredKitchenOrders();
-  const posOrders = getStoredPosOrders();
-
-  let fullKitchenList = kitchenActive;
-  try {
-    const rawKitchen = localStorage.getItem(KITCHEN_ORDERS_STORAGE_KEY);
-    if (rawKitchen) {
-      const parsed = JSON.parse(rawKitchen);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        fullKitchenList = parsed;
-      }
-    }
-  } catch {
-    fullKitchenList = kitchenActive;
-  }
-
-  return mergeAdminOrders(fullKitchenList, posOrders);
+  return mergeAdminOrders(getStoredKitchenOrders(), getStoredPosOrders());
 }
 
 function getOrderStatusBadge(status) {
@@ -273,7 +270,7 @@ export default function DashboardView() {
       .filter((item) => item.status !== "Cancelled")
       .reduce((sum, item) => sum + (Number(item.total) || 0), 0);
 
-    const totalRevenue = settledRevenue + activeRevenue;
+    const totalRevenue = activeRevenue;
 
     // Deduplicate cancelled orders across live orders and history
     const cancelledMap = new Map();
@@ -289,46 +286,59 @@ export default function DashboardView() {
     });
     const cancelledRevenue = Array.from(cancelledMap.values()).reduce(
       (sum, val) => sum + val,
-      0
+      0,
     );
     const cancelledCount = cancelledMap.size;
 
-    const netRevenue = totalRevenue - cancelledRevenue;
-    const revenueBaseline = 16500;
-    const revenueDeltaPct = Number(
-      (((netRevenue - revenueBaseline) / revenueBaseline) * 100).toFixed(1)
-    );
-    const revenuePositive = netRevenue >= revenueBaseline;
-
     const nonCancelledOrders = orders.filter((o) => o.status !== "Cancelled");
-    const totalOrdersCount =
-      nonCancelledOrders.length + history.filter((h) => !h.isCancelled).length;
-    const ordersBaseline = 8;
-    const ordersDeltaPct = Number(
-      (((totalOrdersCount - ordersBaseline) / ordersBaseline) * 100).toFixed(1)
-    );
-    const ordersPositive = totalOrdersCount >= ordersBaseline;
-
+    const totalOrdersCount = nonCancelledOrders.length;
+    const today = new Date();
+    const prior = new Date(today);
+    prior.setDate(prior.getDate() - 1);
+    function period(day) {
+      return nonCancelledOrders.filter(
+        (o) => new Date(o.updatedAtMs).toDateString() === day.toDateString(),
+      );
+    }
+    const previous = period(prior),
+      current = period(today);
+    function growth(now, then) {
+      return then ? Math.round((100 * (now - then)) / then) : 0;
+    }
+    const revenue = (rows) => rows.reduce((s, o) => s + Number(o.total), 0);
+    const revenueDeltaPct = growth(revenue(current), revenue(previous)),
+      revenuePositive = revenueDeltaPct >= 0;
+    const ordersDeltaPct = growth(current.length, previous.length),
+      ordersPositive = ordersDeltaPct >= 0;
+    const netRevenue = activeRevenue;
     const pendingCount = orders.filter((o) => o.status === "Pending").length;
     const cookingCount = orders.filter((o) => o.status === "Cooking").length;
-    const deliveredCount = orders.filter((o) => o.status === "Delivered").length;
+    const deliveredCount = orders.filter(
+      (o) => o.status === "Delivered",
+    ).length;
 
-    const availableTablesCount = tables.filter((t) => t.status === "Available").length;
-    const occupiedTablesCount = tables.filter((t) => t.status === "Occupied").length;
-    const reservedTablesCount = tables.filter((t) => t.status === "Reserved").length;
+    const availableTablesCount = tables.filter(
+      (t) => t.status === "Available",
+    ).length;
+    const occupiedTablesCount = tables.filter(
+      (t) => t.status === "Occupied",
+    ).length;
+    const reservedTablesCount = tables.filter(
+      (t) => t.status === "Reserved",
+    ).length;
     const tablesPositive = availableTablesCount >= tables.length / 2;
 
-    const productDeltaPct = Number(
-      (-2.3 + (nonCancelledOrders.length > 7 ? 3.5 : 0) - cancelledCount * 1.1).toFixed(1)
-    );
+    const units = (rows) =>
+      rows.flatMap((o) => o.items).reduce((s, i) => s + i.qty, 0);
+    const productDeltaPct = growth(units(current), units(previous));
     const productsPositive = productDeltaPct >= 0;
 
     const activeReservationCount = reservations.filter((r) =>
-      ["Seated", "Confirmed", "Reserved"].includes(r.status)
+      ["Seated", "Confirmed", "Reserved"].includes(r.status),
     ).length;
 
     const categoryMap = new Map();
-    INITIAL_PRODUCTS.forEach((product) => {
+    getStoredProducts().forEach((product) => {
       const prev = categoryMap.get(product.category) || {
         name: product.category,
         count: 0,
@@ -343,17 +353,19 @@ export default function DashboardView() {
 
     // Aggregate live and cancelled revenue by category (deduped by orderId)
     const processedOrderIds = new Set();
-    [...orders, ...history].forEach((entry) => {
+    orders.forEach((entry) => {
       if (entry.orderId && processedOrderIds.has(entry.orderId)) return;
       if (entry.orderId) processedOrderIds.add(entry.orderId);
 
-      const isEntryCancelled = entry.status === "Cancelled" || Boolean(entry.isCancelled);
+      const isEntryCancelled =
+        entry.status === "Cancelled" || Boolean(entry.isCancelled);
       (entry.items || []).forEach((item) => {
         const matched = findProductForItemName(item.name);
         if (!matched) return;
         const catEntry = categoryMap.get(matched.category);
         if (!catEntry) return;
-        const amount = (Number(item.qty) || 1) * (Number(item.price) || matched.price || 0);
+        const amount =
+          (Number(item.qty) || 1) * (Number(item.price) || matched.price || 0);
         if (isEntryCancelled) {
           catEntry.cancelledRevenue += amount;
         } else {
@@ -364,11 +376,18 @@ export default function DashboardView() {
 
     const categories = Array.from(categoryMap.values())
       .map((cat) => {
-        const currentScore =
-          cat.count * 100 + cat.liveRevenue * 0.45 - cat.cancelledRevenue * 0.6;
-        const baselineScore = cat.count * 118;
-        const changePct = Math.round(
-          ((currentScore - baselineScore) / Math.max(baselineScore, 1)) * 100
+        const categorySales = (rows) =>
+          units(
+            rows.map((o) => ({
+              ...o,
+              items: o.items.filter(
+                (i) => findProductForItemName(i.name)?.category === cat.name,
+              ),
+            })),
+          );
+        const changePct = growth(
+          categorySales(current),
+          categorySales(previous),
         );
         return {
           name: cat.name,
@@ -383,22 +402,27 @@ export default function DashboardView() {
 
     // Count sold quantities per dish across history + live orders
     const soldCountMap = new Map();
-    [...orders, ...history].forEach((entry) => {
+    orders.forEach((entry) => {
       if (entry.status === "Cancelled" || entry.isCancelled) return;
       (entry.items || []).forEach((item) => {
         const key = (item.name || "").toLowerCase();
-        soldCountMap.set(key, (soldCountMap.get(key) || 0) + (Number(item.qty) || 1));
+        soldCountMap.set(
+          key,
+          (soldCountMap.get(key) || 0) + (Number(item.qty) || 1),
+        );
       });
     });
 
-    const rankedProducts = INITIAL_PRODUCTS.map((product, index) => {
-      const liveQty = soldCountMap.get(product.name.toLowerCase()) || 0;
-      const baseSold = Math.max(12, 180 - index * 7);
-      return {
-        ...product,
-        soldCount: baseSold + liveQty,
-      };
-    }).sort((a, b) => b.soldCount - a.soldCount);
+    const rankedProducts = getStoredProducts()
+      .map((product, index) => {
+        const liveQty = soldCountMap.get(product.name.toLowerCase()) || 0;
+
+        return {
+          ...product,
+          soldCount: liveQty,
+        };
+      })
+      .sort((a, b) => b.soldCount - a.soldCount);
 
     return {
       totalRevenue,
@@ -420,7 +444,7 @@ export default function DashboardView() {
       reservedTablesCount,
       totalTablesCount: tables.length,
       activeReservationCount,
-      totalProductsCount: INITIAL_PRODUCTS.length,
+      totalProductsCount: getStoredProducts().length,
       categories,
       rankedProducts,
     };
@@ -438,10 +462,12 @@ export default function DashboardView() {
       if (!q) return true;
 
       const matchesId = (order.orderId || "").toLowerCase().includes(q);
-      const matchesCustomer = (order.customerName || "").toLowerCase().includes(q);
+      const matchesCustomer = (order.customerName || "")
+        .toLowerCase()
+        .includes(q);
       const matchesTable = (order.tableNumber || "").toLowerCase().includes(q);
       const matchesItems = (order.items || []).some((item) =>
-        (item.name || "").toLowerCase().includes(q)
+        (item.name || "").toLowerCase().includes(q),
       );
 
       return matchesId || matchesCustomer || matchesTable || matchesItems;
@@ -450,7 +476,7 @@ export default function DashboardView() {
 
   const displayedOrders = useMemo(
     () => filteredOrders.slice(0, MAX_LIVE_ORDERS),
-    [filteredOrders]
+    [filteredOrders],
   );
 
   // Filter top products
@@ -460,7 +486,8 @@ export default function DashboardView() {
     return metrics.rankedProducts
       .filter((product) => {
         const matchesCat =
-          productCategoryFilter === "All" || product.category === productCategoryFilter;
+          productCategoryFilter === "All" ||
+          product.category === productCategoryFilter;
         if (!matchesCat) return false;
         if (!q) return true;
         return (
@@ -506,7 +533,7 @@ export default function DashboardView() {
             title="Total Revenue"
             value={`Rs. ${metrics.totalRevenue.toLocaleString()}`}
             trendText={`${metrics.revenuePositive ? "↑" : "↓"} ${Math.abs(
-              metrics.revenueDeltaPct
+              metrics.revenueDeltaPct,
             )}% this week`}
             trendPositive={metrics.revenuePositive}
             icon={DollarSign}
@@ -521,7 +548,7 @@ export default function DashboardView() {
             title="Total Orders"
             value={metrics.totalOrdersCount}
             trendText={`${metrics.ordersPositive ? "↑" : "↓"} ${Math.abs(
-              metrics.ordersDeltaPct
+              metrics.ordersDeltaPct,
             )}% · ${metrics.pendingCount} Pending`}
             trendPositive={metrics.ordersPositive}
             icon={ShoppingBag}
@@ -537,7 +564,7 @@ export default function DashboardView() {
             title="Total Product"
             value={metrics.totalProductsCount}
             trendText={`${metrics.productsPositive ? "↑" : "↓"} ${Math.abs(
-              metrics.productDeltaPct
+              metrics.productDeltaPct,
             )}% this week`}
             trendPositive={metrics.productsPositive}
             icon={Package}
@@ -622,7 +649,10 @@ export default function DashboardView() {
                       aria-label="Filter top products by category"
                       className="appearance-none pl-3 pr-7 py-1 rounded-full bg-[#f0f7f3] dark:bg-[#1e2722] border border-[#254d38]/20 dark:border-[#27352d] text-[11px] font-semibold text-[#254d38] dark:text-gray-200 focus:outline-none focus:border-[#254d38] cursor-pointer max-w-[125px] truncate"
                     >
-                      <option value="All" className="bg-white text-gray-900 dark:bg-[#161d19] dark:text-gray-100">
+                      <option
+                        value="All"
+                        className="bg-white text-gray-900 dark:bg-[#161d19] dark:text-gray-100"
+                      >
                         All
                       </option>
                       {metrics.categories.map((cat) => (
@@ -727,7 +757,7 @@ export default function DashboardView() {
 
                     <span
                       className={`text-[10px] font-semibold px-2.5 py-1 rounded-full border shrink-0 ${getTableStatusBadge(
-                        table.status
+                        table.status,
                       )}`}
                     >
                       {table.status}
@@ -746,8 +776,8 @@ export default function DashboardView() {
                   Live Orders &amp; Transactions
                 </h2>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                  Showing {displayedOrders.length} of {filteredOrders.length} orders (Max{" "}
-                  {MAX_LIVE_ORDERS})
+                  Showing {displayedOrders.length} of {filteredOrders.length}{" "}
+                  orders (Max {MAX_LIVE_ORDERS})
                 </p>
               </div>
 
@@ -778,7 +808,8 @@ export default function DashboardView() {
                   No orders match your current filters.
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Try clearing the search bar or switching back to all order statuses.
+                  Try clearing the search bar or switching back to all order
+                  statuses.
                 </p>
                 {(searchQuery || orderStatusFilter !== "All") && (
                   <button
@@ -813,7 +844,9 @@ export default function DashboardView() {
                       const itemSummary = (order.items || [])
                         .map((i) => `${i.qty}× ${i.name}`)
                         .join(", ");
-                      const primaryDishImage = getOrderProductImage(order.items);
+                      const primaryDishImage = getOrderProductImage(
+                        order.items,
+                      );
 
                       return (
                         <tr

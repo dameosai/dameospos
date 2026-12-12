@@ -3,14 +3,14 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { 
-  Utensils, 
-  Clock, 
-  Flame, 
-  CheckCircle2, 
-  XCircle, 
-  AlertCircle, 
-  Search, 
+import {
+  Utensils,
+  Clock,
+  Flame,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Search,
   Users,
   Ban,
   FileCheck,
@@ -20,14 +20,14 @@ import {
   Printer,
   ChefHat,
   Receipt,
-  X
+  X,
 } from "lucide-react";
 import KitchenReceipt from "./KitchenReceipt";
 import PosReceipt from "./PosReceipt";
-import { 
-  LOGGED_IN_AGENT, 
-  getStoredAgentOrders, 
-  cancelOrderAndGenerateHistory 
+import {
+  LOGGED_IN_AGENT,
+  getStoredAgentOrders,
+  cancelOrderAndGenerateHistory,
 } from "./ordersStore";
 import {
   getStoredReservations,
@@ -56,11 +56,11 @@ export default function OrdersView() {
     if (!reprintOrder) return;
     if (reprintTab === "kitchen") {
       setReprintNotice(
-        `Order #${reprintOrder.orderId}: Kitchen Receipt reprinted on Kitchen KOT Printer.`
+        `Order #${reprintOrder.orderId}: Kitchen Receipt reprinted on Kitchen KOT Printer.`,
       );
     } else {
       setReprintNotice(
-        `Order #${reprintOrder.orderId}: Customer Receipt reprinted on POS Terminal KOT Printer.`
+        `Order #${reprintOrder.orderId}: Customer Receipt reprinted on POS Terminal KOT Printer.`,
       );
     }
   };
@@ -82,23 +82,34 @@ export default function OrdersView() {
     };
 
     window.addEventListener("DameosPOS_pos_data_updated", handleUpdate);
-    window.addEventListener(RESERVATIONS_UPDATED_EVENT, handleReservationUpdate);
+    window.addEventListener(
+      RESERVATIONS_UPDATED_EVENT,
+      handleReservationUpdate,
+    );
     window.addEventListener("storage", handleUpdate);
     window.addEventListener("storage", handleReservationUpdate);
 
     return () => {
       cancelled = true;
       window.removeEventListener("DameosPOS_pos_data_updated", handleUpdate);
-      window.removeEventListener(RESERVATIONS_UPDATED_EVENT, handleReservationUpdate);
+      window.removeEventListener(
+        RESERVATIONS_UPDATED_EVENT,
+        handleReservationUpdate,
+      );
       window.removeEventListener("storage", handleUpdate);
       window.removeEventListener("storage", handleReservationUpdate);
     };
   }, []);
 
-  const handleConfirmCancel = () => {
+  const handleConfirmCancel = async () => {
     if (!cancellingOrderId) return;
-    
-    cancelOrderAndGenerateHistory(cancellingOrderId, cancelReason);
+
+    try {
+      await cancelOrderAndGenerateHistory(cancellingOrderId, cancelReason);
+    } catch (e) {
+      alert(e.message);
+      return;
+    }
     setOrders(getStoredAgentOrders());
 
     setCancellationNotice({
@@ -118,7 +129,7 @@ export default function OrdersView() {
       (r) =>
         (order.reservationId && r.id === order.reservationId) ||
         (r.table === order.tableNumber &&
-          ["Seated", "Confirmed", "Reserved"].includes(r.status))
+          ["Seated", "Confirmed", "Reserved"].includes(r.status)),
     );
   };
 
@@ -126,14 +137,16 @@ export default function OrdersView() {
     const linkedRes = findReservationForOrder(o);
     const matchSearch =
       o.orderId.toLowerCase().includes(search.toLowerCase()) ||
-      (o.receiptNumber && o.receiptNumber.toLowerCase().includes(search.toLowerCase())) ||
+      (o.receiptNumber &&
+        o.receiptNumber.toLowerCase().includes(search.toLowerCase())) ||
       o.tableNumber.toLowerCase().includes(search.toLowerCase()) ||
       o.customerName.toLowerCase().includes(search.toLowerCase()) ||
       (linkedRes && linkedRes.id.toLowerCase().includes(search.toLowerCase()));
 
     const matchStatus =
       statusFilter === "All" ||
-      (statusFilter === "Delivered" && (o.status === "Delivered" || o.status === "Delivered/Sent")) ||
+      (statusFilter === "Delivered" &&
+        (o.status === "Delivered" || o.status === "Delivered/Sent")) ||
       o.status.toLowerCase() === statusFilter.toLowerCase();
 
     return matchSearch && matchStatus;
@@ -158,14 +171,22 @@ export default function OrdersView() {
   const getStatusIcon = (status) => {
     switch (status.toLowerCase()) {
       case "pending":
-        return <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />;
+        return (
+          <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+        );
       case "cooking":
-        return <Flame className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />;
+        return (
+          <Flame className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+        );
       case "delivered":
       case "delivered/sent":
-        return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />;
+        return (
+          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+        );
       case "cancelled":
-        return <XCircle className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />;
+        return (
+          <XCircle className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
+        );
       default:
         return null;
     }
@@ -182,7 +203,9 @@ export default function OrdersView() {
             </div>
             <div className="text-xs text-emerald-950 dark:text-emerald-200">
               <span className="font-bold">Cancellation History Logged: </span>
-              Order <strong>#{cancellationNotice.orderId}</strong> was cancelled. A permanent audit record has been automatically generated in your History!
+              Order <strong>#{cancellationNotice.orderId}</strong> was
+              cancelled. A permanent audit record has been automatically
+              generated in your History!
             </div>
           </div>
           <Link
@@ -218,7 +241,11 @@ export default function OrdersView() {
               </span>
             </div>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              Assigned: <span className="font-semibold text-gray-700 dark:text-gray-300">{LOGGED_IN_AGENT.role}</span> &bull; Showing Your Active Table Orders
+              Assigned:{" "}
+              <span className="font-semibold text-gray-700 dark:text-gray-300">
+                {LOGGED_IN_AGENT.role}
+              </span>{" "}
+              &bull; Showing Your Active Table Orders
             </p>
           </div>
         </div>
@@ -226,8 +253,12 @@ export default function OrdersView() {
         <div className="flex items-center gap-2 bg-gray-50 dark:bg-[#1e2722] border border-gray-200 dark:border-[#27352d] px-3.5 py-2 rounded-2xl text-xs">
           <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <div className="text-left leading-tight">
-            <span className="block font-bold text-gray-800 dark:text-gray-200">Your Orders Only</span>
-            <span className="text-[10px] text-gray-500 dark:text-gray-400">Other cashiers&apos; tables are separated</span>
+            <span className="block font-bold text-gray-800 dark:text-gray-200">
+              Your Orders Only
+            </span>
+            <span className="text-[10px] text-gray-500 dark:text-gray-400">
+              Other cashiers&apos; tables are separated
+            </span>
           </div>
         </div>
       </div>
@@ -240,7 +271,8 @@ export default function OrdersView() {
             <span>Active Orders ({LOGGED_IN_AGENT.name})</span>
           </h1>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-            Monitor real-time status of your orders. Action option is limited to Order Cancellation.
+            Monitor real-time status of your orders. Action option is limited to
+            Order Cancellation.
           </p>
         </div>
 
@@ -260,19 +292,21 @@ export default function OrdersView() {
 
           {/* Status Tab buttons */}
           <div className="flex items-center gap-1 bg-gray-100 dark:bg-[#1e2722] p-1 rounded-xl border border-gray-200 dark:border-[#27352d]">
-            {["All", "Pending", "Cooking", "Delivered", "Cancelled"].map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setStatusFilter(tab)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  statusFilter === tab
-                    ? "bg-[#254d38] dark:bg-[#27533c] text-white shadow-2xs"
-                    : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
+            {["All", "Pending", "Cooking", "Delivered", "Cancelled"].map(
+              (tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setStatusFilter(tab)}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    statusFilter === tab
+                      ? "bg-[#254d38] dark:bg-[#27533c] text-white shadow-2xs"
+                      : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                  }`}
+                >
+                  {tab}
+                </button>
+              ),
+            )}
           </div>
         </div>
       </div>
@@ -306,7 +340,9 @@ export default function OrdersView() {
                   <span className="font-mono text-[10px] font-bold text-[#254d38] dark:text-emerald-400">
                     {res.id}
                   </span>
-                  <span className="text-[10px] text-gray-400 dark:text-gray-500">•</span>
+                  <span className="text-[10px] text-gray-400 dark:text-gray-500">
+                    •
+                  </span>
                   <span className="font-bold text-gray-900 dark:text-white truncate">
                     {res.table}
                   </span>
@@ -338,7 +374,8 @@ export default function OrdersView() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filteredOrders.length === 0 ? (
           <div className="col-span-full bg-white dark:bg-[#161d19] border border-gray-200/80 dark:border-[#27352d] rounded-3xl p-12 text-center text-gray-400 dark:text-gray-500 text-xs">
-            No active orders for {LOGGED_IN_AGENT.name} under &quot;{statusFilter}&quot; status.
+            No active orders for {LOGGED_IN_AGENT.name} under &quot;
+            {statusFilter}&quot; status.
           </div>
         ) : (
           filteredOrders.map((order) => {
@@ -352,10 +389,10 @@ export default function OrdersView() {
                   isCancelled
                     ? "border-red-200 dark:border-red-950/60 opacity-75 bg-red-50/20 dark:bg-red-950/10"
                     : order.status === "Cooking"
-                    ? "border-blue-200 dark:border-blue-900/60 ring-1 ring-blue-100 dark:ring-blue-950"
-                    : order.status === "Pending"
-                    ? "border-amber-200 dark:border-amber-900/60 ring-1 ring-amber-100 dark:ring-amber-950"
-                    : "border-gray-200/80 dark:border-[#27352d]"
+                      ? "border-blue-200 dark:border-blue-900/60 ring-1 ring-blue-100 dark:ring-blue-950"
+                      : order.status === "Pending"
+                        ? "border-amber-200 dark:border-amber-900/60 ring-1 ring-amber-100 dark:ring-amber-950"
+                        : "border-gray-200/80 dark:border-[#27352d]"
                 }`}
               >
                 {/* Card Top: Order ID, Table Number, Status */}
@@ -364,7 +401,10 @@ export default function OrdersView() {
                     <div>
                       <div className="space-y-0.5 mb-1 font-mono text-[11px]">
                         <span className="block font-bold text-gray-700 dark:text-gray-200">
-                          Order ID : <span className="text-[#254d38] dark:text-emerald-400">{order.orderId}</span>
+                          Order ID :{" "}
+                          <span className="text-[#254d38] dark:text-emerald-400">
+                            {order.orderId}
+                          </span>
                         </span>
                         <span className="block font-semibold text-gray-500 dark:text-gray-400">
                           Receipt no. : {order.receiptNumber || "N/A"}
@@ -380,7 +420,9 @@ export default function OrdersView() {
                         <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-[#f0f7f3] dark:bg-[#192b21] text-[#254d38] dark:text-emerald-400 border border-[#254d38]/20 dark:border-emerald-700/30 text-[10px] font-semibold">
                           <CalendarDays className="w-3 h-3" />
                           <span>
-                            {linkedReservation.id} &bull; {linkedReservation.time} ({linkedReservation.status})
+                            {linkedReservation.id} &bull;{" "}
+                            {linkedReservation.time} ({linkedReservation.status}
+                            )
                           </span>
                         </span>
                       )}
@@ -389,7 +431,7 @@ export default function OrdersView() {
                     {/* Status Badge */}
                     <span
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-2xs ${getStatusBadge(
-                        order.status
+                        order.status,
                       )}`}
                     >
                       {getStatusIcon(order.status)}
@@ -419,7 +461,9 @@ export default function OrdersView() {
                       >
                         <div className="flex items-center justify-between font-bold text-gray-900 dark:text-gray-100">
                           <span>{item.name}</span>
-                          <span className="text-[#254d38] dark:text-emerald-400 font-extrabold">x{item.qty}</span>
+                          <span className="text-[#254d38] dark:text-emerald-400 font-extrabold">
+                            x{item.qty}
+                          </span>
                         </div>
                         {item.notes && (
                           <span className="text-[10px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.5 rounded border border-amber-200/50 dark:border-amber-900/50 inline-block w-fit mt-1">
@@ -434,7 +478,9 @@ export default function OrdersView() {
                 {/* Card Bottom: Total & Cancel Option ONLY */}
                 <div className="pt-4 border-t border-gray-100 dark:border-[#27352d] flex flex-col gap-2 mt-2">
                   <div className="flex items-center justify-between text-xs pb-1">
-                    <span className="text-gray-500 dark:text-gray-400">Order Total:</span>
+                    <span className="text-gray-500 dark:text-gray-400">
+                      Order Total:
+                    </span>
                     <span className="font-bold text-gray-900 dark:text-white">
                       Rs. {Math.round(order.total).toLocaleString()}
                     </span>
@@ -512,7 +558,8 @@ export default function OrdersView() {
                     Reprint Order #{reprintOrder.orderId}
                   </h3>
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                    Receipt no. : {reprintOrder.receiptNumber} &bull; {reprintOrder.tableNumber}
+                    Receipt no. : {reprintOrder.receiptNumber} &bull;{" "}
+                    {reprintOrder.tableNumber}
                   </p>
                 </div>
               </div>
@@ -569,14 +616,19 @@ export default function OrdersView() {
                 const customerInfo = {
                   name: reprintOrder.customerName,
                   table: reprintOrder.tableNumber,
-                  orderType: isOffPremise ? reprintOrder.tableNumber : "Dine in",
+                  orderType: isOffPremise
+                    ? reprintOrder.tableNumber
+                    : "Dine in",
                 };
                 const totalUnits = Math.max(
                   1,
-                  (reprintOrder.items || []).reduce((sum, i) => sum + (i.qty || 1), 0)
+                  (reprintOrder.items || []).reduce(
+                    (sum, i) => sum + (i.qty || 1),
+                    0,
+                  ),
                 );
                 const fallbackUnitPrice = Math.round(
-                  Number(reprintOrder.total || 0) / totalUnits
+                  Number(reprintOrder.total || 0) / totalUnits,
                 );
                 const mappedItems = (reprintOrder.items || []).map((item) => ({
                   name: item.name,
@@ -655,7 +707,11 @@ export default function OrdersView() {
                 Cancel Order #{cancellingOrderId}?
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                Cancelling this order will stop kitchen prep and <strong>automatically log an immutable audit history record</strong> under your POS Agent ID ({LOGGED_IN_AGENT.id}).
+                Cancelling this order will stop kitchen prep and{" "}
+                <strong>
+                  automatically log an immutable audit history record
+                </strong>{" "}
+                under your POS Agent ID ({LOGGED_IN_AGENT.id}).
               </p>
             </div>
 
@@ -668,10 +724,27 @@ export default function OrdersView() {
                 onChange={(e) => setCancelReason(e.target.value)}
                 className="w-full p-2.5 border border-gray-200 dark:border-[#2c3b32] bg-white dark:bg-[#1e2722] text-xs text-gray-800 dark:text-gray-100 rounded-xl focus:outline-none focus:border-red-400 cursor-pointer"
               >
-                <option value="Customer changed mind" className="dark:bg-[#161d19]">Customer changed mind</option>
-                <option value="Duplicate entry" className="dark:bg-[#161d19]">Duplicate order entry</option>
-                <option value="Item ingredient out of stock" className="dark:bg-[#161d19]">Item ingredient out of stock</option>
-                <option value="Customer walked out" className="dark:bg-[#161d19]">Customer left restaurant</option>
+                <option
+                  value="Customer changed mind"
+                  className="dark:bg-[#161d19]"
+                >
+                  Customer changed mind
+                </option>
+                <option value="Duplicate entry" className="dark:bg-[#161d19]">
+                  Duplicate order entry
+                </option>
+                <option
+                  value="Item ingredient out of stock"
+                  className="dark:bg-[#161d19]"
+                >
+                  Item ingredient out of stock
+                </option>
+                <option
+                  value="Customer walked out"
+                  className="dark:bg-[#161d19]"
+                >
+                  Customer left restaurant
+                </option>
               </select>
             </div>
 

@@ -52,11 +52,11 @@ export default function OrdersView() {
     if (!reprintOrder) return;
     if (reprintTab === "kitchen") {
       setReprintNotice(
-        `Order #${reprintOrder.orderId}: Kitchen Receipt reprinted on Kitchen KOT Printer.`
+        `Order #${reprintOrder.orderId}: Kitchen Receipt reprinted on Kitchen KOT Printer.`,
       );
     } else {
       setReprintNotice(
-        `Order #${reprintOrder.orderId}: Customer Receipt reprinted on POS Terminal KOT Printer.`
+        `Order #${reprintOrder.orderId}: Customer Receipt reprinted on POS Terminal KOT Printer.`,
       );
     }
   };
@@ -78,21 +78,29 @@ export default function OrdersView() {
     };
 
     window.addEventListener("DameosPOS_pos_data_updated", handleUpdate);
-    window.addEventListener(RESERVATIONS_UPDATED_EVENT, handleReservationUpdate);
+    window.addEventListener(
+      RESERVATIONS_UPDATED_EVENT,
+      handleReservationUpdate,
+    );
     window.addEventListener("storage", handleUpdate);
     window.addEventListener("storage", handleReservationUpdate);
 
     return () => {
       cancelled = true;
       window.removeEventListener("DameosPOS_pos_data_updated", handleUpdate);
-      window.removeEventListener(RESERVATIONS_UPDATED_EVENT, handleReservationUpdate);
+      window.removeEventListener(
+        RESERVATIONS_UPDATED_EVENT,
+        handleReservationUpdate,
+      );
       window.removeEventListener("storage", handleUpdate);
       window.removeEventListener("storage", handleReservationUpdate);
     };
   }, []);
 
-  const handleStatusUpdate = (orderId, newStatus) => {
-    const log = updateKitchenOrderStatus(orderId, newStatus);
+  const handleStatusUpdate = async (orderId, newStatus) => {
+    const log = await updateKitchenOrderStatus(orderId, newStatus).catch((e) =>
+      alert(e.message),
+    );
     setOrders(getStoredAgentOrders());
     if (log) {
       setStatusNotice({
@@ -112,7 +120,7 @@ export default function OrdersView() {
       (r) =>
         (order.reservationId && r.id === order.reservationId) ||
         (r.table === order.tableNumber &&
-          ["Seated", "Confirmed", "Reserved"].includes(r.status))
+          ["Seated", "Confirmed", "Reserved"].includes(r.status)),
     );
   };
 
@@ -139,7 +147,7 @@ export default function OrdersView() {
   // Sort active queue items (Pending & Cooking) before Completed, and assign Queue numbers (#01, #02, ...)
   const queuedOrders = useMemo(() => {
     const active = orders.filter(
-      (o) => o.status === "Pending" || o.status === "Cooking"
+      (o) => o.status === "Pending" || o.status === "Cooking",
     );
     const completed = orders.filter((o) => o.status === "Completed");
 
@@ -193,11 +201,17 @@ export default function OrdersView() {
   const getStatusIcon = (status) => {
     switch (status.toLowerCase()) {
       case "pending":
-        return <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />;
+        return (
+          <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+        );
       case "cooking":
-        return <Flame className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />;
+        return (
+          <Flame className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+        );
       case "completed":
-        return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />;
+        return (
+          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+        );
       default:
         return null;
     }
@@ -214,9 +228,11 @@ export default function OrdersView() {
             </div>
             <div className="text-xs text-emerald-950 dark:text-emerald-200">
               <span className="font-bold">Kitchen Status Updated: </span>
-              Order <strong>#{statusNotice.orderId}</strong> (from {statusNotice.posAgentName}) changed from{" "}
+              Order <strong>#{statusNotice.orderId}</strong> (from{" "}
+              {statusNotice.posAgentName}) changed from{" "}
               <strong>{statusNotice.previousStatus}</strong> to{" "}
-              <strong>{statusNotice.newStatus}</strong> and logged in your History.
+              <strong>{statusNotice.newStatus}</strong> and logged in your
+              History.
             </div>
           </div>
           <Link
@@ -252,7 +268,11 @@ export default function OrdersView() {
               </span>
             </div>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              Assigned: <span className="font-semibold text-gray-700 dark:text-gray-300">{LOGGED_IN_AGENT.role}</span> &bull; Live Multi-Terminal Kitchen Queue
+              Assigned:{" "}
+              <span className="font-semibold text-gray-700 dark:text-gray-300">
+                {LOGGED_IN_AGENT.role}
+              </span>{" "}
+              &bull; Live Multi-Terminal Kitchen Queue
             </p>
           </div>
         </div>
@@ -277,7 +297,9 @@ export default function OrdersView() {
             <ListOrdered className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium">Active in Queue</span>
+            <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium">
+              Active in Queue
+            </span>
             <span className="text-xl font-bold text-gray-900 dark:text-white block leading-tight">
               {activeQueueCount}
             </span>
@@ -289,7 +311,9 @@ export default function OrdersView() {
             <Clock className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium">Waiting / Pending</span>
+            <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium">
+              Waiting / Pending
+            </span>
             <span className="text-xl font-bold text-gray-900 dark:text-white block leading-tight">
               {pendingCount}
             </span>
@@ -301,7 +325,9 @@ export default function OrdersView() {
             <Flame className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium">Cooking Now</span>
+            <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium">
+              Cooking Now
+            </span>
             <span className="text-xl font-bold text-gray-900 dark:text-white block leading-tight">
               {cookingCount}
             </span>
@@ -313,7 +339,9 @@ export default function OrdersView() {
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium">Completed</span>
+            <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium">
+              Completed
+            </span>
             <span className="text-xl font-bold text-gray-900 dark:text-white block leading-tight">
               {completedCount}
             </span>
@@ -354,7 +382,9 @@ export default function OrdersView() {
             onChange={(e) => setAgentFilter(e.target.value)}
             className="bg-[#f4f5f7] dark:bg-[#1e2722] border border-gray-200 dark:border-[#27352d] rounded-xl px-3 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-600 cursor-pointer"
           >
-            <option value="All" className="dark:bg-[#161d19]">All POS Agents</option>
+            <option value="All" className="dark:bg-[#161d19]">
+              All POS Agents
+            </option>
             {posAgentOptions.map((ag) => (
               <option key={ag.id} value={ag.id} className="dark:bg-[#161d19]">
                 {ag.name} ({ag.id})
@@ -412,8 +442,8 @@ export default function OrdersView() {
                     isCompleted
                       ? "bg-emerald-50/20 dark:bg-emerald-950/10 border-emerald-200/70 dark:border-emerald-900/40"
                       : isCooking
-                      ? "bg-blue-50/20 dark:bg-blue-950/10 border-blue-200 dark:border-blue-900/60"
-                      : "bg-amber-50/25 dark:bg-amber-950/10 border-amber-200 dark:border-amber-900/60"
+                        ? "bg-blue-50/20 dark:bg-blue-950/10 border-blue-200 dark:border-blue-900/60"
+                        : "bg-amber-50/25 dark:bg-amber-950/10 border-amber-200 dark:border-amber-900/60"
                   }`}
                 >
                   {/* Column 1: Queue Position & Timing */}
@@ -450,7 +480,9 @@ export default function OrdersView() {
                       <span className="font-extrabold text-[#254d38] dark:text-emerald-400">
                         #{order.orderId}
                       </span>
-                      <span className="text-gray-400 dark:text-gray-500 mx-1.5">&bull;</span>
+                      <span className="text-gray-400 dark:text-gray-500 mx-1.5">
+                        &bull;
+                      </span>
                       <span className="text-gray-500 dark:text-gray-400">
                         {order.receiptNumber || "N/A"}
                       </span>
@@ -516,7 +548,7 @@ export default function OrdersView() {
                     <div className="flex items-center justify-between lg:justify-end gap-2">
                       <span
                         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-2xs ${getStatusBadge(
-                          order.status
+                          order.status,
                         )}`}
                       >
                         {getStatusIcon(order.status)}
@@ -539,13 +571,15 @@ export default function OrdersView() {
                       <button
                         type="button"
                         disabled={!isPending}
-                        onClick={() => handleStatusUpdate(order.orderId, "Cooking")}
+                        onClick={() =>
+                          handleStatusUpdate(order.orderId, "Cooking")
+                        }
                         className={`flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl border text-[11px] font-bold transition ${
                           isCooking
                             ? "border-blue-300 dark:border-blue-800 bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 cursor-default"
                             : isCompleted
-                            ? "border-gray-200 dark:border-[#27352d] bg-gray-100 dark:bg-[#1e2722] text-gray-400 dark:text-gray-500 opacity-60 cursor-not-allowed"
-                            : "border-blue-600 bg-blue-600 hover:bg-blue-700 text-white shadow-2xs active:scale-98 cursor-pointer"
+                              ? "border-gray-200 dark:border-[#27352d] bg-gray-100 dark:bg-[#1e2722] text-gray-400 dark:text-gray-500 opacity-60 cursor-not-allowed"
+                              : "border-blue-600 bg-blue-600 hover:bg-blue-700 text-white shadow-2xs active:scale-98 cursor-pointer"
                         }`}
                       >
                         <Flame className="w-3.5 h-3.5 shrink-0" />
@@ -556,18 +590,26 @@ export default function OrdersView() {
                       <button
                         type="button"
                         disabled={!isCooking}
-                        title={isPending ? "Start cooking before marking completed" : undefined}
-                        onClick={() => handleStatusUpdate(order.orderId, "Completed")}
+                        title={
+                          isPending
+                            ? "Start cooking before marking completed"
+                            : undefined
+                        }
+                        onClick={() =>
+                          handleStatusUpdate(order.orderId, "Completed")
+                        }
                         className={`flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl border text-[11px] font-bold transition ${
                           isCompleted
                             ? "border-emerald-300 dark:border-emerald-800 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 cursor-default"
                             : isPending
-                            ? "border-gray-200 dark:border-[#27352d] bg-gray-100 dark:bg-[#1e2722] text-gray-400 dark:text-gray-500 opacity-60 cursor-not-allowed"
-                            : "border-[#254d38] bg-[#254d38] dark:bg-[#27533c] hover:bg-[#1c3c2b] dark:hover:bg-[#30684b] text-white shadow-2xs active:scale-98 cursor-pointer"
+                              ? "border-gray-200 dark:border-[#27352d] bg-gray-100 dark:bg-[#1e2722] text-gray-400 dark:text-gray-500 opacity-60 cursor-not-allowed"
+                              : "border-[#254d38] bg-[#254d38] dark:bg-[#27533c] hover:bg-[#1c3c2b] dark:hover:bg-[#30684b] text-white shadow-2xs active:scale-98 cursor-pointer"
                         }`}
                       >
                         <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                        <span>{isCompleted ? "Completed" : "Mark Completed"}</span>
+                        <span>
+                          {isCompleted ? "Completed" : "Mark Completed"}
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -590,7 +632,8 @@ export default function OrdersView() {
                     Reprint Order #{reprintOrder.orderId}
                   </h3>
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                    Receipt no. : {reprintOrder.receiptNumber} &bull; {reprintOrder.tableNumber}
+                    Receipt no. : {reprintOrder.receiptNumber} &bull;{" "}
+                    {reprintOrder.tableNumber}
                   </p>
                 </div>
               </div>
@@ -647,14 +690,19 @@ export default function OrdersView() {
                 const customerInfo = {
                   name: reprintOrder.customerName,
                   table: reprintOrder.tableNumber,
-                  orderType: isOffPremise ? reprintOrder.tableNumber : "Dine in",
+                  orderType: isOffPremise
+                    ? reprintOrder.tableNumber
+                    : "Dine in",
                 };
                 const totalUnits = Math.max(
                   1,
-                  (reprintOrder.items || []).reduce((sum, i) => sum + (i.qty || 1), 0)
+                  (reprintOrder.items || []).reduce(
+                    (sum, i) => sum + (i.qty || 1),
+                    0,
+                  ),
                 );
                 const fallbackUnitPrice = Math.round(
-                  Number(reprintOrder.total || 0) / totalUnits
+                  Number(reprintOrder.total || 0) / totalUnits,
                 );
                 const mappedItems = (reprintOrder.items || []).map((item) => ({
                   name: item.name,

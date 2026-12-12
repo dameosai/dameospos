@@ -24,21 +24,23 @@ export default function PosReceipt({
     minute: "2-digit",
     hour12: true,
   });
-  const formattedDateTime = `${formattedDate} ${now.toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  })}`;
-
-  const validTillDate = new Date(now.getTime() + 10 * 24 * 60 * 60 * 1000).toLocaleDateString(
+  const formattedDateTime = `${formattedDate} ${now.toLocaleTimeString(
     "en-GB",
     {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    }
-  );
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    },
+  )}`;
+
+  const validTillDate = new Date(
+    now.getTime() + 10 * 24 * 60 * 60 * 1000,
+  ).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
 
   const subtotal = Number(totals.subtotal || 0);
   const tax = Number(totals.tax || 0);
@@ -50,15 +52,18 @@ export default function PosReceipt({
     paymentMethod === "card"
       ? "Credit / Card"
       : paymentMethod === "cash"
-      ? "Cash"
-      : "QRIS / Scan";
+        ? "Cash"
+        : "QRIS / Scan";
 
   return (
     <div className="bg-white text-neutral-900 font-mono text-[11px] leading-snug p-5 sm:p-6 rounded-2xl border border-neutral-200 shadow-inner max-w-90 w-full mx-auto select-text print:shadow-none print:border-none print:p-2">
       {/* Top Brand Logo & Store Header */}
       <div className="text-center space-y-1 pb-3">
         <div className="flex justify-center mb-1.5">
-          <svg viewBox="0 0 32 32" className="w-8 h-8 text-neutral-900 fill-current">
+          <svg
+            viewBox="0 0 32 32"
+            className="w-8 h-8 text-neutral-900 fill-current"
+          >
             <path d="M12.5 4C9.5 4 7 7.5 7 12c0 3.5 1.5 6 3.8 7.3l-1.8 4.2C8.6 24.3 9.4 25 10.3 25c.3 0 .7-.1.9-.3l4.3-3.6c.5.1 1 .2 1.5.2 6 0 10-5 10-10.5C27 6.5 20.5 4 12.5 4z" />
             <path
               d="M19.5 28c3 0 5.5-3.5 5.5-8 0-3.5-1.5-6-3.8-7.3l1.8-4.2c.4-.8-.4-1.5-1.3-1.5-.3 0-.7.1-.9.3l-4.3 3.6c-.5-.1-1-.2-1.5-.2-6 0-10 5-10 10.5C5 25.5 11.5 28 19.5 28z"
@@ -69,8 +74,8 @@ export default function PosReceipt({
         <h3 className="text-sm font-bold tracking-wide text-neutral-900">
           DameosPOS Healthy Dining
         </h3>
-        <p className="text-[10px] text-neutral-600">123 Wellness Ave, CA 12345</p>
-        <p className="text-[10px] text-neutral-600">(123) 456-7890</p>
+        <p className="text-[10px] text-neutral-600"></p>
+        <p className="text-[10px] text-neutral-600"></p>
       </div>
 
       {/* Dashed Divider */}
@@ -81,11 +86,15 @@ export default function PosReceipt({
         <div className="space-y-1">
           <div className="flex justify-between gap-1">
             <span className="text-neutral-500">Date :</span>
-            <span className="font-semibold text-neutral-900">{formattedDate}</span>
+            <span className="font-semibold text-neutral-900">
+              {formattedDate}
+            </span>
           </div>
           <div className="flex justify-between gap-1">
             <span className="text-neutral-500">Time :</span>
-            <span className="font-semibold text-neutral-900">{formattedTime}</span>
+            <span className="font-semibold text-neutral-900">
+              {formattedTime}
+            </span>
           </div>
           <div className="flex justify-between gap-1">
             <span className="text-neutral-500">Customer :</span>
@@ -118,7 +127,10 @@ export default function PosReceipt({
       <div className="space-y-1 text-[10px] pt-0.5 pb-1">
         <div className="flex justify-between gap-2">
           <span className="text-neutral-500">
-            Order ID : <strong className="text-neutral-900 tracking-wider">{orderId}</strong>
+            Order ID :{" "}
+            <strong className="text-neutral-900 tracking-wider">
+              {orderId}
+            </strong>
           </span>
           <span className="text-neutral-600 font-semibold">
             {customerInfo?.orderType || "Dine in"}
@@ -126,7 +138,8 @@ export default function PosReceipt({
         </div>
         <div className="flex justify-between gap-2">
           <span className="text-neutral-500">
-            Receipt no. : <strong className="text-neutral-900">{receiptNumber}</strong>
+            Receipt no. :{" "}
+            <strong className="text-neutral-900">{receiptNumber}</strong>
           </span>
         </div>
       </div>
@@ -149,16 +162,26 @@ export default function PosReceipt({
         {cartItems.map((item, idx) => {
           const lineTotal = item.price * item.quantity;
           return (
-            <div key={item.cartItemId || `${item.id}-${idx}`} className="space-y-0.5">
+            <div
+              key={item.cartItemId || `${item.id}-${idx}`}
+              className="space-y-0.5"
+            >
               <div className="grid grid-cols-[28px_1fr_32px_58px] gap-1.5 items-start text-[10.5px]">
                 <span className="text-neutral-700">{idx + 1}</span>
                 <div className="min-w-0">
-                  <p className="font-semibold text-neutral-900 leading-tight">{item.name}</p>
+                  <p className="font-semibold text-neutral-900 leading-tight">
+                    {item.name}
+                  </p>
                   <p className="text-[9.5px] text-neutral-500 uppercase">
-                    SAJ{String(item.id || idx + 1).toUpperCase().padStart(5, "0")}
+                    SAJ
+                    {String(item.id || idx + 1)
+                      .toUpperCase()
+                      .padStart(5, "0")}
                   </p>
                 </div>
-                <span className="text-center text-neutral-900">{item.quantity}</span>
+                <span className="text-center text-neutral-900">
+                  {item.quantity}
+                </span>
                 <span className="text-right font-semibold text-neutral-900">
                   Rs.{Math.round(lineTotal).toLocaleString()}
                 </span>
@@ -209,10 +232,10 @@ export default function PosReceipt({
           </span>
           <span className="font-semibold text-neutral-900">
             {paymentMethod === "card"
-              ? "**** **** **** 1234"
+              ? "—"
               : paymentMethod === "cash"
-              ? `Tendered Rs. ${Math.round(Number(cashTendered || total)).toLocaleString()}`
-              : "QRIS-VERIFIED"}
+                ? `Tendered Rs. ${Math.round(Number(cashTendered || total)).toLocaleString()}`
+                : "—"}
           </span>
         </div>
         <div className="flex justify-between">
@@ -229,7 +252,9 @@ export default function PosReceipt({
         )}
         <div className="flex justify-between">
           <span className="text-neutral-600">Date / Time</span>
-          <span className="font-semibold text-neutral-900">{formattedDateTime}</span>
+          <span className="font-semibold text-neutral-900">
+            {formattedDateTime}
+          </span>
         </div>
         <div className="flex justify-between">
           <span className="text-neutral-600">Status</span>
@@ -250,15 +275,20 @@ export default function PosReceipt({
 
       {/* Promo Coupon Block (matching reference image) */}
       <div className="py-1.5 space-y-2">
-        <p className="text-base tracking-widest text-neutral-700 font-normal">GET</p>
+        <p className="text-base tracking-widest text-neutral-700 font-normal">
+          GET
+        </p>
         <div className="flex items-baseline gap-2">
           <span className="text-5xl font-extrabold tracking-tighter text-neutral-900 leading-none">
             20
           </span>
-          <span className="text-xl font-bold text-neutral-900 tracking-wide">%OFF</span>
+          <span className="text-xl font-bold text-neutral-900 tracking-wide">
+            %OFF
+          </span>
         </div>
         <p className="text-[9px] text-neutral-600 leading-relaxed">
-          On your next in-store visit. Present at the time of order. Terms and conditions applied.
+          On your next in-store visit. Present at the time of order. Terms and
+          conditions applied.
         </p>
         <div className="inline-block bg-neutral-900 text-white text-[9.5px] font-bold px-2.5 py-1 tracking-wider">
           VALID TILL {validTillDate}
@@ -282,12 +312,19 @@ export default function PosReceipt({
             aria-label={`Barcode ${receiptNumber}`}
           >
             {[
-              2, 5, 9, 11, 15, 19, 21, 26, 29, 31, 35, 39, 42, 44, 49, 52, 56, 58, 63,
-              66, 70, 72, 77, 80, 83, 87, 91, 93, 98, 101, 105, 108, 112, 115, 118,
-              123, 126, 129, 134, 137, 141, 144, 149, 152, 155, 160, 163, 167, 170,
-              175, 178, 181, 186, 189, 193, 197, 200, 204, 208, 212, 216,
+              2, 5, 9, 11, 15, 19, 21, 26, 29, 31, 35, 39, 42, 44, 49, 52, 56,
+              58, 63, 66, 70, 72, 77, 80, 83, 87, 91, 93, 98, 101, 105, 108,
+              112, 115, 118, 123, 126, 129, 134, 137, 141, 144, 149, 152, 155,
+              160, 163, 167, 170, 175, 178, 181, 186, 189, 193, 197, 200, 204,
+              208, 212, 216,
             ].map((x, i) => (
-              <rect key={x} x={x} y="0" width={i % 3 === 0 ? 2.5 : i % 2 === 0 ? 1.5 : 1} height="36" />
+              <rect
+                key={x}
+                x={x}
+                y="0"
+                width={i % 3 === 0 ? 2.5 : i % 2 === 0 ? 1.5 : 1}
+                height="36"
+              />
             ))}
           </svg>
         </div>

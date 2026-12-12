@@ -1,18 +1,13 @@
 "use client";
+import { agent } from "../client";
 
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { User, Settings, Lock, LogOut, BadgeCheck } from "lucide-react";
 import { getStoredAgentProfile, LOGGED_IN_AGENT } from "./ordersStore";
-import { DEFAULT_AGENT_USERNAME } from "../auth/authStore";
 
-export default function ProfileDropdown({
-  isOpen,
-  onClose,
-  onLock,
-  onLogout,
-}) {
+export default function ProfileDropdown({ isOpen, onClose, onLock, onLogout }) {
   const dropdownRef = useRef(null);
   const [agentProfile, setAgentProfile] = useState({
     name: LOGGED_IN_AGENT.name,
@@ -77,7 +72,7 @@ export default function ProfileDropdown({
                 ID: {LOGGED_IN_AGENT.id}
               </span>
               <span className="text-[10px] text-gray-400 dark:text-gray-500 font-mono truncate">
-                @{agentProfile.username || DEFAULT_AGENT_USERNAME}
+                @{agentProfile.username || agent.username || ""}
               </span>
             </div>
           </div>

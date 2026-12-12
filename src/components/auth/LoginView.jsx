@@ -1,4 +1,5 @@
 "use client";
+import { agent } from "../client";
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
@@ -16,28 +17,31 @@ import {
   LogOut,
 } from "lucide-react";
 import ThemeToggle from "@/components/pos/ThemeToggle";
-import { getStoredAgentProfile, LOGGED_IN_AGENT } from "@/components/pos/ordersStore";
 import {
-  DEFAULT_AGENT_USERNAME,
-  verifyAgentCredentials,
-  logoutTerminal,
-} from "./authStore";
+  getStoredAgentProfile,
+  LOGGED_IN_AGENT,
+} from "@/components/pos/ordersStore";
+import { verifyAgentCredentials, logoutTerminal } from "./authStore";
 
 export default function LoginView({ moduleType = "pos" }) {
   const isKitchen = moduleType === "kitchen";
-  const targetRoute = isKitchen ? "/cafe-demo/kitchen/order" : "/cafe-demo/pos/pos";
+  const targetRoute = isKitchen
+    ? "/cafe-demo/kitchen/order"
+    : "/cafe-demo/pos/pos";
   const router = useRouter();
   const searchParams = useSearchParams();
   const isLockMode = searchParams.get("mode") === "lock";
 
-  const [username, setUsername] = useState(isLockMode ? DEFAULT_AGENT_USERNAME : "");
+  const [username, setUsername] = useState(
+    isLockMode ? agent.username || "" : "",
+  );
   const [pin, setPin] = useState("");
   const [showPin, setShowPin] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [agentProfile, setAgentProfile] = useState({
     name: LOGGED_IN_AGENT.name,
-    username: DEFAULT_AGENT_USERNAME,
+    username: agent.username || "",
     avatar: LOGGED_IN_AGENT.avatar,
   });
 
@@ -57,7 +61,7 @@ export default function LoginView({ moduleType = "pos" }) {
     Promise.resolve().then(() => {
       if (cancelled) return;
       if (isLockMode) {
-        setUsername(DEFAULT_AGENT_USERNAME);
+        setUsername(agent.username || "");
       }
       setPin("");
       setError("");
@@ -84,12 +88,12 @@ export default function LoginView({ moduleType = "pos" }) {
     setPin("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setIsSubmitting(true);
 
-    const result = verifyAgentCredentials(username, pin);
+    const result = await verifyAgentCredentials(username, pin);
     if (!result.ok) {
       setError(result.error);
       setIsSubmitting(false);
@@ -99,12 +103,8 @@ export default function LoginView({ moduleType = "pos" }) {
     router.push(targetRoute);
   };
 
-  const handleSwitchUser = () => {
-    logoutTerminal();
-    setUsername("");
-    setPin("");
-    setError("");
-    router.replace("/cafe-demo/auth/login");
+  const handleSwitchUser = async () => {
+    return logoutTerminal();
   };
 
   return (
@@ -234,7 +234,11 @@ export default function LoginView({ moduleType = "pos" }) {
                 onClick={() => setShowPin((prev) => !prev)}
                 className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white cursor-pointer"
               >
-                {showPin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                {showPin ? (
+                  <EyeOff className="w-3.5 h-3.5" />
+                ) : (
+                  <Eye className="w-3.5 h-3.5" />
+                )}
                 <span>{showPin ? "Hide" : "Show"}</span>
               </button>
             </div>
@@ -302,7 +306,11 @@ export default function LoginView({ moduleType = "pos" }) {
                 : "bg-[#254d38] dark:bg-[#27533c] hover:bg-[#1c3c2b] dark:hover:bg-[#30684b] text-white active:scale-98"
             }`}
           >
-            {isLockMode ? <Lock className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
+            {isLockMode ? (
+              <Lock className="w-4 h-4" />
+            ) : (
+              <LogIn className="w-4 h-4" />
+            )}
             <span>{isLockMode ? "Unlock Terminal" : "Sign In to POS"}</span>
           </button>
 
@@ -320,14 +328,14 @@ export default function LoginView({ moduleType = "pos" }) {
 
         {/* Helper Hint */}
         <div className="mt-5 pt-4 border-t border-gray-100 dark:border-[#27352d] text-center text-[11px] text-gray-400 dark:text-gray-500">
-          Default PIN:{" "}
-          <span className="font-mono font-semibold text-gray-600 dark:text-gray-300">1234</span>
+          <a href="/cafe-demo/auth/login">Sign in with password</a>
         </div>
       </div>
 
       {/* Footer */}
       <div className="text-center text-[11px] text-gray-400 dark:text-gray-500">
-        DameosPOS Healthy Dining &bull; {isKitchen ? "Secured Kitchen Terminal 01" : "Secured POS Terminal 01"}
+        DameosPOS Healthy Dining &bull;{" "}
+        {isKitchen ? "Secured Kitchen Terminal 01" : "Secured POS Terminal 01"}
       </div>
     </div>
   );

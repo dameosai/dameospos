@@ -1,4 +1,5 @@
 "use client";
+import { submit } from "../client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -10,9 +11,10 @@ export default function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email.trim()) return;
+    if (!(await submit("newsletter", { email }))) return;
     setSubscribed(true);
     setEmail("");
   };
@@ -192,7 +194,10 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/pages/companies" className="hover:text-orange-600 transition-colors">
+                <Link
+                  href="/pages/companies"
+                  className="hover:text-orange-600 transition-colors"
+                >
                   Companies
                 </Link>
               </li>

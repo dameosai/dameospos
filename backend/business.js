@@ -1,0 +1,330 @@
+const bcrypt = require("bcryptjs");
+const fields =
+  "firstName lastName avatar countryIso countryCode mobileNumber address permanentAddress".split(
+    " ",
+  );
+function profile(b, keys = fields) {
+  return Object.fromEntries(
+    keys
+      .filter((k) => typeof b[k] === "string")
+      .map((k) => [k, b[k].trim().slice(0, 512)]),
+  );
+}
+function publicUser(u) {
+  const p = {
+    ...u.profile,
+    twoFactor: {
+      enabled: !!u.factor,
+      method: u.factor,
+      authenticatorConfigured: !!u.secret,
+      emailEnabled: u.factor === "email",
+      whatsappEnabled: u.factor === "whatsapp",
+    },
+  };
+  return {
+    ...p,
+    name: [p.firstName, p.lastName].filter(Boolean).join(" ") || u.username,
+    avatar: p.avatar || "/logo/dameosai.png",
+    id: u.id,
+    userId: u.id,
+    username: u.username,
+    email: u.email || "",
+    department: u.department,
+    status: u.enabled ? "Active" : "Disabled",
+    hasPin: !!u.pin_hash,
+  };
+}
+function business(auth) {
+  const admin = [],
+    staff = ["POS", "Kitchen"],
+    pos = ["POS"];
+  auth("get", "admin/submissions", admin, ({ sql }) =>
+    sql("select * from submissions order by created_at desc"),
+  );
+  auth("post", "admin/accounts", admin, async ({ sql, u, b, check }) => {
+    const { action, userId: id, values: v = {} } = b;
+    check(
+      id !== u.id || action === "update",
+      400,
+      "Cannot disable or delete yourself",
+    );
+    const [old] = await sql(
+      "select * from accounts where id=$1 for update",
+      id,
+    );
+    if (id === u.id) {
+      check(
+        !v.password &&
+          v.department === u.department &&
+          v.username === u.username,
+        400,
+        "Use your account settings for password changes",
+      );
+      const [updated] = await sql(
+        "update accounts set profile=profile||$2::jsonb,email=$3 where id=$1 returning *",
+        id,
+        profile(v),
+        v.email?.trim().toLowerCase() || null,
+      );
+      return publicUser(updated);
+    }
+    if (action === "create" || action === "update") {
+      check(action === "create" ? !id : !!old);
+      const username = (v.username || old?.username || "").trim().toLowerCase();
+      const email = (v.email ?? old?.email ?? "").trim().toLowerCase() || null;
+      check(
+        /^[a-z0-9_.-]{3,64}$/.test(username) &&
+          (!email || /^\S+@\S+$/.test(email)),
+      );
+      const p = {
+        ...old?.profile,
+        ...profile(v, [...fields, "terminal", "shift", "shiftTime", "role"]),
+      };
+      const department = v.department || old?.department;
+      check(["Admin", "POS", "Kitchen", "User"].includes(department));
+      check(!old || old.id !== "ADM-001" || department === "Admin");
+      let hash = old?.password_hash;
+      if (!old || v.password) {
+        check(
+          typeof v.password === "string" &&
+            v.password.length >= 12 &&
+            Buffer.byteLength(v.password) <= 72,
+          400,
+          "Password must be 12 characters or longer and at most 72 bytes",
+        );
+        hash = await bcrypt.hash(v.password, 12);
+      }
+      if (!old) {
+        const [created] = await sql(
+          "insert into accounts(username,email,department,profile,password_hash) values($1,$2,$3,$4,$5) returning *",
+          username,
+          email,
+          department,
+          p,
+          hash,
+        );
+        return publicUser(created);
+      }
+      await sql(
+        "update accounts set username=$2,email=$3,department=$4,profile=$5,password_hash=$6,must_change=must_change or $7,pin_hash=null where id=$1",
+        id,
+        username,
+        email,
+        department,
+        p,
+        hash,
+        !!v.password,
+      );
+    } else {
+      check(
+        old && old.id !== "ADM-001" && ["delete", "toggle"].includes(action),
+      );
+      if (action === "delete")
+        await sql(
+          "update accounts set enabled=false,profile='{\"archived\":true}',email=null,username=gen_random_uuid()::text,password_hash='',pin_hash=null where id=$1",
+          id,
+        );
+      else await sql("update accounts set enabled=not enabled where id=$1", id);
+    }
+    await sql("delete from sessions where account=$1", id);
+    return publicUser((await sql("select * from accounts where id=$1", id))[0]);
+  });
+  auth("post", "profile", null, async ({ sql, u, b, check }) => {
+    const email = b.email?.trim().toLowerCase() || null;
+    check(!email || /^\S+@\S+$/.test(email));
+    await sql(
+      "update accounts set profile=profile||$2::jsonb,email=$3 where id=$1",
+      u.id,
+      profile(b),
+      email,
+    );
+  });
+  auth("get", "state", null, async ({ sql, u }) => {
+    const result = {
+      user: publicUser(u),
+      users: [],
+      documents: [],
+      orders: [],
+      events: [],
+    };
+    if (u.department === "User") return result;
+    if (u.department === "Admin")
+      result.users = (
+        await sql(
+          "select * from accounts where not(profile ? 'archived') order by created_at desc",
+        )
+      ).map(publicUser);
+    result.documents = await sql("select * from documents");
+    result.orders = await sql(
+      "select o.*,a.username from orders o join accounts a on o.author=a.id where $1<>'POS' or o.author=$2 order by o.created_at desc",
+      u.department,
+      u.id,
+    );
+    result.events = await sql(
+      "select e.*,s.event is not null as read,a.username from events e join orders o on o.id=e.order_id join accounts a on a.id=e.actor left join seen s on s.event=e.id and s.account=$1 where $2<>'POS' or o.author=$1 order by happened desc",
+      u.id,
+      u.department,
+    );
+    return result;
+  });
+  auth("post", "documents", pos, async ({ sql, u, b, check }) => {
+    for (const [kind, { revision, data }] of Object.entries(b)) {
+      check(
+        ["categories", "products", "tables", "reservations"].includes(kind),
+      );
+      check(
+        u.department === "Admin" || ["tables", "reservations"].includes(kind),
+        403,
+      );
+      check(
+        Array.isArray(data) &&
+          data.every(
+            (x) =>
+              x &&
+              typeof x.id === "string" &&
+              (kind === "reservations"
+                ? [
+                    "guestName",
+                    "phone",
+                    "email",
+                    "table",
+                    "date",
+                    "time",
+                  ].every((field) => typeof x[field] === "string")
+                : typeof x.name === "string" && x.name.trim()),
+          ),
+      );
+      check(new Set(data.map((x) => x.id)).size === data.length);
+      if (kind === "tables")
+        check(
+          data.every(
+            (x) =>
+              Number.isInteger(x.capacity) &&
+              x.capacity > 0 &&
+              ["Available", "Reserved", "Occupied"].includes(x.status),
+          ),
+        );
+      if (kind === "products")
+        check(data.every((x) => Number.isSafeInteger(x.price) && x.price > 0));
+      const rows =
+        revision === 0
+          ? await sql(
+              "insert into documents(kind,data) values($1,$2) on conflict do nothing returning revision",
+              kind,
+              JSON.stringify(data),
+            )
+          : await sql(
+              "update documents set data=$2,revision=revision+1 where kind=$1 and revision=$3 returning revision",
+              kind,
+              JSON.stringify(data),
+              revision,
+            );
+      check(rows.length, 409, "Data changed elsewhere. Reload and retry.");
+    }
+  });
+  auth("post", "seen", staff, async ({ sql, b, u }) => {
+    await sql(
+      "insert into seen select $1,id from events where $2::uuid is null or id=$2 on conflict do nothing",
+      u.id,
+      b.id || null,
+    );
+  });
+  auth("post", "orders", pos, async ({ sql, b, u, check }) => {
+    const {
+      cartItems,
+      customerInfo: c,
+      orderId,
+      receiptNumber,
+      paymentMethod,
+      discount,
+    } = b;
+    check(
+      Array.isArray(cartItems) &&
+        cartItems.length > 0 &&
+        cartItems.length <= 200 &&
+        /^[A-Z0-9]{6}$/.test(orderId) &&
+        /^\d{12}$/.test(receiptNumber),
+    );
+    const [menu] = await sql(
+      "select data from documents where kind='products' for share",
+    );
+    const items = cartItems.map((i) => {
+      const p = menu?.data.find((x) => x.id === i.id);
+      check(
+        p &&
+          p.status !== "Sold out" &&
+          p.price === i.price &&
+          Number.isInteger(i.quantity) &&
+          i.quantity > 0 &&
+          i.quantity <= 999,
+        409,
+        "Menu changed or item unavailable",
+      );
+      return {
+        id: i.id,
+        name: p.name,
+        qty: i.quantity,
+        price: p.price,
+        notes: String(i.notes || ""),
+        extras: i.extras,
+        allergies: i.allergies,
+      };
+    });
+    const subtotal = items.reduce((a, i) => a + i.qty * i.price, 0);
+    check(
+      Number.isFinite(discount) &&
+        discount >= 0 &&
+        discount <= subtotal &&
+        ["card", "cash", "qr"].includes(paymentMethod),
+    );
+    const tax = (subtotal * (paymentMethod === "card" ? 8 : 16)) / 100;
+    const total = subtotal + tax - discount;
+    check(Math.abs(total - b.total) < 0.01);
+    const data = {
+      items,
+      subtotal,
+      tax,
+      discount,
+      total,
+      paymentMethod,
+      agentName: publicUser(u).name,
+      tableNumber: String(
+        c.table && c.orderType === "Dine in" ? c.table : c.orderType,
+      ),
+      customerName: String(c.name || "Walk-in Guest"),
+      terminal: u.profile.terminal || u.username,
+    };
+    await sql(
+      "insert into orders(id,receipt,author,data,changed_by) values($1,$2,$3,$4,$3)",
+      orderId,
+      receiptNumber,
+      u.id,
+      data,
+    );
+  });
+  auth("post", "status", staff, async ({ sql, u, b, check }) => {
+    const cancel = b.status === "Cancelled";
+    check(cancel || ["Cooking", "Completed"].includes(b.status));
+    check(
+      u.department === "Admin" || u.department === (cancel ? "POS" : "Kitchen"),
+      403,
+    );
+    const [o] = await sql("select * from orders where id=$1 for update", b.id);
+    check(o && (u.department !== "POS" || o.author === u.id), 403);
+    check(
+      cancel
+        ? ["Pending", "Cooking"].includes(o.status)
+        : o.status === (b.status === "Cooking" ? "Pending" : "Cooking"),
+      409,
+      "Order status changed",
+    );
+    await sql(
+      "update orders set status=$2,changed_by=$3,data=data||$4::jsonb where id=$1",
+      b.id,
+      b.status,
+      u.id,
+      { cancelReason: String(b.reason || "") },
+    );
+  });
+}
+module.exports = { business, publicUser };

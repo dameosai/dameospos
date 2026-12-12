@@ -1,4 +1,5 @@
 "use client";
+import { agent, write } from "../client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
 import Image from "next/image";
@@ -28,22 +29,21 @@ import {
 } from "lucide-react";
 import AccountSidebar from "./AccountSidebar";
 import { LOGGED_IN_AGENT, getStoredAgentHistory } from "./ordersStore";
-import { DEFAULT_AGENT_USERNAME } from "../auth/authStore";
+
 import { COUNTRY_CODES } from "@/components/pos/countryCodes";
 
 const STORAGE_PROFILE_KEY = "DameosPOS_pos_agent_profile";
 
 const DEFAULT_PROFILE = {
-  firstName: "Angelina",
-  lastName: "Jolie",
-  username: DEFAULT_AGENT_USERNAME,
-  email: "angelina.jolie@DameosPOS.pos",
+  firstName: "",
+  lastName: "",
+  email: "",
   countryIso: "PK",
   countryCode: "+92",
-  mobileNumber: "3001234567",
-  address: "House 24, Street 7, Gulberg III, Lahore",
-  permanentAddress: "Villa 12, Clifton Block 4, Karachi",
-  avatar: LOGGED_IN_AGENT.avatar,
+  mobileNumber: "",
+  address: "",
+  permanentAddress: "",
+  avatar: "/logo/dameosai.png",
 };
 
 export default function ProfileView() {
@@ -62,7 +62,10 @@ export default function ProfileView() {
 
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (countryMenuRef.current && !countryMenuRef.current.contains(e.target)) {
+      if (
+        countryMenuRef.current &&
+        !countryMenuRef.current.contains(e.target)
+      ) {
         setIsCountryMenuOpen(false);
       }
     };
@@ -77,7 +80,7 @@ export default function ProfileView() {
       (c) =>
         c.name.toLowerCase().includes(q) ||
         c.iso.toLowerCase().includes(q) ||
-        c.dialCode.toLowerCase().includes(q)
+        c.dialCode.toLowerCase().includes(q),
     );
   }, [countrySearch]);
 
@@ -86,13 +89,13 @@ export default function ProfileView() {
     Promise.resolve().then(() => {
       if (cancelled) return;
       try {
-        const saved = localStorage.getItem(STORAGE_PROFILE_KEY);
+        const saved = JSON.stringify(agent);
         if (saved) {
           const parsed = JSON.parse(saved);
           const merged = {
             ...DEFAULT_PROFILE,
             ...parsed,
-            username: DEFAULT_AGENT_USERNAME,
+            username: agent.username || "",
           };
           setProfile(merged);
           setDraftProfile(merged);
@@ -110,7 +113,10 @@ export default function ProfileView() {
     window.addEventListener("DameosPOS_pos_data_updated", handleDataUpdate);
     return () => {
       cancelled = true;
-      window.removeEventListener("DameosPOS_pos_data_updated", handleDataUpdate);
+      window.removeEventListener(
+        "DameosPOS_pos_data_updated",
+        handleDataUpdate,
+      );
     };
   }, []);
 
@@ -153,7 +159,8 @@ export default function ProfileView() {
     setUploadError("");
     setIsSaving(true);
 
-    const firstName = draftProfile.firstName.trim() || DEFAULT_PROFILE.firstName;
+    const firstName =
+      draftProfile.firstName.trim() || DEFAULT_PROFILE.firstName;
     const lastName = draftProfile.lastName.trim() || DEFAULT_PROFILE.lastName;
     let avatarUrl = draftProfile.avatar;
 
@@ -179,15 +186,17 @@ export default function ProfileView() {
         ...draftProfile,
         firstName,
         lastName,
-        username: DEFAULT_AGENT_USERNAME,
+        username: agent.username || "",
         email: draftProfile.email.trim() || DEFAULT_PROFILE.email,
         countryIso: draftProfile.countryIso || DEFAULT_PROFILE.countryIso,
         countryCode: draftProfile.countryCode || DEFAULT_PROFILE.countryCode,
-        mobileNumber: draftProfile.mobileNumber.trim() || DEFAULT_PROFILE.mobileNumber,
+        mobileNumber:
+          draftProfile.mobileNumber.trim() || DEFAULT_PROFILE.mobileNumber,
         address: draftProfile.address.trim(),
         permanentAddress: draftProfile.permanentAddress.trim(),
         avatar: avatarUrl,
       };
+      await write("profile", updated);
       setProfile(updated);
       setDraftProfile(updated);
       setPendingAvatarFile(null);
@@ -195,13 +204,6 @@ export default function ProfileView() {
       setCountrySearch("");
       setIsEditing(false);
       setSaveNotice(true);
-
-      try {
-        localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(updated));
-        window.dispatchEvent(new Event("DameosPOS_pos_data_updated"));
-      } catch {
-        // ignore storage quota errors
-      }
 
       setTimeout(() => setSaveNotice(false), 3500);
     } catch (err) {
@@ -214,10 +216,11 @@ export default function ProfileView() {
   const displayed = isEditing ? draftProfile : profile;
   const fullName = `${displayed.firstName} ${displayed.lastName}`.trim();
   const cookingCount = auditHistory.filter(
-    (item) => item.newStatus === "Cooking"
+    (item) => item.newStatus === "Cooking",
   ).length;
   const completedCount = auditHistory.filter(
-    (item) => item.newStatus === "Completed" || (!item.newStatus && !item.isCancelled)
+    (item) =>
+      item.newStatus === "Completed" || (!item.newStatus && !item.isCancelled),
   ).length;
 
   return (
@@ -233,7 +236,8 @@ export default function ProfileView() {
               Agent Profile
             </h1>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              Active Kitchen operator identity, session audit history, and personal details
+              Active Kitchen operator identity, session audit history, and
+              personal details
             </p>
           </div>
         </div>
@@ -263,7 +267,9 @@ export default function ProfileView() {
       {saveNotice && (
         <div className="mb-5 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 rounded-2xl px-4 py-3 text-xs font-semibold flex items-center gap-2.5">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>Profile details and photo saved. All fields are now locked.</span>
+          <span>
+            Profile details and photo saved. All fields are now locked.
+          </span>
         </div>
       )}
 
@@ -332,7 +338,7 @@ export default function ProfileView() {
                   ID: {LOGGED_IN_AGENT.id}
                 </span>
                 <span className="bg-white/80 dark:bg-[#161d19]/80 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-[#27352d] font-mono text-[11px] px-2.5 py-1 rounded-lg">
-                  @{DEFAULT_AGENT_USERNAME}
+                  @{agent.username || ""}
                 </span>
               </div>
             </div>
@@ -468,7 +474,8 @@ export default function ProfileView() {
                 className="w-full px-3.5 py-2.5 text-sm font-mono bg-gray-100 dark:bg-[#141a17] border border-gray-200 dark:border-[#27352d] text-gray-500 dark:text-gray-400 rounded-xl cursor-not-allowed"
               />
               <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">
-                Username cannot be edited by the agent. Only an administrator can update this.
+                Username cannot be edited by the agent. Only an administrator
+                can update this.
               </p>
             </div>
 
@@ -484,7 +491,10 @@ export default function ProfileView() {
                 disabled={!isEditing}
                 value={displayed.email}
                 onChange={(e) =>
-                  setDraftProfile((prev) => ({ ...prev, email: e.target.value }))
+                  setDraftProfile((prev) => ({
+                    ...prev,
+                    email: e.target.value,
+                  }))
                 }
                 className="w-full px-3.5 py-2.5 text-sm bg-[#fbfbfa] dark:bg-[#1e2722] border border-gray-200 dark:border-[#2c3b32] text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-500 disabled:opacity-70 disabled:cursor-not-allowed transition"
               />
@@ -510,8 +520,8 @@ export default function ProfileView() {
                       !isEditing
                         ? "border-gray-200 dark:border-[#2c3b32] text-gray-900 dark:text-white opacity-70 cursor-not-allowed"
                         : isCountryMenuOpen
-                        ? "border-[#254d38] dark:border-emerald-500 ring-2 ring-[#254d38]/15 dark:ring-emerald-500/20 text-gray-900 dark:text-white cursor-pointer"
-                        : "border-gray-200 dark:border-[#2c3b32] hover:border-gray-300 dark:hover:border-[#3a4d42] text-gray-900 dark:text-white cursor-pointer"
+                          ? "border-[#254d38] dark:border-emerald-500 ring-2 ring-[#254d38]/15 dark:ring-emerald-500/20 text-gray-900 dark:text-white cursor-pointer"
+                          : "border-gray-200 dark:border-[#2c3b32] hover:border-gray-300 dark:hover:border-[#3a4d42] text-gray-900 dark:text-white cursor-pointer"
                     }`}
                   >
                     <span className="font-mono">
@@ -575,7 +585,9 @@ export default function ProfileView() {
                                 </span>
                                 <span className="flex items-center gap-1.5 font-mono text-[11px] shrink-0">
                                   <span>{c.dialCode}</span>
-                                  {isSelected && <Check className="w-3.5 h-3.5" />}
+                                  {isSelected && (
+                                    <Check className="w-3.5 h-3.5" />
+                                  )}
                                 </span>
                               </button>
                             );
@@ -684,7 +696,8 @@ export default function ProfileView() {
               Session, Terminal & Audit History
             </h3>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              Live terminal session status and recent non-deletable order audit records
+              Live terminal session status and recent non-deletable order audit
+              records
             </p>
           </div>
           <Link
@@ -739,7 +752,8 @@ export default function ProfileView() {
             <div className="space-y-2">
               {auditHistory.slice(0, 3).map((item) => {
                 const statusLabel =
-                  item.newStatus || (item.isCancelled ? "Cancelled" : "Completed");
+                  item.newStatus ||
+                  (item.isCancelled ? "Cancelled" : "Completed");
                 const isCookingLog = statusLabel === "Cooking";
                 const isCancelledLog = statusLabel === "Cancelled";
                 return (
@@ -753,8 +767,10 @@ export default function ProfileView() {
                       </span>
                       <span className="text-[11px] text-gray-500 dark:text-gray-400">
                         {item.tableNumber}
-                        {item.posAgentName ? ` • ${item.posAgentName}` : ""} &bull;{" "}
-                        {item.date} &bull; {item.time}
+                        {item.posAgentName
+                          ? ` • ${item.posAgentName}`
+                          : ""}{" "}
+                        &bull; {item.date} &bull; {item.time}
                       </span>
                     </div>
                     <span
@@ -762,8 +778,8 @@ export default function ProfileView() {
                         isCancelledLog
                           ? "bg-red-100 dark:bg-red-950/50 text-red-700 dark:text-red-300"
                           : isCookingLog
-                          ? "bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300"
-                          : "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300"
+                            ? "bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300"
+                            : "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300"
                       }`}
                     >
                       {item.previousStatus

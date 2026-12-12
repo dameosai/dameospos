@@ -14,12 +14,9 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import ThemeToggle from "@/components/pos/ThemeToggle";
-import {
-  DEFAULT_AGENT_USERNAME,
-  DEFAULT_AGENT_PASSWORD,
-  verifyAgentPasswordCredentials,
-} from "@/components/auth/authStore";
+import { verifyAgentPasswordCredentials } from "@/components/auth/authStore";
 
+import { request } from "@/components/client";
 export default function AuthLoginPage() {
   const router = useRouter();
   const [identifier, setIdentifier] = useState("");
@@ -28,12 +25,46 @@ export default function AuthLoginPage() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const [current, setCurrent] = useState("");
+  const [challenge, setChallenge] = useState(false);
+  const [code, setCode] = useState("");
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setIsSubmitting(true);
 
-    const result = verifyAgentPasswordCredentials(identifier, password);
+    if (current) {
+      try {
+        await request("password", { current, password });
+        setCurrent("");
+        setPassword("");
+        setError("Password changed. Please sign in again.");
+      } catch (e) {
+        setError(e.message);
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+    const result = await verifyAgentPasswordCredentials(
+      identifier,
+      password,
+      code,
+    );
+    if (result.challenge) {
+      setError(result.error || "");
+      setChallenge(true);
+      setIsSubmitting(false);
+      return;
+    }
+    if (result.mustChange) {
+      setCurrent(password);
+      setPassword("");
+      setIsSubmitting(false);
+      setChallenge(false);
+      setCode("");
+      return;
+    }
     if (!result.ok) {
       setError(result.error);
       setIsSubmitting(false);
@@ -42,11 +73,13 @@ export default function AuthLoginPage() {
 
     const department = result.user?.department;
     if (department === "Admin") {
-      router.push("/cafe-demo/admin/dashboard");
+      location.replace("/cafe-demo/admin/dashboard");
     } else if (department === "Kitchen") {
-      router.push("/cafe-demo/kitchen/order");
+      location.replace("/cafe-demo/kitchen/order");
+    } else if (department === "User") {
+      location.replace("/");
     } else {
-      router.push("/cafe-demo/pos/pos");
+      location.replace("/cafe-demo/pos/pos");
     }
   };
 
@@ -76,11 +109,12 @@ export default function AuthLoginPage() {
               <ShieldCheck className="w-6 h-6" />
             </div>
             <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-              Welcome Back
+              {current ? "Change password" : "Welcome Back"}
             </h1>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              Enter your email or username and password to access the POS
-              terminal.
+              {current
+                ? "Choose a new password of at least 12 characters."
+                : "Enter your email or username and password to access the POS terminal."}
             </p>
           </div>
 
@@ -103,6 +137,7 @@ export default function AuthLoginPage() {
                 <User className="w-4 h-4 text-gray-400 dark:text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="login-identifier"
+                  readOnly={!!current}
                   type="text"
                   required
                   autoComplete="username"
@@ -138,8 +173,8 @@ export default function AuthLoginPage() {
                   id="login-password"
                   type={showPassword ? "text" : "password"}
                   required
-                  autoComplete="current-password"
-                  placeholder="Enter your password"
+                  autoComplete={current ? "new-password" : "current-password"}
+                  placeholder={current ? "New password" : "Enter your password"}
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
@@ -162,13 +197,29 @@ export default function AuthLoginPage() {
               </div>
             </div>
 
+            {challenge && (
+              <input
+                required
+                autoComplete="one-time-code"
+                className="w-full border rounded-lg p-3"
+                placeholder="Verification code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+              />
+            )}
             <button
               type="submit"
               disabled={isSubmitting}
               className="w-full py-3 px-4 bg-[#254d38] dark:bg-[#27533c] hover:bg-[#1c3c2b] dark:hover:bg-[#30684b] disabled:opacity-60 text-white font-semibold rounded-xl transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
-              <span>{isSubmitting ? "Signing In..." : "Sign In"}</span>
+              <span>
+                {isSubmitting
+                  ? "Signing In..."
+                  : current
+                    ? "Change password"
+                    : "Sign In"}
+              </span>
             </button>
           </form>
         </div>

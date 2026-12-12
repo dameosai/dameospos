@@ -1,7 +1,16 @@
 "use client";
+import { submit } from "../client";
 
 import { useState } from "react";
-import { Phone, Mail, MapPin, Clock, User, Building2, BookOpen } from "lucide-react";
+import {
+  Phone,
+  Mail,
+  MapPin,
+  Clock,
+  User,
+  Building2,
+  BookOpen,
+} from "lucide-react";
 
 export default function ContactContent() {
   const [form, setForm] = useState({
@@ -19,9 +28,11 @@ export default function ContactContent() {
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.firstName.trim() || !form.email.trim() || !form.message.trim()) return;
+    if (!form.firstName.trim() || !form.email.trim() || !form.message.trim())
+      return;
+    if (!(await submit("contact", form))) return;
     setSent(true);
   };
 
@@ -35,15 +46,18 @@ export default function ContactContent() {
               Contact information
             </h1>
             <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-              We help you find direction, remove friction, and keep your business moving
-              forward—strategically and confidently.
+              We help you find direction, remove friction, and keep your
+              business moving forward—strategically and confidently.
             </p>
           </div>
 
           <ul className="space-y-4 text-sm text-gray-700">
             <li className="flex items-center gap-3.5">
               <Phone className="w-4 h-4 text-gray-700 shrink-0" />
-              <a href="tel:+923000000000" className="hover:text-orange-600 transition-colors">
+              <a
+                href="tel:+923000000000"
+                className="hover:text-orange-600 transition-colors"
+              >
                 +92 300 000 0000
               </a>
             </li>
@@ -84,16 +98,20 @@ export default function ContactContent() {
               Send Us a Message
             </h2>
             <p className="text-sm sm:text-base text-gray-600">
-              Fill up the form and our team will get back to you within 24 hours.
+              Fill up the form and our team will get back to you within 24
+              hours.
             </p>
           </div>
 
           {sent ? (
             <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-6 space-y-2">
-              <h3 className="text-base font-bold text-emerald-900">Message Received</h3>
+              <h3 className="text-base font-bold text-emerald-900">
+                Message Received
+              </h3>
               <p className="text-sm text-emerald-800">
-                Thank you, <strong>{form.firstName}</strong>. We have received your inquiry and will
-                respond to <strong>{form.email}</strong> within 24 hours.
+                Thank you, <strong>{form.firstName}</strong>. We have received
+                your inquiry and will respond to <strong>{form.email}</strong>{" "}
+                within 24 hours.
               </p>
               <button
                 type="button"
@@ -118,7 +136,10 @@ export default function ContactContent() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="firstName" className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  <label
+                    htmlFor="firstName"
+                    className="block text-xs font-semibold text-gray-700 mb-1.5"
+                  >
                     First name
                   </label>
                   <div className="relative">
@@ -136,7 +157,10 @@ export default function ContactContent() {
                 </div>
 
                 <div>
-                  <label htmlFor="lastName" className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  <label
+                    htmlFor="lastName"
+                    className="block text-xs font-semibold text-gray-700 mb-1.5"
+                  >
                     Last name
                   </label>
                   <div className="relative">
@@ -153,7 +177,10 @@ export default function ContactContent() {
                 </div>
 
                 <div>
-                  <label htmlFor="email" className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  <label
+                    htmlFor="email"
+                    className="block text-xs font-semibold text-gray-700 mb-1.5"
+                  >
                     Email
                   </label>
                   <div className="relative">
@@ -171,7 +198,10 @@ export default function ContactContent() {
                 </div>
 
                 <div>
-                  <label htmlFor="phone" className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  <label
+                    htmlFor="phone"
+                    className="block text-xs font-semibold text-gray-700 mb-1.5"
+                  >
                     Phone
                   </label>
                   <div className="relative">
@@ -188,7 +218,10 @@ export default function ContactContent() {
                 </div>
 
                 <div>
-                  <label htmlFor="company" className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  <label
+                    htmlFor="company"
+                    className="block text-xs font-semibold text-gray-700 mb-1.5"
+                  >
                     Company Name
                   </label>
                   <div className="relative">
@@ -205,7 +238,10 @@ export default function ContactContent() {
                 </div>
 
                 <div>
-                  <label htmlFor="subject" className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  <label
+                    htmlFor="subject"
+                    className="block text-xs font-semibold text-gray-700 mb-1.5"
+                  >
                     Subject
                   </label>
                   <div className="relative">
@@ -223,7 +259,10 @@ export default function ContactContent() {
               </div>
 
               <div>
-                <label htmlFor="message" className="block text-xs font-semibold text-gray-700 mb-1.5">
+                <label
+                  htmlFor="message"
+                  className="block text-xs font-semibold text-gray-700 mb-1.5"
+                >
                   Message
                 </label>
                 <textarea

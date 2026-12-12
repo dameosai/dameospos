@@ -22,12 +22,8 @@ import AccountSidebar from "./AccountSidebar";
 import { LOGGED_IN_AGENT } from "./ordersStore";
 import {
   getStoredPin,
-  setStoredPin,
   DEFAULT_AGENT_PIN,
-  getStoredPassword,
-  setStoredPassword,
   getStoredTwoFactor,
-  setStoredTwoFactor,
 } from "../auth/authStore";
 
 const SETTING_TABS = [
@@ -36,28 +32,10 @@ const SETTING_TABS = [
   { id: "two_factor", label: "2-Step Authentication", icon: ShieldCheck },
 ];
 
-const AUTHENTICATOR_SECRET = "SAJI-WA2F-A009-TERM";
-
-// Deterministic 15x15 QR-style SVG matrix for Authenticator App setup preview
-const QR_PREVIEW_ROWS = [
-  "111110101011111",
-  "100010010010001",
-  "101010111010101",
-  "100010100010001",
-  "111110011011111",
-  "000000101000000",
-  "101101101101101",
-  "010010010010010",
-  "110101110101011",
-  "000000100010100",
-  "111110011011011",
-  "100010101000100",
-  "101010110110101",
-  "100010001001001",
-  "111110110110111",
-];
-
+import { agent, request, write } from "../client";
 export default function SettingsView() {
+  const [setup, setSetup] = useState({});
+  const AUTHENTICATOR_SECRET = setup.secret;
   const [activeTab, setActiveTab] = useState("password");
 
   // Password state
@@ -97,7 +75,9 @@ export default function SettingsView() {
       const twoFactor = getStoredTwoFactor();
       setTwoFactorEnabled(Boolean(twoFactor.enabled));
       setTwoFactorMethod(
-        twoFactor.method === "sms" ? "whatsapp" : twoFactor.method || "authenticator"
+        twoFactor.method === "sms"
+          ? "whatsapp"
+          : twoFactor.method || "authenticator",
       );
       setWhatsappEnabled(Boolean(twoFactor.whatsappEnabled));
       setEmailEnabled(Boolean(twoFactor.emailEnabled));
@@ -114,19 +94,13 @@ export default function SettingsView() {
     setSuccessMsg("");
   };
 
-  const handleSavePassword = (e) => {
+  const handleSavePassword = async (e) => {
     e.preventDefault();
     setError("");
     setSuccessMsg("");
 
-    const stored = getStoredPassword();
-    if (currentPassword !== stored) {
-      setError("Current password is incorrect.");
-      return;
-    }
-
-    if (newPassword.trim().length < 6) {
-      setError("New password must be at least 6 characters long.");
+    if (newPassword.trim().length < 12) {
+      setError("New password must be at least 12 characters long.");
       return;
     }
 
@@ -135,24 +109,26 @@ export default function SettingsView() {
       return;
     }
 
-    setStoredPassword(newPassword);
+    try {
+      await request("password", {
+        current: currentPassword,
+        password: newPassword,
+      });
+      location.replace("/cafe-demo/auth/login");
+    } catch (e) {
+      setError(e.message);
+      return;
+    }
     setCurrentPassword("");
     setNewPassword("");
     setConfirmPassword("");
     setSuccessMsg("Account password updated successfully!");
   };
 
-  const handleSavePin = (e) => {
+  const handleSavePin = async (e) => {
     e.preventDefault();
     setError("");
     setSuccessMsg("");
-
-    const stored = getStoredPin();
-
-    if (currentPinInput.trim() !== stored) {
-      setError("Current PIN is incorrect.");
-      return;
-    }
 
     if (!/^\d{4,6}$/.test(newPin.trim())) {
       setError("New PIN must be 4 to 6 numeric digits.");
@@ -164,17 +140,22 @@ export default function SettingsView() {
       return;
     }
 
-    setStoredPin(newPin.trim());
-    setActivePin(newPin.trim());
+    try {
+      await write("pin", { current: currentPinInput, pin: newPin.trim() });
+    } catch (e) {
+      setError(e.message);
+      return;
+    }
+    setActivePin("••••");
     setCurrentPinInput("");
     setNewPin("");
     setConfirmPin("");
     setSuccessMsg(
-      "POS PIN updated successfully! Use this new PIN on the Login & Lock screens."
+      "POS PIN updated successfully! Use this new PIN on the Login & Lock screens.",
     );
   };
 
-  const handleSaveTwoFactor = (e) => {
+  const handleSaveTwoFactor = async (e) => {
     e.preventDefault();
     setError("");
     setSuccessMsg("");
@@ -186,15 +167,26 @@ export default function SettingsView() {
       whatsappEnabled,
       emailEnabled,
     };
-    setStoredTwoFactor(updated);
+    try {
+      await write("factor/save", updated);
+    } catch (e) {
+      setError(e.message);
+      return;
+    }
     setSuccessMsg(
       twoFactorEnabled
         ? "2-Step Authentication has been enabled and saved."
-        : "2-Step Authentication preferences saved (currently disabled)."
+        : "2-Step Authentication preferences saved (currently disabled).",
     );
   };
 
-  const openAuthSetupModal = () => {
+  const openAuthSetupModal = async () => {
+    try {
+      setSetup(await request("factor/setup", {}));
+    } catch (e) {
+      setError(e.message);
+      return;
+    }
     setAuthSetupMode("qr");
     setAuthVerifyCode("");
     setAuthModalError("");
@@ -212,7 +204,7 @@ export default function SettingsView() {
     }
   };
 
-  const handleActivateAuthenticator = (e) => {
+  const handleActivateAuthenticator = async (e) => {
     e.preventDefault();
     setAuthModalError("");
     if (!/^\d{6}$/.test(authVerifyCode.trim())) {
@@ -227,13 +219,20 @@ export default function SettingsView() {
       whatsappEnabled,
       emailEnabled,
     };
-    setStoredTwoFactor(updated);
+    try {
+      await write("factor/save", { ...updated, code: authVerifyCode });
+    } catch (e) {
+      setAuthModalError(e.message);
+      return;
+    }
     setAuthenticatorConfigured(true);
     setTwoFactorEnabled(true);
     setTwoFactorMethod("authenticator");
     setIsAuthSetupModalOpen(false);
     setAuthVerifyCode("");
-    setSuccessMsg("Authenticator App verified and 2-Step Authentication activated!");
+    setSuccessMsg(
+      "Authenticator App verified and 2-Step Authentication activated!",
+    );
   };
 
   return (
@@ -249,7 +248,8 @@ export default function SettingsView() {
               Terminal Setting
             </h1>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              {LOGGED_IN_AGENT.name} ({LOGGED_IN_AGENT.id}) — Password, PIN &amp; 2-Step Authentication
+              {LOGGED_IN_AGENT.name} ({LOGGED_IN_AGENT.id}) — Password, PIN
+              &amp; 2-Step Authentication
             </p>
           </div>
         </div>
@@ -308,7 +308,8 @@ export default function SettingsView() {
                     POS Account Password
                   </span>
                   <p className="text-gray-600 dark:text-gray-300 mt-1 leading-relaxed">
-                    Update your POS terminal account password. Use a strong password with at least 6 characters.
+                    Update your POS terminal account password. Use a strong
+                    password with at least 12 characters.
                   </p>
                 </div>
               </div>
@@ -329,7 +330,9 @@ export default function SettingsView() {
                     ) : (
                       <Eye className="w-3.5 h-3.5" />
                     )}
-                    <span>{showPasswords ? "Hide Passwords" : "Show Passwords"}</span>
+                    <span>
+                      {showPasswords ? "Hide Passwords" : "Show Passwords"}
+                    </span>
                   </button>
                 </div>
 
@@ -337,9 +340,7 @@ export default function SettingsView() {
                   <div>
                     <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                       Current Password{" "}
-                      <span className="text-gray-400 dark:text-gray-500 font-normal">
-                        (default: password123)
-                      </span>
+                      <span className="text-gray-400 dark:text-gray-500 font-normal"></span>
                     </label>
                     <input
                       type={showPasswords ? "text" : "password"}
@@ -406,11 +407,13 @@ export default function SettingsView() {
                     POS Access PIN Configuration
                   </span>
                   <p className="text-gray-600 dark:text-gray-300 mt-1 leading-relaxed">
-                    Set your 4–6 digit security PIN. You will enter this PIN alongside your username on the{" "}
-                    <strong>Lock</strong> screens.
+                    Set your 4–6 digit security PIN. You will enter this PIN
+                    alongside your username on the <strong>Lock</strong>{" "}
+                    screens.
                   </p>
                   <span className="inline-block mt-2 text-xs font-mono text-[#254d38] dark:text-emerald-400 font-semibold">
-                    Current Active PIN: {showPins ? activePin : "•".repeat(activePin.length)}
+                    Current Active PIN:{" "}
+                    {showPins ? activePin : "•".repeat(activePin.length)}
                   </span>
                 </div>
               </div>
@@ -426,7 +429,11 @@ export default function SettingsView() {
                     onClick={() => setShowPins((prev) => !prev)}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white cursor-pointer"
                   >
-                    {showPins ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    {showPins ? (
+                      <EyeOff className="w-3.5 h-3.5" />
+                    ) : (
+                      <Eye className="w-3.5 h-3.5" />
+                    )}
                     <span>{showPins ? "Hide PINs" : "Show PINs"}</span>
                   </button>
                 </div>
@@ -434,16 +441,19 @@ export default function SettingsView() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                      Current PIN <span className="text-gray-400 dark:text-gray-500 font-normal">(default: 1234)</span>
+                      Current PIN{" "}
+                      <span className="text-gray-400 dark:text-gray-500 font-normal">
+                        {agent.hasPin
+                          ? ""
+                          : "(use account password for first setup)"}
+                      </span>
                     </label>
                     <input
                       type={showPins ? "text" : "password"}
-                      inputMode="numeric"
-                      maxLength={6}
                       required
-                      placeholder="Current PIN"
+                      placeholder={agent.hasPin ? "Current PIN" : "Password"}
                       value={currentPinInput}
-                      onChange={(e) => setCurrentPinInput(e.target.value.replace(/\D/g, ""))}
+                      onChange={(e) => setCurrentPinInput(e.target.value)}
                       className="w-full p-2.5 bg-[#fbfbfa] dark:bg-[#1e2722] border border-gray-200 dark:border-[#2c3b32] text-gray-900 dark:text-white rounded-xl font-mono tracking-widest focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-500"
                     />
                   </div>
@@ -459,7 +469,9 @@ export default function SettingsView() {
                       required
                       placeholder="New PIN"
                       value={newPin}
-                      onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))}
+                      onChange={(e) =>
+                        setNewPin(e.target.value.replace(/\D/g, ""))
+                      }
                       className="w-full p-2.5 bg-[#fbfbfa] dark:bg-[#1e2722] border border-gray-200 dark:border-[#2c3b32] text-gray-900 dark:text-white rounded-xl font-mono tracking-widest focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-500"
                     />
                   </div>
@@ -475,7 +487,9 @@ export default function SettingsView() {
                       required
                       placeholder="Re-enter PIN"
                       value={confirmPin}
-                      onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, ""))}
+                      onChange={(e) =>
+                        setConfirmPin(e.target.value.replace(/\D/g, ""))
+                      }
                       className="w-full p-2.5 bg-[#fbfbfa] dark:bg-[#1e2722] border border-gray-200 dark:border-[#2c3b32] text-gray-900 dark:text-white rounded-xl font-mono tracking-widest focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-500"
                     />
                   </div>
@@ -506,7 +520,8 @@ export default function SettingsView() {
                       2-Step Authentication
                     </span>
                     <p className="text-gray-600 dark:text-gray-300 mt-1 leading-relaxed">
-                      Add an extra verification step when signing in to your POS terminal account.
+                      Add an extra verification step when signing in to your POS
+                      terminal account.
                     </p>
                   </div>
                 </div>
@@ -524,7 +539,10 @@ export default function SettingsView() {
                 </button>
               </div>
 
-              <form onSubmit={handleSaveTwoFactor} className="space-y-4 text-xs">
+              <form
+                onSubmit={handleSaveTwoFactor}
+                className="space-y-4 text-xs"
+              >
                 <div>
                   <span className="block font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider text-[11px] mb-2">
                     Verification Method
@@ -613,7 +631,9 @@ export default function SettingsView() {
                       className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#254d38] dark:bg-[#27533c] hover:bg-[#1c3c2b] dark:hover:bg-[#30684b] text-white transition shadow-xs cursor-pointer shrink-0"
                     >
                       <QrCode className="w-3.5 h-3.5" />
-                      <span>{authenticatorConfigured ? "View / Re-Setup" : "Setup"}</span>
+                      <span>
+                        {authenticatorConfigured ? "View / Re-Setup" : "Setup"}
+                      </span>
                     </button>
                   </div>
                 ) : (
@@ -627,16 +647,20 @@ export default function SettingsView() {
                         </span>
                         <span
                           className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
-                            (twoFactorMethod === "whatsapp"
-                              ? whatsappEnabled
-                              : emailEnabled)
+                            (
+                              twoFactorMethod === "whatsapp"
+                                ? whatsappEnabled
+                                : emailEnabled
+                            )
                               ? "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
                               : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"
                           }`}
                         >
-                          {(twoFactorMethod === "whatsapp"
-                            ? whatsappEnabled
-                            : emailEnabled)
+                          {(
+                            twoFactorMethod === "whatsapp"
+                              ? whatsappEnabled
+                              : emailEnabled
+                          )
                             ? "On"
                             : "Off"}
                         </span>
@@ -657,16 +681,20 @@ export default function SettingsView() {
                         }
                       }}
                       className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold border transition shadow-xs cursor-pointer shrink-0 ${
-                        (twoFactorMethod === "whatsapp"
-                          ? whatsappEnabled
-                          : emailEnabled)
+                        (
+                          twoFactorMethod === "whatsapp"
+                            ? whatsappEnabled
+                            : emailEnabled
+                        )
                           ? "bg-[#254d38] dark:bg-[#27533c] hover:bg-[#1c3c2b] dark:hover:bg-[#30684b] text-white border-[#254d38]"
                           : "bg-white dark:bg-[#161d19] hover:bg-gray-50 dark:hover:bg-[#1c2620] text-gray-700 dark:text-gray-200 border-gray-200 dark:border-[#2c3b32]"
                       }`}
                     >
-                      {(twoFactorMethod === "whatsapp"
-                        ? whatsappEnabled
-                        : emailEnabled)
+                      {(
+                        twoFactorMethod === "whatsapp"
+                          ? whatsappEnabled
+                          : emailEnabled
+                      )
                         ? "Turn Off"
                         : "Turn On"}
                     </button>
@@ -746,27 +774,11 @@ export default function SettingsView() {
             {authSetupMode === "qr" ? (
               <div className="flex flex-col items-center text-center space-y-2.5 bg-[#fbfbfa] dark:bg-[#1e2722] border border-gray-200 dark:border-[#2c3b32] rounded-2xl p-5">
                 <div className="bg-white p-3 rounded-2xl border border-gray-200 shadow-xs">
-                  <svg
-                    viewBox="0 0 15 15"
-                    className="w-36 h-36 text-neutral-900"
-                    shapeRendering="crispEdges"
-                    aria-label="Authenticator QR Code"
-                  >
-                    {QR_PREVIEW_ROWS.map((row, rIdx) =>
-                      row.split("").map((cell, cIdx) =>
-                        cell === "1" ? (
-                          <rect
-                            key={`${rIdx}-${cIdx}`}
-                            x={cIdx}
-                            y={rIdx}
-                            width={1}
-                            height={1}
-                            fill="currentColor"
-                          />
-                        ) : null
-                      )
-                    )}
-                  </svg>
+                  <img
+                    alt="Authenticator QR Code"
+                    src={setup.qr}
+                    className="w-36 h-36"
+                  />
                 </div>
                 <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
                   Open Google Authenticator or Authy and scan this QR code for{" "}
@@ -804,12 +816,16 @@ export default function SettingsView() {
                   </button>
                 </div>
                 <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                  Account: <strong>DameosPOS ({LOGGED_IN_AGENT.id})</strong> &bull; Time-based (TOTP)
+                  Account: <strong>DameosPOS ({LOGGED_IN_AGENT.id})</strong>{" "}
+                  &bull; Time-based (TOTP)
                 </p>
               </div>
             )}
 
-            <form onSubmit={handleActivateAuthenticator} className="space-y-3 text-xs">
+            <form
+              onSubmit={handleActivateAuthenticator}
+              className="space-y-3 text-xs"
+            >
               {authModalError && (
                 <div className="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 rounded-xl p-2.5 text-[11px] flex items-center gap-2">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />

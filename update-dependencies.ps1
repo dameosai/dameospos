@@ -24,7 +24,7 @@ try {
     if ($dependencies.Count -gt 0) {
         $latestDependencies = @($dependencies | ForEach-Object { "${_}@latest" })
         Write-Host "Updating production dependencies..." -ForegroundColor Cyan
-        & npm.cmd install --save @latestDependencies
+        & npm.cmd install --save-prod @latestDependencies
         if ($LASTEXITCODE -ne 0) {
             throw "Updating production dependencies failed with exit code $LASTEXITCODE."
         }
@@ -39,6 +39,10 @@ try {
         }
     }
 
+    & npm.cmd test
+    if ($LASTEXITCODE -ne 0) { throw "Backend tests failed." }
+    & npm.cmd run build
+    if ($LASTEXITCODE -ne 0) { throw "Frontend build failed." }
     Write-Host "Running npm audit..." -ForegroundColor Cyan
     & npm.cmd audit
     $auditExitCode = $LASTEXITCODE

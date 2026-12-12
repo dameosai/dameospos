@@ -1,103 +1,21 @@
-<div align="center">
+# DameosPOS
 
-# 🌿 Sajiwa Dining Operations (`dameospos`)
+DameosPOS brings counter sales, kitchen tickets, menu management, reservations, staff accounts and sales reporting together in one Next.js and Express application. Supabase PostgreSQL holds the operational records, image uploads, public form submissions and session state. The browser retains only the display theme across sessions. There is no second Supabase Auth login.
 
-**All-in-One Restaurant POS Terminal, Kitchen Display System, Table Reservations & Admin Analytics**
+## First installation
 
-Built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, and **Lucide Icons**
+1. Install Node.js 24 and run `npm ci`. Obtain the private root `database.sql` directly from the project owner. Keep a protected copy outside Git. Run it in the Supabase SQL Editor as the database owner. Repeat runs preserve the existing account and password.
+2. Set server-only `POSTGRES_URL` in the ignored root `.env` to a TLS PostgreSQL connection with permission to assume `dameos_api`. Prefer a dedicated login granted that role. Use `PG_CA` for a custom Supabase CA certificate if needed. Never expose these variables through NEXT_PUBLIC.
+3. Run `.\start.ps1` or `npm run dev`. If port 3000 is in use, run `.\start.ps1 -Port 3188` and use localhost on that port. Open `/cafe-demo/auth/login`. Use the privately supplied initial credentials locally and immediately choose a unique password of 12 or more characters (72 UTF-8 bytes maximum). Sign in again. Production rejects the unchanged bootstrap password.
+4. Create real categories, dishes and employees in the admin portal. Configure each real table through the SQL Editor with `select dameos.add_dining_table('TABLE_NAME', 4, 'SECTION_NAME');` using your own name, capacity and section. No sample business records are inserted.
+5. Set up a PIN in staff settings using the account password on first setup. PIN entry unlocks a locked session. A new session requires a password. Authenticator enrollment uses a per-account QR code.
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.4.6-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.3.0-149eca?style=for-the-badge&logo=react)](https://react.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com/)
+## Deployment
 
-</div>
+Run `npm run build` then `npm start` on a persistent Node.js host behind HTTPS. Use one origin for Next.js and Express. A static or default Vercel Next.js deployment would omit the Express process. Set `APP_ORIGIN` to the exact HTTPS origin without a trailing slash, `APP_JWT_SECRET` to a dedicated random signing key of at least 32 bytes, and `PORT` to the internal listening port. Keep the development server private. Check `/api/health` for process liveness and confirm database readiness by signing in.
 
----
+For password recovery and email or WhatsApp verification, supply `DELIVERY_URL` and `DELIVERY_TOKEN` for a trusted HTTPS endpoint. It receives a bearer-authenticated JSON POST containing `channel`, `to`, `kind` and `code`, and must return a successful status after accepting the delivery. Configure actual contact details before enabling delivery. Admins can retrieve public form submissions through `GET /api/admin/submissions`. Payment types are recorded at checkout. External card processing is outside the POS.
 
-## ✨ Why Sajiwa Dining Operations?
+## Verification
 
-Sajiwa Dining Operations unifies front-of-house service, back-of-house kitchen coordination, and executive management into one fast, responsive web platform — complete with **light/dark mode**, **real-time order workflows**, and **non-deletable audit trails**.
-
----
-
-## 🚀 Core Modules
-
-### 🛒 1. Point of Sale (POS) Terminal (`/pos/pos`)
-- **Smart Order Catalog & Category Filtering** for rapid item lookup
-- **Item Customization Modal** for modifiers, notes, and dietary preferences
-- **Table Selector & Cart Breakdown** with instant tax/total calculation
-- **Payment Processing & Printable Receipts** (`PosReceipt` & `KitchenReceipt`)
-
-### 🍳 2. Kitchen Display & Live Orders (`/kitchen/orders` & `/pos/orders`)
-- **Real-Time Order Status Pipeline:** `Pending` → `Cooking` → `Delivered / Sent`
-- **Live Kitchen Timers** & order cancellation controls
-- **Dedicated Kitchen Portal** with order history, notifications, profile, and settings
-
-### 🪑 3. Table Reservations & Floor Plan (`/pos/reservation`)
-- **Interactive Dining Room Floor Plan** for instant table availability checks
-- **Reservation Master Table** & streamlined walk-in seating management
-
-### 📜 4. Immutable Audit History (`/pos/history`)
-- **Non-Deletable Order Logs** capturing agent IDs, table numbers, item breakdowns, and timestamps for accountability
-
-### 📊 5. Admin & Analytics Portal (`/admin/dashboard`)
-- **Executive Dashboard** with KPI Stat Cards, Sales Analytics, and Category Donut Charts
-- **Menu Management** (`/admin/menu`) — add, edit, and organize categories and dishes
-- **Staff & User Directory** (`/admin/employees`, `/admin/users`) — role management, account status controls (enable/disable/edit/delete), and profile photo uploads
-
----
-
-## 🗂️ Project Structure
-
-```text
-src/
-├── app/
-│   ├── admin/          # Dashboard, menu, employees, and user management pages
-│   ├── api/            # Next.js API routes (e.g., /api/profile/upload)
-│   ├── auth/           # Authentication & password recovery views
-│   ├── kitchen/        # Kitchen orders, history, notifications, and settings
-│   ├── pos/            # POS terminal, active orders, reservations, and audit logs
-│   ├── globals.css     # Tailwind v4 & theme variables
-│   ├── layout.js       # Root layout with dark/light theme initialization
-│   └── page.js         # Operations hub landing page
-└── components/
-    ├── admin/          # Charts, layouts, modals, and admin data stores
-    ├── auth/           # Login UI and auth state management
-    ├── kitchen/        # Kitchen order views, sidebars, and stores
-    └── pos/            # POS grid, receipts, reservation manager, and stores
-```
-
----
-
-## 🛠️ Getting Started
-
-```bash
-# 1. Install dependencies
-npm install
-
-# 2. Run the development server
-npm run dev
-```
-
-Open **[http://localhost:3000](http://localhost:3000)** in your browser to access the Sajiwa Dining Operations hub.
-
-### Available Scripts
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start Next.js development server |
-| `npm run build` | Build production bundle |
-| `npm run start` | Start production server |
-| `npm run lint` | Run ESLint checks |
-
----
-
-## ☁️ Deployment (Vercel)
-
-This repository includes a [`vercel.json`](./vercel.json) configured for Next.js on Vercel with baseline security headers. Connect the GitHub repository in the Vercel dashboard and deploy directly from `main`.
-
----
-
-<div align="center">
-  <sub>Crafted by <strong>Talha Abdullah Bangyal</strong> · Published by <a href="https://dameosai.com">DameosAI</a></sub>
-</div>
+Run `npm test` with the private SQL file present. The test runs in disposable PGlite, replaces the bootstrap hash in memory and never contacts the configured database. Run `npm run build` to verify the frontend. `.\update-dependencies.ps1` upgrades dependencies, runs tests and builds before the npm audit step. Review major upgrades before deployment.

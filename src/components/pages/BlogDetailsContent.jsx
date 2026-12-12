@@ -1,4 +1,5 @@
 "use client";
+import { submit } from "../client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -39,9 +40,18 @@ export default function BlogDetailsContent({ slug }) {
     } catch (_) {}
   };
 
-  const handlePostSubmit = (e) => {
+  const handlePostSubmit = async (e) => {
     e.preventDefault();
     if (!authorName.trim() || !postBody.trim()) return;
+    if (
+      !(await submit("post", {
+        authorName,
+        postTitle,
+        postBody,
+        article: location.pathname,
+      }))
+    )
+      return;
     setSubmittedPosts((prev) => [
       {
         id: Date.now(),
@@ -165,7 +175,9 @@ export default function BlogDetailsContent({ slug }) {
       {/* Write a Post / Response Card Below Blog Details */}
       <section className="bg-white rounded-3xl border border-gray-200/80 shadow-xs p-6 sm:p-8 space-y-6">
         <div className="space-y-1">
-          <h2 className="text-xl font-bold text-gray-900">Write a Post or Comment</h2>
+          <h2 className="text-xl font-bold text-gray-900">
+            Write a Post or Comment
+          </h2>
           <p className="text-xs sm:text-sm text-gray-500">
             Share your thoughts or publish a follow-up note on this article.
           </p>
@@ -211,13 +223,22 @@ export default function BlogDetailsContent({ slug }) {
         {submittedPosts.length > 0 && (
           <div className="pt-4 border-t border-gray-100 space-y-4">
             {submittedPosts.map((item) => (
-              <div key={item.id} className="rounded-2xl bg-gray-50 border border-gray-200/70 p-4 space-y-1.5">
+              <div
+                key={item.id}
+                className="rounded-2xl bg-gray-50 border border-gray-200/70 p-4 space-y-1.5"
+              >
                 <div className="flex items-center justify-between text-xs text-gray-500">
-                  <span className="font-semibold text-gray-800">{item.author}</span>
+                  <span className="font-semibold text-gray-800">
+                    {item.author}
+                  </span>
                   <span>{item.date}</span>
                 </div>
-                <h3 className="text-sm font-bold text-gray-900">{item.title}</h3>
-                <p className="text-sm text-gray-700 leading-relaxed">{item.body}</p>
+                <h3 className="text-sm font-bold text-gray-900">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-gray-700 leading-relaxed">
+                  {item.body}
+                </p>
               </div>
             ))}
           </div>

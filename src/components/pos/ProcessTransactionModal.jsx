@@ -1,7 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { X, CreditCard, Banknote, QrCode, Printer, CheckCircle, Receipt, ChefHat } from "lucide-react";
+import { useState, useRef } from "react";
+import {
+  X,
+  CreditCard,
+  Banknote,
+  QrCode,
+  Printer,
+  CheckCircle,
+  Receipt,
+  ChefHat,
+} from "lucide-react";
 import PosReceipt from "./PosReceipt";
 import KitchenReceipt from "./KitchenReceipt";
 import { addOrderFromPos } from "./ordersStore";
@@ -51,6 +60,7 @@ export default function ProcessTransactionModal({
   const [receiptTab, setReceiptTab] = useState("customer"); // "customer" | "kitchen"
   const [printNotice, setPrintNotice] = useState("");
 
+  const paying = useRef(false);
   if (!isOpen) return null;
 
   const subtotal = Number(totals?.subtotal || 0);
@@ -69,7 +79,9 @@ export default function ProcessTransactionModal({
   const cashNum = parseFloat(cashTendered) || 0;
   const changeDue = Math.max(0, cashNum - totalAmount);
 
-  const handlePay = () => {
+  const handlePay = async () => {
+    if (paying.current) return;
+    paying.current = true;
     const now = new Date();
     const nextReceipt = generateReceiptId(now);
     const nextOrderId = generateOrderId();
@@ -79,17 +91,24 @@ export default function ProcessTransactionModal({
     setPaidAt(now.toISOString());
     setReceiptTab("customer");
     setPrintNotice(
-      `Customer Receipt printed on POS Terminal KOT • Kitchen Receipt printed on Kitchen KOT`
+      `Customer Receipt printed on POS Terminal KOT • Kitchen Receipt printed on Kitchen KOT`,
     );
-    setIsSuccess(true);
-
-    addOrderFromPos({
-      orderId: nextOrderId,
-      receiptNumber: nextReceipt,
-      customerInfo,
-      cartItems,
-      total: totalAmount,
-    });
+    try {
+      await addOrderFromPos({
+        paymentMethod,
+        discount: discountAmount,
+        orderId: nextOrderId,
+        receiptNumber: nextReceipt,
+        customerInfo,
+        cartItems,
+        total: totalAmount,
+      });
+      setIsSuccess(true);
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      paying.current = false;
+    }
   };
 
   const handleFinish = () => {
@@ -205,15 +224,23 @@ export default function ProcessTransactionModal({
             {/* Amount to pay banner */}
             <div className="bg-[#f0f7f3] dark:bg-[#192b21] border border-[#254d38]/20 dark:border-emerald-600/30 rounded-2xl p-4 text-center space-y-1">
               <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-                Total Amount Due ({taxRate}% {paymentMethod === "card" ? "Card" : paymentMethod === "cash" ? "Cash" : "QR"} Tax)
+                Total Amount Due ({taxRate}%{" "}
+                {paymentMethod === "card"
+                  ? "Card"
+                  : paymentMethod === "cash"
+                    ? "Cash"
+                    : "QR"}{" "}
+                Tax)
               </span>
               <div className="text-3xl font-extrabold text-[#254d38] dark:text-emerald-400">
                 Rs. {Math.round(totalAmount).toLocaleString()}
               </div>
               <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                Subtotal: Rs. {Math.round(subtotal).toLocaleString()} &bull; Tax ({taxRate}%): Rs.{" "}
-                {Math.round(dynamicTax).toLocaleString()}
-                {discountAmount > 0 ? ` • Discount: -Rs. ${Math.round(discountAmount).toLocaleString()}` : ""}
+                Subtotal: Rs. {Math.round(subtotal).toLocaleString()} &bull; Tax
+                ({taxRate}%): Rs. {Math.round(dynamicTax).toLocaleString()}
+                {discountAmount > 0
+                  ? ` • Discount: -Rs. ${Math.round(discountAmount).toLocaleString()}`
+                  : ""}
               </p>
               <p className="text-xs text-gray-600 dark:text-gray-300">
                 {customerInfo.name} &bull; {customerInfo.orderType}
@@ -275,7 +302,9 @@ export default function ProcessTransactionModal({
             {paymentMethod === "cash" && (
               <div className="bg-gray-50 dark:bg-[#1e2722] p-3.5 rounded-2xl border border-gray-200 dark:border-[#27352d] space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">Cash Received (Rs.)</label>
+                  <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                    Cash Received (Rs.)
+                  </label>
                   <div className="flex gap-1.5">
                     {[1000, 2000, 5000].map((amt) => (
                       <button
@@ -298,7 +327,9 @@ export default function ProcessTransactionModal({
                   className="w-full p-2.5 bg-white dark:bg-[#161d19] border border-gray-300 dark:border-[#2c3b32] rounded-xl text-sm font-semibold text-gray-900 dark:text-gray-100 focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-500"
                 />
                 <div className="flex items-center justify-between text-xs pt-1 border-t border-gray-200 dark:border-[#27352d]">
-                  <span className="text-gray-500 dark:text-gray-400">Change Due:</span>
+                  <span className="text-gray-500 dark:text-gray-400">
+                    Change Due:
+                  </span>
                   <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
                     Rs. {Math.round(changeDue).toLocaleString()}
                   </span>
