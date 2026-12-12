@@ -19,6 +19,12 @@ At the start of **every** task in this repository, you MUST read:
 
 > **Important:** The `md/` folder is listed in `.gitignore` and MUST NEVER be pushed to GitHub. Keep it local only.
 
+### One-command local startup
+
+On every task, check whether the root `start.ps1` still starts the entire project with `.\start.ps1`. Whenever you discover, add, or change a backend or other required local service, update the script in the same task if it no longer covers all startup requirements. Start each service only once, including services already launched by `npm run dev`.
+
+After changing the launcher, verify that the single command starts the frontend and all required local services and that Ctrl+C stops the processes it launched.
+
 ### 3-Step Execution Workflow (Run on Every Change)
 
 1. **Step 1 — Record Changes (`md/changes.md`)**
