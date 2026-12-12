@@ -1,6 +1,35 @@
 import test from "node:test";
+import { getDarkness, setDarkness } from "../src/components/pos/thermal.mjs";
 import assert from "node:assert/strict";
 import { connectPrinter, disconnectPrinter, getPrinterStatus, packet, packRow, printTicket, transmit } from "../src/components/pos/thermal.mjs";
+
+test("darkness changes both the SC03h command and the antialiased edge cutoff", async () => {
+  const pixels = new Uint8Array(384 * 4).fill(255);
+  pixels[0] = 0;
+  pixels[4] = 178;
+  pixels[8] = 202;
+  for (const [level, code, bits] of [["Medium", 0x33, 1], ["High", 0x34, 3], ["Highest", 0x35, 7]]) {
+    assert.equal(packRow(pixels, 0, level)[0], bits);
+    const frames = [];
+    await transmit([], frame => frames.push(frame), () => {}, level);
+    assert.deepEqual(frames[1], packet(0xa4, [code]));
+  }
+  assert.equal(packRow(pixels)[0], 3);
+});
+
+test("only valid printer preferences persist and invalid values default to High", t => {
+  const old = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  let saved = "invalid";
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
+    getItem: () => saved, setItem: (_, value) => { saved = value; },
+  }});
+  t.after(() => old ? Object.defineProperty(globalThis, "localStorage", old) : delete globalThis.localStorage);
+  assert.equal(getDarkness(), "High");
+  setDarkness("Highest");
+  setDarkness("unrecognized");
+  assert.equal(saved, "Highest");
+  assert.equal(getDarkness(), "Highest");
+});
 
 test("SC03h uses the low bit for the leftmost dot", () => {
   const pixels = new Uint8Array(384 * 4).fill(255);

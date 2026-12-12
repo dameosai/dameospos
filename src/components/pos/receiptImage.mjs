@@ -1,6 +1,7 @@
 // Render only the selected receipt. The print copy is independent of the modal's
 // scroll position, theme and viewport. No page stylesheets or assets are fetched.
 const width = 384;
+const typeface = "Arial, sans-serif";
 const layout = [
   "display", "box-sizing", "width", "height", "margin", "padding",
   "grid-template-columns", "gap", "justify-content", "align-items",
@@ -28,18 +29,25 @@ function receiptSvg(copy) {
       if (node.namespaceURI !== "http://www.w3.org/1999/xhtml") continue;
       if (node.hasAttribute("data-receipt-row")) {
         node.style.gridTemplateColumns = copy.dataset.receipt === "kitchen"
-          ? "39px minmax(0,1fr) 40px" : "39px minmax(0,1fr) 28px 78px";
+          ? "40px minmax(0,1fr) 40px" : "40px minmax(0,1fr) 31px 78px";
       }
       node.style.overflowWrap = "anywhere";
-      node.style.fontFamily = "monospace";
+      node.style.fontFamily = typeface;
+      node.style.fontStyle = "normal";
       node.style.fontWeight = "bold";
       if (node.classList.contains("truncate")) {
         node.style.whiteSpace = "normal";
         node.style.overflow = "visible";
       }
     }
-    const small = nodes.filter(node => node.localName === "p" && parseFloat(getComputedStyle(node).fontSize) < 10);
-    for (const node of small) node.style.fontSize = "10px";
+    // Keep fine print at least 15 dots tall in the 384-dot output.
+    const sizes = nodes.map(node => parseFloat(getComputedStyle(node).fontSize));
+    nodes.forEach((node, i) => {
+      if (sizes[i] < 12.5 && !node.closest("svg")) {
+        node.style.fontSize = sizes[i] > 10 ? "14px" : "12.5px";
+        node.style.lineHeight = "1.3";
+      }
+    });
     const height = Math.ceil(copy.getBoundingClientRect().height);
     const dots = Math.ceil(height * width / holder.offsetWidth);
     if (!height || dots > 12000) throw new Error("Receipt is empty or too long to print.");
@@ -49,7 +57,7 @@ function receiptSvg(copy) {
       const css = layout.map(key => key + ":" + cs.getPropertyValue(key)).join(";");
       const inverse = node.classList.contains("bg-neutral-900");
       const divider = cs.borderTopStyle === "dashed" ? "border-top:1px dashed black;" : "";
-      return css + ";font-family:monospace;overflow-wrap:anywhere;fill:black;" + divider +
+      return css + ";font-family:" + typeface + ";overflow-wrap:anywhere;fill:black;" + divider +
         (inverse ? "color:white;background:black;" : "color:black;");
     });
     nodes.forEach((node, i) => {

@@ -2,6 +2,8 @@
 
 ## Bluetooth kitchen tickets
 
+**Terminal Setting → Printer → Print darkness** applies to both portals in the current browser. Start with **High** (default). Choose **Highest** if paper looks faint or **Medium** if characters run together. Use **Test Print** to check the selected level and a sample item before printing a full receipt.
+
 The selected Kitchen or Customer preview is converted locally to a 384-dot monochrome image. Kitchen tickets include preparation instructions and item counts. Customer copies include the displayed totals, payment details, coupon and barcode. Cart tickets are marked OPEN CART and UNPAID. The printer test button still sends a short diagnostic strip.
 
 In either **POS → Terminal Setting → Printer** or **Kitchen → Terminal Setting → Printer**, choose **Connect Printer**, select **SC03h-9DA9**, then use **Test Print**. In Kitchen, open an order’s **KOT** preview and click **Print KOT**. Use **Disconnect** before switching terminals. A reload or new tab may require selecting the printer again.
@@ -14,7 +16,7 @@ With an empty cart, click **Test Printer**, select your printer and verify the t
 
 The browser communicates directly with the [SC03h iPrint protocol](https://github.com/shubhambelbase/mini-print-studio/blob/main/iPrint_SC03h_Protocol_Documentation.md) printer. No Vercel environment variables, drivers or database changes are required. Other firmware or Bluetooth names may need a different profile.
 
-DameosPOS brings counter sales, kitchen tickets, menu management, reservations, staff accounts and sales reporting together in one Next.js and Express application. Supabase PostgreSQL holds the operational records, image uploads, public form submissions and session state. The browser retains only the display theme across sessions. There is no second Supabase Auth login.
+DameosPOS brings counter sales, kitchen tickets, menu management, reservations, staff accounts and sales reporting together in one Next.js and Express application. Supabase PostgreSQL holds the operational records, image uploads, public form submissions and session state. The browser remembers the display theme and printer darkness across sessions. There is no second Supabase Auth login.
 
 ## First installation
 
