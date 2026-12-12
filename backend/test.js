@@ -127,4 +127,49 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
   await call("admin/accounts", { action: "create" }, 403);
   assert.deepEqual((await call("state")).users, []);
   await call("documents", { products: { revision: 1, data: [] } }, 403);
+  const email = "test@example.invalid";
+  await call("profile", { email });
+  assert.equal((await call("state")).user.email, email);
+  const { TOTP, Secret } = require("otpauth");
+  const setup = await call("factor/setup", {});
+  const otp = new TOTP({ secret: Secret.fromBase32(setup.secret) });
+  await call("factor/save", {
+    enabled: true,
+    method: "authenticator",
+    code: otp.generate(),
+  });
+  assert.ok((await call("state")).user.twoFactor.enabled);
+
+  const originalFetch = globalThis.fetch;
+  process.env.DELIVERY_URL = "https://delivery.invalid";
+  process.env.DELIVERY_TOKEN = "fixture";
+  let code;
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    if (url !== "https://delivery.invalid") return originalFetch(url, init);
+    code = JSON.parse(init.body).code;
+    return new Response(null, { status: 204 });
+  });
+  await call("recovery/send", { identifier: email, channel: "email" });
+  const reset = await call("recovery/verify", { identifier: email, code });
+  assert.ok(reset.token);
+  assert.ok(
+    (
+      await call("recovery/reset", {
+        identifier: email,
+        token: reset.token,
+        password,
+      })
+    ).ok,
+  );
+  await call("state", null, 401);
+
+  const forms = api(pool, randomBytes(48).toString("hex"), origin, true);
+  server.removeAllListeners("request").on("request", forms);
+  await call("submit/contact", { email, firstName: "Test", message: "Test" });
+  await call("submit/privacy", {
+    email,
+    name: "Test",
+    requestType: "deletion",
+  });
+  await call("submit/post", { authorName: "Test", postBody: "Test" });
 });

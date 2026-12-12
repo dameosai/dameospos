@@ -18,7 +18,12 @@ async function main() {
     connectionString: url.href,
     ssl: {
       rejectUnauthorized: true,
-      ...(PG_CA ? { ca: PG_CA.replaceAll("\\n", "\n") } : {}),
+      // https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt
+      ca: PG_CA
+        ? PG_CA.replaceAll("\\n", "\n")
+        : require("node:fs").readFileSync(
+            require("node:path").join(__dirname, "supabase-ca.crt"),
+          ),
     },
     max: 6,
     connectionTimeoutMillis: 8000,
