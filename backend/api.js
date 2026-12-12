@@ -21,7 +21,7 @@ function api(pool, key, origin, dev = false) {
       "X-Frame-Options": "DENY",
     });
     if (req.method !== "GET" && req.headers.origin !== origin)
-      return res.sendStatus(403);
+      return res.status(403).json({ error: "Site origin does not match APP_ORIGIN." });
     next();
   });
   app.get("/api/health", (_, res) => res.json({ ok: true }));

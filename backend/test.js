@@ -14,6 +14,7 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
     require("bcryptjs").hashSync(current, 10),
   );
   await db.exec(schema);
+  await db.exec("update dameos.accounts set must_change=true where id='ADM-001'");
   await db.exec(schema);
   const pool = {
     connect: async () => ({ query: (q, p) => db.query(q, p), release() {} }),
@@ -51,9 +52,9 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
     password = randomBytes(18).toString("hex");
   assert.equal(
     (await call("login", { identifier, password: current })).mustChange,
-    true,
+    false,
   );
-  await call("state", null, 403);
+  assert.equal((await call("state")).user.department, "Admin");
   await call("password", { current, password });
   await call("state", null, 401);
   await db.exec(schema);
@@ -120,6 +121,7 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
   await call("logout", {});
   await call("state", null, 401);
   await call("login", { identifier: "testoperator", password });
+  await call("state", null, 403);
   const next = randomBytes(18).toString("hex");
   await call("password", { current: password, password: next });
   await call("login", { identifier: "testoperator", password: next });
