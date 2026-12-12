@@ -139,7 +139,7 @@ function business(auth) {
       email,
     );
   });
-  auth("get", "state", null, async ({ sql, u }) => {
+  async function snapshotFor({ sql, u }) {
     const result = {
       user: publicUser(u),
       users: [],
@@ -148,25 +148,37 @@ function business(auth) {
       events: [],
     };
     if (u.department === "User") return result;
-    if (u.department === "Admin")
-      result.users = (
-        await sql(
-          "select * from accounts where not(profile ? 'archived') order by created_at desc",
-        )
-      ).map(publicUser);
-    result.documents = await sql("select * from documents");
-    result.orders = await sql(
-      "select o.*,a.username from orders o join accounts a on o.author=a.id where $1<>'POS' or o.author=$2 order by o.created_at desc",
-      u.department,
+    // Read all collections from the same snapshot without serial network waits.
+    const [snapshot] = await sql(
+      `with visible_orders as (
+        select o.*, a.username from orders o join accounts a on o.author=a.id
+        where $2::text <> 'POS' or o.author=$1
+      )
+      select
+        (select json_agg(staff) from (
+          select id,username,email,department,profile,enabled,factor,
+                 secret is not null as secret,pin_hash is not null as pin_hash
+          from accounts where $2='Admin' and not(profile ? 'archived')
+          order by created_at desc
+        ) staff) as users,
+        (select json_agg(d order by kind) from documents d) as documents,
+        (select json_agg(o order by created_at desc) from visible_orders o) as orders,
+        (select json_agg(entry order by happened desc) from (
+          select e.*, s.event is not null as read, a.username
+          from events e join visible_orders o on o.id=e.order_id
+          join accounts a on a.id=e.actor
+          left join seen s on s.event=e.id and s.account=$1
+        ) entry) as events`,
       u.id,
-    );
-    result.events = await sql(
-      "select e.*,s.event is not null as read,a.username from events e join orders o on o.id=e.order_id join accounts a on a.id=e.actor left join seen s on s.event=e.id and s.account=$1 where $2<>'POS' or o.author=$1 order by happened desc",
-      u.id,
       u.department,
     );
+    result.users = (snapshot.users || []).map(publicUser);
+    result.documents = snapshot.documents || [];
+    result.orders = snapshot.orders || [];
+    result.events = snapshot.events || [];
     return result;
-  });
+  }
+  auth("get", "state", null, snapshotFor);
   auth("post", "documents", pos, async ({ sql, u, b, check }) => {
     for (const [kind, { revision, data }] of Object.entries(b)) {
       check(
@@ -326,5 +338,6 @@ function business(auth) {
       { cancelReason: String(b.reason || "") },
     );
   });
+  return snapshotFor;
 }
 module.exports = { business, publicUser };

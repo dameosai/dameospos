@@ -60,9 +60,8 @@ function api(pool, key, origin, dev = false) {
     app[method]("/api/" + path, async (req, res) => {
       const db = await pool.connect();
       try {
-        await db.query("begin");
-        await db.query("set local role dameos_api");
-        await db.query("set local search_path=dameos,pg_catalog");
+        // One round trip. Transaction-local settings cannot leak to the next borrower.
+        await db.query("begin; set local role dameos_api; set local search_path=dameos,pg_catalog");
         const sql = async (q, ...p) => (await db.query(q, p)).rows;
         const result = await fn({ sql, req, res, b: req.body || {}, check });
         await db.query("commit");
@@ -112,14 +111,17 @@ function api(pool, key, origin, dev = false) {
     if (!(await secondFactor(sql, u, b, check)))
       return { challenge: true, error: b.code ? "Invalid code" : null };
     const sid = randomUUID();
-    await sql("delete from sessions where expires<=now()");
     await sql(
-      "insert into sessions(id,account,digest,expires) values($1,$2,$3,now()+interval '7 days')",
+      "with expired as (delete from sessions where expires<=now()) insert into sessions(id,account,digest,expires) values($1,$2,$3,now()+interval '7 days')",
       sid,
       u.id,
       issue(res, sid),
     );
-    return { ok: true, user: publicUser(u), mustChange: u.must_change };
+    const initialState =
+      b.includeDashboard === true && u.department === "Admin" && !u.must_change
+        ? await snapshotFor({ sql, u })
+        : undefined;
+    return { ok: true, user: publicUser(u), mustChange: u.must_change, initialState };
   });
   route("post", "refresh", async ({ req, res, sql }) => {
     const sid = token(req, "refresh");
@@ -279,7 +281,7 @@ function api(pool, key, origin, dev = false) {
     return Buffer.from(file.image);
   });
   const secondFactor = require("./factors").factors(route, auth, key);
-  business(auth);
+  const snapshotFor = business(auth);
   app.use((err, req, res, next) => {
     res.removeHeader("Set-Cookie");
     const code =

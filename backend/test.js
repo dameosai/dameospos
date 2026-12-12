@@ -17,7 +17,10 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
   await db.exec("update dameos.accounts set must_change=true where id='ADM-001'");
   await db.exec(schema);
   const pool = {
-    connect: async () => ({ query: (q, p) => db.query(q, p), release() {} }),
+    connect: async () => ({
+      query: (q, p) => p ? db.query(q, p) : db.exec(q),
+      release() {},
+    }),
   };
   const origin = "http://localhost";
   const server = api(
@@ -58,7 +61,8 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
   await call("password", { current, password });
   await call("state", null, 401);
   await db.exec(schema);
-  await call("login", { identifier, password });
+  const adminLogin = await call("login", { identifier, password, includeDashboard: true });
+  assert.deepEqual(adminLogin.initialState, await call("state"));
   assert.equal((await call("state")).users.length, 1);
   await call("admin/accounts", {
     action: "create",
@@ -120,7 +124,8 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
   await call("refresh", {});
   await call("logout", {});
   await call("state", null, 401);
-  await call("login", { identifier: "testoperator", password });
+  const staffLogin = await call("login", { identifier: "testoperator", password, includeDashboard: true });
+  assert.equal(staffLogin.initialState, undefined);
   await call("state", null, 403);
   const next = randomBytes(18).toString("hex");
   await call("password", { current: password, password: next });

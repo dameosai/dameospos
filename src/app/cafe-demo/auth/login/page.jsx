@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { primeDashboard } from "@/components/client";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -18,6 +20,7 @@ import { verifyAgentPasswordCredentials } from "@/components/auth/authStore";
 import StaffPasswordSetup from "@/components/auth/StaffPasswordSetup";
 
 export default function AuthLoginPage() {
+  const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -31,6 +34,7 @@ export default function AuthLoginPage() {
     e.preventDefault();
     setError("");
     setIsSubmitting(true);
+    router.prefetch("/cafe-demo/admin/dashboard");
 
     const result = await verifyAgentPasswordCredentials(
       identifier,
@@ -65,7 +69,8 @@ export default function AuthLoginPage() {
       return;
     }
     if (department === "Admin") {
-      location.replace("/cafe-demo/admin/dashboard");
+      primeDashboard(result.initialState);
+      router.replace("/cafe-demo/admin/dashboard");
     } else if (department === "Kitchen") {
       location.replace("/cafe-demo/kitchen/order");
     } else if (department === "User") {

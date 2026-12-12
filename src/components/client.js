@@ -32,11 +32,24 @@ function queue(task) {
   pending = job.catch(() => {});
   return job;
 }
-export function load() {
-  return queue(sync);
+let firstDashboard;
+export function primeDashboard(snapshot) {
+  firstDashboard = snapshot && { snapshot, expires: Date.now() + 5000 };
+}
+let loading;
+export function load(path) {
+  const first = firstDashboard;
+  firstDashboard = undefined;
+  if (path === "/cafe-demo/admin/dashboard" && first?.expires > Date.now()) {
+    return queue(() => applyState(first.snapshot));
+  }
+  loading ??= queue(sync).finally(() => { loading = undefined; });
+  return loading;
 }
 async function sync() {
-  const next = await request("state");
+  applyState(await request("state"));
+}
+function applyState(next) {
   if (agent.id && agent.id !== next.user.id) {
     location.reload();
     throw Error("Account changed");

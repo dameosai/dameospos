@@ -1,5 +1,4 @@
 const { Pool } = require("pg");
-const { randomBytes } = require("node:crypto");
 const { api } = require("./api");
 
 function createRuntime(dev = false, port = 3000) {
@@ -18,10 +17,14 @@ function createRuntime(dev = false, port = 3000) {
           ),
     },
     max: 6,
+    idleTimeoutMillis: 60000,
     connectionTimeoutMillis: 8000,
   });
-  const origin = dev ? "http://localhost:" + port : APP_ORIGIN?.replace(/\/$/, "");
-  const key = APP_JWT_SECRET || (dev ? randomBytes(48).toString("hex") : "");
+  const configured = APP_ORIGIN?.replace(/\/$/, "");
+  const origin = dev
+    ? (configured || "http://localhost:3000").replace(/:\d+$/, "") + ":" + port
+    : configured;
+  const key = APP_JWT_SECRET;
   if (!key || key.length < 32 || (!dev && !origin?.startsWith("https://")))
     throw Error("Configure APP_ORIGIN and APP_JWT_SECRET");
   const handler = api(pool, key, origin, dev);

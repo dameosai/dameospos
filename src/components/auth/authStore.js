@@ -7,7 +7,7 @@ export const getAuthStatus = () => (agent.id ? "authenticated" : "logged_out");
 export const verifyAgentCredentials = (username, pin) =>
   request("unlock", { username, pin }).catch((e) => ({ error: e.message }));
 export const verifyAgentPasswordCredentials = (identifier, password, code) =>
-  request("login", { identifier, password, code }).catch((e) => ({
+  request("login", { identifier, password, code, includeDashboard: true }).catch((e) => ({
     error: e.message,
   }));
 export async function logoutTerminal() {

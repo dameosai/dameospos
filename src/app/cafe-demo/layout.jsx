@@ -11,7 +11,7 @@ export default function Gate({ children }) {
     let active = true;
     const check = async () => {
       try {
-        await load();
+        await load(path);
         if (!active) return;
         if (
           agent.department !== "Admin" &&
@@ -24,10 +24,13 @@ export default function Gate({ children }) {
       }
     };
     check();
-    const timer = setInterval(check, 15000);
+    const refresh = () => { if (!document.hidden) check(); };
+    const timer = setInterval(refresh, 15000);
+    document.addEventListener("visibilitychange", refresh);
     return () => {
       active = false;
       clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
     };
   }, [open, path]);
   return open || ready === path ? children : null;
