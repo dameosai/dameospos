@@ -33,11 +33,11 @@ export default function ForgotPasswordPage() {
   // Step 1: Email or Username + Channel
   const [identifier, setIdentifier] = useState("");
   const [deliveryChannel, setDeliveryChannel] = useState("whatsapp");
-  const otpLength = deliveryChannel === "whatsapp" ? 6 : 4;
+  const otpLength = 4;
   const resendCooldown = deliveryChannel === "whatsapp" ? 60 : RESEND_TIMER_SECONDS;
 
-  // Step 2: OTP (4 or 6 separate inputs) + resend timer
-  const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
+  // Step 2: 4-digit OTP + resend timer
+  const [otpDigits, setOtpDigits] = useState(["", "", "", ""]);
   const [secondsLeft, setSecondsLeft] = useState(60);
   const [resendNotice, setResendNotice] = useState("");
   const otpRefs = useRef([]);

@@ -12,7 +12,7 @@ function getWhatsAppConfig() {
     templateLanguage: process.env.WHATSAPP_TEMPLATE_LANGUAGE || "en_US",
     supportContact: process.env.WHATSAPP_SUPPORT_CONTACT || "support@dameosai.com",
     otpExpiryMinutes: Number(process.env.WHATSAPP_OTP_EXPIRY_MINUTES || 10),
-    otpLength: Number(process.env.WHATSAPP_OTP_LENGTH || 6),
+    otpLength: Number(process.env.WHATSAPP_OTP_LENGTH || 4),
     otpMaxAttempts: Number(process.env.WHATSAPP_OTP_MAX_ATTEMPTS || 5),
     otpResendCooldown: Number(process.env.WHATSAPP_OTP_RESEND_COOLDOWN || 60),
   };
