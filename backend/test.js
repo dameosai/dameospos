@@ -147,16 +147,26 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
   });
   assert.ok((await call("state")).user.twoFactor.enabled);
 
-  const originalFetch = globalThis.fetch;
-  process.env.DELIVERY_URL = "https://delivery.invalid";
-  process.env.DELIVERY_TOKEN = "fixture";
+  const { setTransporterForTest } = require("./email");
+  process.env.SMTP_PASS = "test-smtp-pass";
   let code;
-  t.mock.method(globalThis, "fetch", async (url, init) => {
-    if (url !== "https://delivery.invalid") return originalFetch(url, init);
-    code = JSON.parse(init.body).code;
-    return new Response(null, { status: 204 });
+  let lastMail;
+  setTransporterForTest({
+    async verify() {
+      return true;
+    },
+    async sendMail(mail) {
+      lastMail = mail;
+      const match = String(mail.text || "").match(/\b(\d{4})\b/);
+      if (match) code = match[1];
+      return { messageId: "test-msg-id", accepted: [mail.to], rejected: [] };
+    },
   });
+  await call("recovery/send", { identifier: email, channel: "whatsapp" }, 503);
   await call("recovery/send", { identifier: email, channel: "email" });
+  assert.ok(lastMail.subject.includes("DameosPOS"));
+  assert.ok(lastMail.html.includes("cid:dameospos-logo"));
+  assert.ok(lastMail.attachments?.some((a) => a.cid === "dameospos-logo"));
   const reset = await call("recovery/verify", { identifier: email, code });
   assert.ok(reset.token);
   assert.ok(

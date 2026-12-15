@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
 
   // Step 1: Email or Username + Channel
   const [identifier, setIdentifier] = useState("");
-  const [deliveryChannel, setDeliveryChannel] = useState("whatsapp");
+  const [deliveryChannel, setDeliveryChannel] = useState("email");
 
   // Step 2: 4-digit OTP (4 separate inputs) + 30s timer
   const [otpDigits, setOtpDigits] = useState(["", "", "", ""]);
@@ -331,8 +331,8 @@ export default function ForgotPasswordPage() {
                 </span>
                 <div className="grid grid-cols-2 gap-2.5">
                   {[
-                    { id: "whatsapp", label: "WhatsApp", icon: MessageCircle },
-                    { id: "email", label: "Email", icon: Mail },
+                    { id: "whatsapp", label: "WhatsApp (Paused)", icon: MessageCircle, disabled: true },
+                    { id: "email", label: "Email", icon: Mail, disabled: false },
                   ].map((ch) => {
                     const Icon = ch.icon;
                     const selected = deliveryChannel === ch.id;
@@ -340,11 +340,14 @@ export default function ForgotPasswordPage() {
                       <button
                         key={ch.id}
                         type="button"
-                        onClick={() => setDeliveryChannel(ch.id)}
-                        className={`p-2.5 rounded-xl border font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
-                          selected
-                            ? "border-[#254d38] dark:border-emerald-500 bg-[#f0f7f3] dark:bg-[#192b21] text-[#254d38] dark:text-emerald-300"
-                            : "border-gray-200 dark:border-[#2c3b32] bg-[#fbfbfa] dark:bg-[#1e2722] text-gray-600 dark:text-gray-300"
+                        disabled={ch.disabled}
+                        onClick={() => !ch.disabled && setDeliveryChannel(ch.id)}
+                        className={`p-2.5 rounded-xl border font-semibold flex items-center justify-center gap-2 transition ${
+                          ch.disabled
+                            ? "opacity-50 cursor-not-allowed border-gray-200 dark:border-[#2c3b32] bg-gray-100 dark:bg-[#1a221d] text-gray-400"
+                            : selected
+                              ? "cursor-pointer border-[#254d38] dark:border-emerald-500 bg-[#f0f7f3] dark:bg-[#192b21] text-[#254d38] dark:text-emerald-300"
+                              : "cursor-pointer border-gray-200 dark:border-[#2c3b32] bg-[#fbfbfa] dark:bg-[#1e2722] text-gray-600 dark:text-gray-300"
                         }`}
                       >
                         <Icon className="w-4 h-4" />

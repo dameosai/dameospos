@@ -6,6 +6,7 @@ const { rateLimit } = require("express-rate-limit");
 const multer = require("multer");
 const sharp = require("sharp");
 const { business, publicUser } = require("./business");
+const { verifyConnection, sendEmail, sendTemplateEmail } = require("./email");
 const digest = (s) => createHash("sha256").update(s).digest("hex");
 function check(ok, status = 400, message = "Invalid request") {
   if (!ok)
@@ -35,6 +36,7 @@ function api(pool, key, origin, dev = false) {
       "/api/submit",
       "/api/recovery",
       "/api/factor",
+      "/api/email",
     ],
     rateLimit({ windowMs: 60000, limit: 15 }),
   );
@@ -279,6 +281,39 @@ function api(pool, key, origin, dev = false) {
     );
     check(file, 404);
     return Buffer.from(file.image);
+  });
+  const isEmail = (v) => typeof v === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+  auth("post", "email/verify", "Admin", async () => {
+    try {
+      return await verifyConnection();
+    } catch {
+      check(false, 503, "SMTP verification failed");
+    }
+  });
+  auth("post", "email/send", "Admin", async ({ b }) => {
+    check(isEmail(b.to), 400, "Valid recipient email is required");
+    if (b.cc !== undefined) check(isEmail(b.cc), 400, "Invalid CC email");
+    if (b.bcc !== undefined) check(isEmail(b.bcc), 400, "Invalid BCC email");
+    if (b.template) {
+      check(typeof b.template === "string", 400, "Invalid template");
+      return sendTemplateEmail({
+        to: b.to.trim(),
+        template: b.template,
+        data: b.data && typeof b.data === "object" ? b.data : {},
+        cc: b.cc?.trim(),
+        bcc: b.bcc?.trim(),
+      });
+    }
+    check(typeof b.subject === "string" && b.subject.trim().length > 0, 400, "Subject is required");
+    check(typeof b.text === "string" || typeof b.html === "string", 400, "Email body is required");
+    return sendEmail({
+      to: b.to.trim(),
+      subject: b.subject.trim(),
+      text: typeof b.text === "string" ? b.text : undefined,
+      html: typeof b.html === "string" ? b.html : undefined,
+      cc: b.cc?.trim(),
+      bcc: b.bcc?.trim(),
+    });
   });
   const secondFactor = require("./factors").factors(route, auth, key);
   const snapshotFor = business(auth);

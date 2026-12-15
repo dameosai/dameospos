@@ -2,6 +2,7 @@ const { randomInt, randomBytes, createHmac } = require("node:crypto");
 const { Secret, TOTP } = require("otpauth");
 const QR = require("qrcode");
 const bcrypt = require("bcryptjs");
+const { isEmailConfigured, sendTemplateEmail } = require("./email");
 function factors(route, auth, key) {
   const hash = (s) => createHmac("sha256", key).update(s).digest("hex");
   const totp = (u, secret) =>
@@ -11,18 +12,16 @@ function factors(route, auth, key) {
       secret: Secret.fromBase32(secret),
     });
   async function send(sql, u, kind, channel, check) {
-    const { DELIVERY_URL, DELIVERY_TOKEN } = process.env;
+    if (channel === "whatsapp") {
+      check(false, 503, "WhatsApp delivery is temporarily disabled. Please use Email.");
+    }
+    check(channel === "email", 400, "Invalid delivery channel");
     check(
-      DELIVERY_URL?.startsWith("https://") && DELIVERY_TOKEN,
+      isEmailConfigured(),
       503,
-      "Delivery not configured. Contact an administrator.",
+      "Email delivery is not configured. Contact an administrator.",
     );
-    const to =
-      channel === "email"
-        ? u?.email
-        : channel === "whatsapp" && u?.profile.mobileNumber
-          ? u.profile.countryCode + u.profile.mobileNumber
-          : null;
+    const to = u?.email;
     if (!to) return;
     const code = String(randomInt(1000, 10000));
     await sql(
@@ -31,17 +30,20 @@ function factors(route, auth, key) {
       kind,
       hash(code),
     );
-    const delivery = await fetch(DELIVERY_URL, {
-      method: "POST",
-      signal: AbortSignal.timeout(6000),
-      redirect: "error",
-      headers: {
-        Authorization: "Bearer " + DELIVERY_TOKEN,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ to, channel, kind, code }),
-    });
-    check(delivery.ok, 503, "Delivery failed");
+    try {
+      await sendTemplateEmail({
+        to,
+        template: kind === "recovery" ? "passwordReset" : "otp",
+        data: {
+          code,
+          expiresMinutes: 5,
+          recipientName: u?.profile?.name || u?.username,
+          brandName: "DameosPOS",
+        },
+      });
+    } catch {
+      check(false, 503, "Email delivery failed");
+    }
   }
   async function verify(sql, u, kind, code) {
     if (!u || typeof code !== "string") return false;
@@ -109,13 +111,14 @@ function factors(route, auth, key) {
         400,
         "Verify your setup code first",
       );
-    if (method && method !== "authenticator")
+    if (method === "whatsapp") {
+      check(false, 400, "WhatsApp verification is temporarily disabled. Please use Email or Authenticator.");
+    }
+    if (method === "email")
       check(
-        process.env.DELIVERY_URL &&
-          process.env.DELIVERY_TOKEN &&
-          (method === "email" ? u.email : u.profile.mobileNumber),
+        isEmailConfigured() && u.email,
         400,
-        "Delivery or contact details missing",
+        "Email delivery or email address missing",
       );
     await sql(
       "update accounts set factor=$2,secret=$3,pending=null where id=$1",
