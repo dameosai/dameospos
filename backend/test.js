@@ -162,7 +162,56 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
       return { messageId: "test-msg-id", accepted: [mail.to], rejected: [] };
     },
   });
+  server.removeAllListeners("request").on("request", api(pool, randomBytes(48).toString("hex"), origin, true));
   await call("recovery/send", { identifier: email, channel: "whatsapp" }, 503);
+
+  process.env.WHATSAPP_API_VERSION = "v21.0";
+  process.env.WHATSAPP_ACCESS_TOKEN = "test-wa-token";
+  process.env.WHATSAPP_PHONE_NUMBER_ID = "1234567890";
+  process.env.WHATSAPP_VERIFY_TOKEN = "test-verify-token";
+  process.env.WHATSAPP_APP_SECRET = "test-app-secret";
+
+  let waCode;
+  let waPayload;
+  const originalFetch = globalThis.fetch;
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    if (String(url).startsWith("https://graph.facebook.com/")) {
+      waPayload = JSON.parse(init.body);
+      waCode = waPayload.template.components[0].parameters[0].text;
+      return new Response(JSON.stringify({ messages: [{ id: "wamid.test" }] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    return originalFetch(url, init);
+  });
+
+  const c = await pool.connect();
+  await c.query(
+    "update dameos.accounts set profile = profile || '{\"countryCode\":\"+92\",\"mobileNumber\":\"3001234567\"}'::jsonb where email=$1",
+    [email],
+  );
+  c.release();
+  await call("recovery/send", { identifier: email, channel: "whatsapp" });
+  assert.equal(waPayload.template.name, "password_recovery");
+  assert.equal(waPayload.template.language.code, "en_US");
+  assert.match(waCode, /^\d{6}$/);
+  assert.equal(waPayload.template.components[1].parameters[0].text, waCode);
+  await call("recovery/send", { identifier: email, channel: "whatsapp" }, 429);
+
+  const { normalizePhoneNumber, verifyWebhookSignature } = require("./whatsapp");
+  assert.equal(normalizePhoneNumber("300-1234567", "+92"), "923001234567");
+  assert.throws(() => normalizePhoneNumber("123"), /Invalid phone number/);
+  const sampleBody = Buffer.from(JSON.stringify({ entry: [] }));
+  const sig =
+    "sha256=" +
+    require("node:crypto")
+      .createHmac("sha256", "test-app-secret")
+      .update(sampleBody)
+      .digest("hex");
+  assert.equal(verifyWebhookSignature(sampleBody, sig), true);
+  assert.equal(verifyWebhookSignature(sampleBody, "sha256=bad"), false);
+
   await call("recovery/send", { identifier: email, channel: "email" });
   assert.ok(lastMail.subject.includes("DameosPOS"));
   assert.ok(lastMail.html.includes("cid:dameospos-logo"));

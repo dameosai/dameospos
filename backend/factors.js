@@ -3,6 +3,11 @@ const { Secret, TOTP } = require("otpauth");
 const QR = require("qrcode");
 const bcrypt = require("bcryptjs");
 const { isEmailConfigured, sendTemplateEmail } = require("./email");
+const {
+  getWhatsAppConfig,
+  isWhatsAppConfigured,
+  sendWhatsAppOtp,
+} = require("./whatsapp");
 function factors(route, auth, key) {
   const hash = (s) => createHmac("sha256", key).update(s).digest("hex");
   const totp = (u, secret) =>
@@ -12,10 +17,46 @@ function factors(route, auth, key) {
       secret: Secret.fromBase32(secret),
     });
   async function send(sql, u, kind, channel, check) {
+    check(channel === "email" || channel === "whatsapp", 400, "Invalid delivery channel");
+
     if (channel === "whatsapp") {
-      check(false, 503, "WhatsApp delivery is temporarily disabled. Please use Email.");
+      const cfg = getWhatsAppConfig();
+      check(
+        isWhatsAppConfigured(),
+        503,
+        "WhatsApp delivery is not configured. Contact an administrator.",
+      );
+      if (!u || !u?.profile?.mobileNumber) return;
+
+      const [recent] = await sql(
+        "select 1 from challenges where account=$1 and kind=$2 and expires > now() + ($3 * interval '1 minute') - ($4 * interval '1 second')",
+        u.id,
+        kind,
+        cfg.otpExpiryMinutes,
+        cfg.otpResendCooldown,
+      );
+      check(!recent, 429, "Please wait before requesting another verification code.");
+
+      const min = Math.pow(10, cfg.otpLength - 1);
+      const max = Math.pow(10, cfg.otpLength);
+      const code = String(randomInt(min, max));
+
+      await sql(
+        "insert into challenges(account,kind,digest,expires,attempts) values($1,$2,$3,now() + ($4 * interval '1 minute'),0) on conflict(account,kind) do update set digest=excluded.digest,expires=excluded.expires,attempts=0",
+        u.id,
+        kind,
+        hash(code),
+        cfg.otpExpiryMinutes,
+      );
+
+      await sendWhatsAppOtp({
+        to: u.profile.mobileNumber,
+        countryCode: u.profile.countryCode || "",
+        code,
+      });
+      return;
     }
-    check(channel === "email", 400, "Invalid delivery channel");
+
     check(
       isEmailConfigured(),
       503,
@@ -111,9 +152,12 @@ function factors(route, auth, key) {
         400,
         "Verify your setup code first",
       );
-    if (method === "whatsapp") {
-      check(false, 400, "WhatsApp verification is temporarily disabled. Please use Email or Authenticator.");
-    }
+    if (method === "whatsapp")
+      check(
+        isWhatsAppConfigured() && u.profile?.mobileNumber,
+        400,
+        "WhatsApp delivery or mobile number missing",
+      );
     if (method === "email")
       check(
         isEmailConfigured() && u.email,

@@ -32,11 +32,13 @@ export default function ForgotPasswordPage() {
 
   // Step 1: Email or Username + Channel
   const [identifier, setIdentifier] = useState("");
-  const [deliveryChannel, setDeliveryChannel] = useState("email");
+  const [deliveryChannel, setDeliveryChannel] = useState("whatsapp");
+  const otpLength = deliveryChannel === "whatsapp" ? 6 : 4;
+  const resendCooldown = deliveryChannel === "whatsapp" ? 60 : RESEND_TIMER_SECONDS;
 
-  // Step 2: 4-digit OTP (4 separate inputs) + 30s timer
-  const [otpDigits, setOtpDigits] = useState(["", "", "", ""]);
-  const [secondsLeft, setSecondsLeft] = useState(RESEND_TIMER_SECONDS);
+  // Step 2: OTP (4 or 6 separate inputs) + resend timer
+  const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
+  const [secondsLeft, setSecondsLeft] = useState(60);
   const [resendNotice, setResendNotice] = useState("");
   const otpRefs = useRef([]);
 
@@ -75,10 +77,10 @@ export default function ForgotPasswordPage() {
       return;
     }
 
-    setOtpDigits(["", "", "", ""]);
-    setSecondsLeft(RESEND_TIMER_SECONDS);
+    setOtpDigits(Array(otpLength).fill(""));
+    setSecondsLeft(resendCooldown);
     setResendNotice(
-      `A 4-digit verification code has been sent via ${channelLabel}.`,
+      `A ${otpLength}-digit verification code has been sent via ${channelLabel}.`,
     );
     setStep(2);
     setTimeout(() => {
@@ -331,7 +333,7 @@ export default function ForgotPasswordPage() {
                 </span>
                 <div className="grid grid-cols-2 gap-2.5">
                   {[
-                    { id: "whatsapp", label: "WhatsApp (Paused)", icon: MessageCircle, disabled: true },
+                    { id: "whatsapp", label: "WhatsApp", icon: MessageCircle, disabled: false },
                     { id: "email", label: "Email", icon: Mail, disabled: false },
                   ].map((ch) => {
                     const Icon = ch.icon;
@@ -385,7 +387,7 @@ export default function ForgotPasswordPage() {
                   className="grid grid-cols-4 gap-3 max-w-[260px] mx-auto"
                   onPaste={handleOtpPaste}
                 >
-                  {otpDigits.map((digit, idx) => (
+                  {otpDigits.slice(0, otpLength).map((digit, idx) => (
                     <input
                       key={idx}
                       ref={(el) => {

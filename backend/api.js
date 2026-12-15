@@ -7,6 +7,11 @@ const multer = require("multer");
 const sharp = require("sharp");
 const { business, publicUser } = require("./business");
 const { verifyConnection, sendEmail, sendTemplateEmail } = require("./email");
+const {
+  getWhatsAppConfig,
+  verifyWebhookSignature,
+  handleWebhookEvent,
+} = require("./whatsapp");
 const digest = (s) => createHash("sha256").update(s).digest("hex");
 function check(ok, status = 400, message = "Invalid request") {
   if (!ok)
@@ -15,6 +20,33 @@ function check(ok, status = 400, message = "Invalid request") {
 function api(pool, key, origin, dev = false) {
   const app = express();
   app.disable("x-powered-by");
+  app.get("/api/webhooks/whatsapp", (req, res) => {
+    const { verifyToken } = getWhatsAppConfig();
+    const mode = req.query["hub.mode"];
+    const tokenParam = req.query["hub.verify_token"];
+    const challenge = req.query["hub.challenge"];
+    if (verifyToken && mode === "subscribe" && tokenParam === verifyToken) {
+      return res.status(200).send(String(challenge || ""));
+    }
+    return res.sendStatus(403);
+  });
+  app.post(
+    "/api/webhooks/whatsapp",
+    express.raw({ type: "application/json", limit: "256kb" }),
+    (req, res) => {
+      const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from("");
+      if (!verifyWebhookSignature(raw, req.headers["x-hub-signature-256"])) {
+        return res.sendStatus(403);
+      }
+      try {
+        const parsed = JSON.parse(raw.toString("utf8"));
+        handleWebhookEvent(parsed);
+      } catch {
+        return res.sendStatus(400);
+      }
+      return res.sendStatus(200);
+    },
+  );
   app.use((req, res, next) => {
     res.set({
       "Cache-Control": "no-store",
