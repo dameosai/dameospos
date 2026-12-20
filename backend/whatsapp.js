@@ -111,6 +111,7 @@ async function sendWhatsAppOtp({ to, countryCode = "", code, templateName, langu
       code: data?.error?.code,
       subcode: data?.error?.error_subcode,
       message: data?.error?.message,
+      details: data?.error?.error_data?.details,
     });
     throw Object.assign(new Error("Meta WhatsApp API delivery failed"), {
       status: 503,
