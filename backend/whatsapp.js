@@ -53,7 +53,10 @@ function buildOtpTemplatePayload({ to, code, templateName, language }) {
       components: [
         {
           type: "body",
-          parameters: [{ type: "text", text: String(code) }],
+          parameters: [
+            { type: "text", text: String(code) },
+            { type: "text", text: String(cfg.supportContact) },
+          ],
         },
         {
           type: "button",
