@@ -69,6 +69,13 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
     values: { department: "POS", username: "testoperator", password },
   });
   assert.match(createdStaff.id, /^DPOS-[A-Z0-9]{4}$/);
+  const regen = await call("admin/accounts", {
+    action: "regenerateId",
+    userId: createdStaff.userId || createdStaff.id,
+  });
+  const nextId = regen.user.userId || regen.user.id;
+  assert.match(nextId, /^DPOS-[A-Z0-9]{4}$/);
+  assert.notEqual(nextId, createdStaff.userId || createdStaff.id);
   const product = {
     id: "p",
     name: "Test",

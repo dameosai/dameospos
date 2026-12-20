@@ -21,7 +21,9 @@ import {
   Lock,
   Eye,
   EyeOff,
+  RefreshCw,
 } from "lucide-react";
+import { request } from "@/components/client";
 import { COUNTRY_CODES } from "@/components/pos/countryCodes";
 import { EMPLOYEE_ROLES, ACCOUNT_USER_ROLES } from "./usersStore";
 
@@ -75,6 +77,28 @@ export default function UserEditModal({
   const [pendingAvatarFile, setPendingAvatarFile] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
+  const [currentUserId, setCurrentUserId] = useState(user?.userId || "");
+  const [regeneratingId, setRegeneratingId] = useState(false);
+
+  const handleRegenerateId = async () => {
+    if (isCreate || !currentUserId || currentUserId === "ADM-001" || regeneratingId) return;
+    setError("");
+    setRegeneratingId(true);
+    try {
+      const res = await request("admin/accounts", {
+        action: "regenerateId",
+        userId: currentUserId,
+      });
+      if (res?.user?.userId || res?.user?.id) {
+        setCurrentUserId(res.user.userId || res.user.id);
+        window.dispatchEvent(new Event("DameosPOS_admin_users_updated"));
+      }
+    } catch (err) {
+      setError(err.message || "Could not regenerate ID.");
+    } finally {
+      setRegeneratingId(false);
+    }
+  };
   const [isCountryOpen, setIsCountryOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState("");
 
@@ -207,7 +231,7 @@ export default function UserEditModal({
       if (isCreate) {
         await onSave(payload);
       } else {
-        await onSave(user.userId, payload);
+        await onSave(currentUserId || user.userId, payload);
       }
     } catch (err) {
       setError(err?.message || "Failed to save profile changes.");
@@ -239,11 +263,26 @@ export default function UserEditModal({
                     ? "Edit User Account"
                     : "Edit Employee Profile"}
               </h2>
-              <p className="text-[11px] font-mono text-gray-500 dark:text-gray-400">
-                {isCreate
-                  ? `Role: ${form.role} • @${form.username || "username"}`
-                  : `ID: ${user.userId} • @${form.username || user.username}`}
-              </p>
+              <div className="flex items-center gap-2 text-[11px] font-mono text-gray-500 dark:text-gray-400">
+                <span>
+                  {isCreate
+                    ? `Role: ${form.role} • @${form.username || "username"}`
+                    : `ID: ${currentUserId} • @${form.username || user.username}`}
+                </span>
+                {!isCreate && currentUserId && currentUserId !== "ADM-001" && (
+                  <button
+                    type="button"
+                    onClick={handleRegenerateId}
+                    disabled={regeneratingId}
+                    title="Generate new random DPOS-XXXX ID"
+                    aria-label="Regenerate employee ID"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#f0f7f3] dark:bg-[#192b21] text-[#254d38] dark:text-emerald-300 border border-[#254d38]/15 dark:border-emerald-700/30 font-sans font-semibold text-[10px] hover:bg-[#e1efe7] dark:hover:bg-[#22392c] transition cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-3 h-3 ${regeneratingId ? "animate-spin" : ""}`} />
+                    <span>{regeneratingId ? "Updating..." : "New ID"}</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 

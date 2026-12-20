@@ -138,8 +138,28 @@ function business(auth) {
       );
     } else {
       check(
-        old && old.id !== "ADM-001" && ["delete", "toggle"].includes(action),
+        old &&
+          old.id !== "ADM-001" &&
+          ["delete", "toggle", "regenerateId"].includes(action),
       );
+      if (action === "regenerateId") {
+        let newId;
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const candidate = generateEmployeeId();
+          const [exists] = await sql("select 1 from accounts where id=$1", candidate);
+          if (!exists) {
+            newId = candidate;
+            break;
+          }
+        }
+        check(newId, 503, "Could not generate a unique employee ID");
+        const [updated] = await sql(
+          "update accounts set id=$2 where id=$1 returning *",
+          id,
+          newId,
+        );
+        return { ok: true, user: publicUser(updated) };
+      }
       if (action === "delete")
         await sql(
           "update accounts set enabled=false,profile='{\"archived\":true}',email=null,username=gen_random_uuid()::text,password_hash='',pin_hash=null where id=$1",
