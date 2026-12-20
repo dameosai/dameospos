@@ -19,7 +19,11 @@ export async function request(path, data, retry = true) {
     return request(path, data, false);
   }
   const result = await r.json().catch(() => ({ error: "Service unavailable" }));
-  if (!r.ok) throw Object.assign(Error(result.error), { status: r.status });
+  if (!r.ok)
+    throw Object.assign(Error(result.error), {
+      status: r.status,
+      retryAfter: result.retryAfter,
+    });
   return result;
 }
 export const agent = { avatar: "/logo/dameosai.png" };

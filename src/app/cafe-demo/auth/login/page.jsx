@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { primeDashboard } from "@/components/client";
 import Image from "next/image";
@@ -25,13 +25,36 @@ export default function AuthLoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [lockSeconds, setLockSeconds] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [staffSetup, setStaffSetup] = useState(false);
   const [challenge, setChallenge] = useState(false);
   const [code, setCode] = useState("");
+
+  useEffect(() => {
+    if (lockSeconds <= 0) return;
+    const timer = setInterval(() => {
+      setLockSeconds((prev) => {
+        if (prev <= 1) {
+          setError("");
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [lockSeconds > 0]);
+
+  const formatLockTime = (total) => {
+    const mins = Math.floor(total / 60);
+    const secs = total % 60;
+    return `${mins}:${String(secs).padStart(2, "0")}`;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (lockSeconds > 0) return;
     setError("");
     setIsSubmitting(true);
     router.prefetch("/cafe-demo/admin/dashboard");
@@ -48,6 +71,9 @@ export default function AuthLoginPage() {
       return;
     }
     if (!result.ok) {
+      if (result.retryAfter > 0) {
+        setLockSeconds(result.retryAfter);
+      }
       setError(result.error);
       setIsSubmitting(false);
       return;
@@ -208,11 +234,17 @@ export default function AuthLoginPage() {
               )}
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || lockSeconds > 0}
                 className="w-full py-3 px-4 bg-[#254d38] dark:bg-[#27533c] hover:bg-[#1c3c2b] dark:hover:bg-[#30684b] disabled:opacity-60 text-white font-semibold rounded-xl transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
-                <span>{isSubmitting ? "Signing In..." : "Sign In"}</span>
+                <span>
+                  {lockSeconds > 0
+                    ? `Locked (${formatLockTime(lockSeconds)})`
+                    : isSubmitting
+                      ? "Signing In..."
+                      : "Sign In"}
+                </span>
               </button>
             </form>
           )}

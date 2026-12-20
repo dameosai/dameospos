@@ -99,6 +99,7 @@ function api(pool, key, origin, dev = false) {
         const sql = async (q, ...p) => (await db.query(q, p)).rows;
         const result = await fn({ sql, req, res, b: req.body || {}, check });
         await db.query("commit");
+        if (res.headersSent) return;
         if (Buffer.isBuffer(result)) return res.type("image/webp").send(result);
         res.json(result ?? { ok: true });
       } catch (e) {
@@ -135,13 +136,53 @@ function api(pool, key, origin, dev = false) {
       "select * from accounts where enabled and (username=$1 or email=$1) for update",
       b.identifier.trim().toLowerCase(),
     );
-    check(
+    if (u) {
+      const [lockRow] = await sql(
+        "select attempts, greatest(0, ceil(extract(epoch from (expires - now()))))::int as remaining from challenges where account=$1 and kind='login_lock' and expires > now()",
+        u.id,
+      );
+      if (lockRow && lockRow.attempts >= 5 && lockRow.remaining > 0) {
+        const mins = Math.floor(lockRow.remaining / 60);
+        const secs = lockRow.remaining % 60;
+        res.status(429).json({
+          error: `Too many failed attempts. Please wait ${mins}:${String(secs).padStart(2, "0")} before trying again.`,
+          retryAfter: lockRow.remaining,
+        });
+        return;
+      }
+    }
+    const validPassword =
       u &&
-        (dev || u.id !== "ADM-001" || !u.must_change) &&
-        (await bcrypt.compare(b.password, u.password_hash)),
-      401,
-      "Invalid credentials or inactive account",
-    );
+      (dev || u.id !== "ADM-001" || !u.must_change) &&
+      (await bcrypt.compare(b.password, u.password_hash));
+    if (!validPassword) {
+      if (u) {
+        const [updated] = await sql(
+          `insert into challenges(account,kind,digest,expires,attempts)
+           values($1,'login_lock','',now()+interval '5 minutes',1)
+           on conflict(account,kind) do update set
+             attempts = case when challenges.expires <= now() then 1 else challenges.attempts + 1 end,
+             expires = case
+               when challenges.expires <= now() or challenges.attempts + 1 >= 5
+                 then now() + interval '5 minutes'
+               else challenges.expires
+             end
+           returning attempts, greatest(0, ceil(extract(epoch from (expires - now()))))::int as remaining`,
+          u.id,
+        );
+        if (updated && updated.attempts >= 5) {
+          const remaining = Math.max(1, updated.remaining || 300);
+          res.status(429).json({
+            error: "Too many failed attempts. Account login is locked for 5:00 minutes.",
+            retryAfter: remaining,
+          });
+          return;
+        }
+      }
+      res.status(401).json({ error: "Invalid credentials or inactive account" });
+      return;
+    }
+    await sql("delete from challenges where account=$1 and kind='login_lock'", u.id);
     if (!(await secondFactor(sql, u, b, check)))
       return { challenge: true, error: b.code ? "Invalid code" : null };
     const sid = randomUUID();

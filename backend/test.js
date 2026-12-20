@@ -230,6 +230,15 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
   );
   await call("state", null, 401);
 
+  const lockApp = api(pool, randomBytes(48).toString("hex"), origin, true);
+  server.removeAllListeners("request").on("request", lockApp);
+  for (let i = 0; i < 4; i++) {
+    await call("login", { identifier: email, password: "wrong-password" }, 401);
+  }
+  const lockedRes = await call("login", { identifier: email, password: "wrong-password" }, 429);
+  assert.ok(lockedRes.retryAfter > 0 && lockedRes.retryAfter <= 300);
+  await call("login", { identifier: email, password }, 429);
+
   const forms = api(pool, randomBytes(48).toString("hex"), origin, true);
   server.removeAllListeners("request").on("request", forms);
   await call("submit/contact", { email, firstName: "Test", message: "Test" });

@@ -9,6 +9,7 @@ export const verifyAgentCredentials = (username, pin) =>
 export const verifyAgentPasswordCredentials = (identifier, password, code) =>
   request("login", { identifier, password, code, includeDashboard: true }).catch((e) => ({
     error: e.message,
+    retryAfter: e.retryAfter,
   }));
 export async function logoutTerminal() {
   await request("logout", {});
