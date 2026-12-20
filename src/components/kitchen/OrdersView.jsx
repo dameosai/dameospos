@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import ThermalPrintButton from "../pos/ThermalPrintButton";
 import KitchenReceipt from "@/components/pos/KitchenReceipt";
-import PosReceipt from "@/components/pos/PosReceipt";
 import {
   LOGGED_IN_AGENT,
   getStoredAgentOrders,
@@ -607,7 +606,7 @@ export default function OrdersView() {
         )}
       </div>
 
-      {/* Reprint KOT & Customer Receipt Modal */}
+      {/* Reprint KOT Modal (Kitchen only) */}
       {reprintOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-2xs p-4 animate-in fade-in">
           <div className="bg-white dark:bg-[#161d19] border border-gray-100 dark:border-[#27352d] rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -616,7 +615,7 @@ export default function OrdersView() {
                 <Printer className="w-4 h-4 text-[#254d38] dark:text-emerald-400" />
                 <div>
                   <h3 className="text-sm font-extrabold text-gray-900 dark:text-white">
-                    Reprint Order #{reprintOrder.orderId}
+                    Reprint KOT #{reprintOrder.orderId}
                   </h3>
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">
                     Receipt no. : {reprintOrder.receiptNumber} &bull;{" "}
@@ -635,35 +634,6 @@ export default function OrdersView() {
             </div>
 
             <div className="p-5 overflow-y-auto space-y-4">
-              {/* Tabs: Kitchen / Customer */}
-              <div className="grid grid-cols-2 gap-1.5 bg-gray-100 dark:bg-[#1e2722] p-1 rounded-xl max-w-90 mx-auto w-full text-xs">
-                <button
-                  type="button"
-                  onClick={() => setReprintTab("kitchen")}
-                  className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg font-semibold transition cursor-pointer ${
-                    reprintTab === "kitchen"
-                      ? "bg-[#254d38] dark:bg-[#27533c] text-white shadow-xs"
-                      : "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
-                  }`}
-                >
-                  <ChefHat className="w-3.5 h-3.5" />
-                  <span>Kitchen</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setReprintTab("customer")}
-                  className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg font-semibold transition cursor-pointer ${
-                    reprintTab === "customer"
-                      ? "bg-[#254d38] dark:bg-[#27533c] text-white shadow-xs"
-                      : "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
-                  }`}
-                >
-                  <Receipt className="w-3.5 h-3.5" />
-                  <span>Customer</span>
-                </button>
-              </div>
-
-
               {(() => {
                 const isOffPremise =
                   reprintOrder.tableNumber === "Takeaway" ||
@@ -675,52 +645,21 @@ export default function OrdersView() {
                     ? reprintOrder.tableNumber
                     : "Dine in",
                 };
-                const totalUnits = Math.max(
-                  1,
-                  (reprintOrder.items || []).reduce(
-                    (sum, i) => sum + (i.qty || 1),
-                    0,
-                  ),
-                );
-                const fallbackUnitPrice = Math.round(
-                  Number(reprintOrder.total || 0) / totalUnits,
-                );
                 const mappedItems = (reprintOrder.items || []).map((item) => ({
                   ...item,
                   quantity: item.qty || 1,
                   notes: item.notes || "",
-                  price: item.price ?? fallbackUnitPrice,
                 }));
-                const totals = {
-                  subtotal: reprintOrder.subtotal ?? reprintOrder.total,
-                  tax: reprintOrder.tax ?? 0,
-                  taxRate: reprintOrder.taxRate ?? 8,
-                  discount: reprintOrder.discount ?? 0,
-                  total: reprintOrder.total,
-                };
 
                 return (
                   <div className="space-y-4">
-                    {reprintTab === "kitchen" && (
-                      <KitchenReceipt
-                        receiptRef={receiptRef}
-                        receiptNumber={reprintOrder.receiptNumber}
-                        orderId={reprintOrder.orderId}
-                        customerInfo={customerInfo}
-                        cartItems={mappedItems}
-                      />
-                    )}
-                    {reprintTab === "customer" && (
-                      <PosReceipt
-                        receiptRef={receiptRef}
-                        receiptNumber={reprintOrder.receiptNumber}
-                        orderId={reprintOrder.orderId}
-                        customerInfo={customerInfo}
-                        cartItems={mappedItems}
-                        totals={totals}
-                        paymentMethod={reprintOrder.paymentMethod || "card"}
-                      />
-                    )}
+                    <KitchenReceipt
+                      receiptRef={receiptRef}
+                      receiptNumber={reprintOrder.receiptNumber}
+                      orderId={reprintOrder.orderId}
+                      customerInfo={customerInfo}
+                      cartItems={mappedItems}
+                    />
                   </div>
                 );
               })()}
@@ -734,8 +673,8 @@ export default function OrdersView() {
               >
                 Close
               </button>
-              <ThermalPrintButton key={reprintTab} kind={reprintTab} receiptRef={receiptRef}>
-                {reprintTab === "kitchen" ? "Print KOT" : "Print Receipt"}
+              <ThermalPrintButton kind="kitchen" receiptRef={receiptRef}>
+                Print KOT
               </ThermalPrintButton>
             </div>
           </div>
