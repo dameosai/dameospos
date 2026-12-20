@@ -33,7 +33,10 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#f4f6f4] dark:bg-[#0f1412] text-gray-900 dark:text-gray-100 antialiased">
+      <head>
+        <link href="https://fonts.cdnfonts.com/css/sreda" rel="stylesheet" />
+      </head>
+      <body className="min-h-full flex flex-col bg-[#f4f6f4] dark:bg-[#0f1412] text-gray-900 dark:text-gray-100 antialiased font-sans">
         <Script id="theme-init" strategy="beforeInteractive">
           {`
             try {

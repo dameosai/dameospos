@@ -359,6 +359,12 @@ function business(auth) {
       { cancelReason: String(b.reason || "") },
     );
   });
+  auth("get", "admin/subscription", ["Admin"], async ({ sql }) => {
+    const [row] = await sql(
+      "select id, package_type, price_pkr, currency, status, started_at, next_billing_date, facilities, updated_at from subscriptions order by updated_at desc limit 1",
+    );
+    return row || null;
+  });
   return snapshotFor;
 }
 module.exports = { business, publicUser };

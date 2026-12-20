@@ -7,6 +7,7 @@ import {
   Briefcase,
   Users,
   UtensilsCrossed,
+  CreditCard,
   LogOut,
   X,
 } from "lucide-react";
@@ -35,6 +36,11 @@ export const DEFAULT_ADMIN_NAV_ITEMS = [
     label: "User",
     href: "/cafe-demo/admin/user",
     icon: Users,
+  },
+  {
+    label: "Subscription",
+    href: "/cafe-demo/admin/subscription",
+    icon: CreditCard,
   },
 ];
 
