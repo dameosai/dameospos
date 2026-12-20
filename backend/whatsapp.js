@@ -10,7 +10,7 @@ function getWhatsAppConfig() {
     appSecret: process.env.WHATSAPP_APP_SECRET || "",
     templateName: process.env.WHATSAPP_TEMPLATE_NAME || "password_recovery",
     templateLanguage: process.env.WHATSAPP_TEMPLATE_LANGUAGE || "en_US",
-    supportContact: process.env.WHATSAPP_SUPPORT_CONTACT || "support@dameosai.com",
+    supportContact: process.env.WHATSAPP_SUPPORT_CONTACT || "923700643983",
     otpExpiryMinutes: Number(process.env.WHATSAPP_OTP_EXPIRY_MINUTES || 10),
     otpLength: Number(process.env.WHATSAPP_OTP_LENGTH || 4),
     otpMaxAttempts: Number(process.env.WHATSAPP_OTP_MAX_ATTEMPTS || 5),
