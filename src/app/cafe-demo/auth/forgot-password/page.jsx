@@ -482,46 +482,40 @@ export default function ForgotPasswordPage() {
           {step === 3 && (
             <form onSubmit={handleResetPassword} className="space-y-4 text-xs">
               <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label
-                    htmlFor="new-password"
-                    className="block font-semibold text-gray-700 dark:text-gray-300"
-                  >
-                    New Password
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setShowPasswords((prev) => !prev)}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#254d38] dark:text-emerald-400 hover:underline cursor-pointer"
-                  >
-                    {showPasswords ? (
-                      <>
-                        <EyeOff className="w-3.5 h-3.5" />
-                        <span>Hide</span>
-                      </>
-                    ) : (
-                      <>
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>Show</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+                <label
+                  htmlFor="new-password"
+                  className="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5"
+                >
+                  New Password
+                </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-gray-400 dark:text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     id="new-password"
                     type={showPasswords ? "text" : "password"}
                     required
-                    minLength={6}
-                    placeholder="Minimum 6 characters"
+                    minLength={8}
+                    maxLength={12}
+                    placeholder="8 to 12 characters"
                     value={newPassword}
                     onChange={(e) => {
                       setNewPassword(e.target.value);
                       if (error) setError("");
                     }}
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-[#fbfbfa] dark:bg-[#1e2722] border border-gray-200 dark:border-[#2c3b32] text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-500"
+                    className="w-full pl-10 pr-10 py-2.5 bg-[#fbfbfa] dark:bg-[#1e2722] border border-gray-200 dark:border-[#2c3b32] text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-500"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPasswords((prev) => !prev)}
+                    aria-label={showPasswords ? "Hide password" : "Show password"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 transition cursor-pointer"
+                  >
+                    {showPasswords ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
                 </div>
               </div>
 
@@ -538,15 +532,28 @@ export default function ForgotPasswordPage() {
                     id="confirm-new-password"
                     type={showPasswords ? "text" : "password"}
                     required
-                    minLength={6}
+                    minLength={8}
+                    maxLength={12}
                     placeholder="Re-enter new password"
                     value={confirmPassword}
                     onChange={(e) => {
                       setConfirmPassword(e.target.value);
                       if (error) setError("");
                     }}
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-[#fbfbfa] dark:bg-[#1e2722] border border-gray-200 dark:border-[#2c3b32] text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-500"
+                    className="w-full pl-10 pr-10 py-2.5 bg-[#fbfbfa] dark:bg-[#1e2722] border border-gray-200 dark:border-[#2c3b32] text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-500"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPasswords((prev) => !prev)}
+                    aria-label={showPasswords ? "Hide password" : "Show password"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 transition cursor-pointer"
+                  >
+                    {showPasswords ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
                 </div>
               </div>
 

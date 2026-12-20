@@ -1,4 +1,13 @@
+const { randomInt } = require("node:crypto");
 const bcrypt = require("bcryptjs");
+const ID_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+function generateEmployeeId() {
+  let suffix = "";
+  for (let i = 0; i < 4; i++) {
+    suffix += ID_CHARS[randomInt(0, ID_CHARS.length)];
+  }
+  return `DPOS-${suffix}`;
+}
 const fields =
   "firstName lastName avatar countryIso countryCode mobileNumber address permanentAddress".split(
     " ",
@@ -96,8 +105,19 @@ function business(auth) {
         hash = await bcrypt.hash(v.password, 12);
       }
       if (!old) {
+        let newId;
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const candidate = generateEmployeeId();
+          const [exists] = await sql("select 1 from accounts where id=$1", candidate);
+          if (!exists) {
+            newId = candidate;
+            break;
+          }
+        }
+        check(newId, 503, "Could not generate a unique employee ID");
         const [created] = await sql(
-          "insert into accounts(username,email,department,profile,password_hash) values($1,$2,$3,$4,$5) returning *",
+          "insert into accounts(id,username,email,department,profile,password_hash) values($1,$2,$3,$4,$5,$6) returning *",
+          newId,
           username,
           email,
           department,

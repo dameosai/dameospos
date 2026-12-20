@@ -64,10 +64,11 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
   const adminLogin = await call("login", { identifier, password, includeDashboard: true });
   assert.deepEqual(adminLogin.initialState, await call("state"));
   assert.equal((await call("state")).users.length, 1);
-  await call("admin/accounts", {
+  const createdStaff = await call("admin/accounts", {
     action: "create",
     values: { department: "POS", username: "testoperator", password },
   });
+  assert.match(createdStaff.id, /^DPOS-[A-Z0-9]{4}$/);
   const product = {
     id: "p",
     name: "Test",
