@@ -87,10 +87,11 @@ function business(auth) {
       if (!old || v.password) {
         check(
           typeof v.password === "string" &&
-            v.password.length >= 12 &&
+            v.password.trim().length >= 8 &&
+            v.password.trim().length <= 12 &&
             Buffer.byteLength(v.password) <= 72,
           400,
-          "Password must be 12 characters or longer and at most 72 bytes",
+          "Password must be between 8 and 12 characters",
         );
         hash = await bcrypt.hash(v.password, 12);
       }

@@ -52,7 +52,7 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
   }
   await call("state", null, 401);
   const identifier = "talhabangyal",
-    password = randomBytes(18).toString("hex");
+    password = randomBytes(6).toString("hex");
   assert.equal(
     (await call("login", { identifier, password: current })).mustChange,
     false,
@@ -127,7 +127,7 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
   const staffLogin = await call("login", { identifier: "testoperator", password, includeDashboard: true });
   assert.equal(staffLogin.initialState, undefined);
   await call("state", null, 403);
-  const next = randomBytes(18).toString("hex");
+  const next = randomBytes(6).toString("hex");
   await call("password", { current: password, password: next });
   await call("login", { identifier: "testoperator", password: next });
   await call("admin/submissions", null, 403);

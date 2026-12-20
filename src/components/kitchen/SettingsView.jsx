@@ -102,8 +102,8 @@ export default function SettingsView() {
     setError("");
     setSuccessMsg("");
 
-    if (newPassword.trim().length < 12) {
-      setError("New password must be at least 12 characters long.");
+    if (newPassword.trim().length < 8 || newPassword.trim().length > 12) {
+      setError("New password must be between 8 and 12 characters long.");
       return;
     }
 
@@ -314,7 +314,7 @@ export default function SettingsView() {
                   </span>
                   <p className="text-gray-600 dark:text-gray-300 mt-1 leading-relaxed">
                     Update your Kitchen terminal account password. Use a strong
-                    password with at least 12 characters.
+                    password between 8 and 12 characters.
                   </p>
                 </div>
               </div>

@@ -120,10 +120,11 @@ function factors(route, auth, key) {
     check(
       step === "reset" &&
         typeof b.password === "string" &&
-        b.password.trim().length >= 12 &&
+        b.password.trim().length >= 8 &&
+        b.password.trim().length <= 12 &&
         Buffer.byteLength(b.password) <= 72,
       400,
-      "Password must be 12 characters or more and at most 72 bytes",
+      "Password must be between 8 and 12 characters",
     );
     if (!(await verify(sql, u, "reset", b.token)))
       return { error: "Expired password reset" };

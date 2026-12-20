@@ -154,8 +154,11 @@ export default function UserEditModal({
       setIsSaving(false);
       return;
     }
-    if ((isCreate || hasPasswordInput) && password.length < 12) {
-      setError("Password must be at least 12 characters.");
+    if (
+      (isCreate || hasPasswordInput) &&
+      (password.trim().length < 8 || password.trim().length > 12)
+    ) {
+      setError("Password must be between 8 and 12 characters.");
       setIsSaving(false);
       return;
     }

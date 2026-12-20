@@ -41,9 +41,10 @@ export default function StaffPasswordSetup() {
         required
         type="password"
         name="password"
-        minLength={12}
+        minLength={8}
+        maxLength={12}
         autoComplete="new-password"
-        placeholder="New password (at least 12 characters)"
+        placeholder="New password (8 to 12 characters)"
         className="w-full border rounded-xl p-3"
       />
       <button

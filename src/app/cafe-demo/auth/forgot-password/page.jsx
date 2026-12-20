@@ -184,8 +184,8 @@ export default function ForgotPasswordPage() {
     setError("");
     setSuccessMsg("");
 
-    if (newPassword.length < 12) {
-      setError("New password must be at least 12 characters.");
+    if (newPassword.trim().length < 8 || newPassword.trim().length > 12) {
+      setError("New password must be between 8 and 12 characters.");
       return;
     }
 

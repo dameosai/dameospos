@@ -236,11 +236,12 @@ function api(pool, key, origin, dev = false) {
     );
     check(
       typeof b.password === "string" &&
-        b.password.trim().length >= 12 &&
+        b.password.trim().length >= 8 &&
+        b.password.trim().length <= 12 &&
         Buffer.byteLength(b.password) <= 72 &&
         b.password !== b.current,
       400,
-      "Choose a new password of at least 12 characters and at most 72 bytes",
+      "Choose a new password between 8 and 12 characters",
     );
     await sql(
       "update accounts set password_hash=$2,must_change=false where id=$1",
