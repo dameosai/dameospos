@@ -35,13 +35,28 @@ export default function UserEditModal({
   mode = "edit",
   accountType = "employee",
   user,
+  existingUsers = [],
   onClose,
   onSave,
 }) {
   const isCreate = mode === "create";
   const isAccountUser = accountType === "user";
-  const roleOptions = isAccountUser ? ACCOUNT_USER_ROLES : EMPLOYEE_ROLES;
-  const defaultRoleMeta = roleOptions[0];
+  const takenRoles = useMemo(() => {
+    if (isAccountUser) return new Set();
+    return new Set(
+      (existingUsers || [])
+        .filter((u) => (isCreate ? true : u.userId !== user?.userId))
+        .map((u) => u.role)
+        .filter(Boolean),
+    );
+  }, [existingUsers, isAccountUser, isCreate, user?.userId]);
+  const roleOptions = useMemo(() => {
+    if (isAccountUser) return ACCOUNT_USER_ROLES;
+    return EMPLOYEE_ROLES.filter(
+      (opt) => !takenRoles.has(opt.role) || (!isCreate && opt.role === user?.role),
+    );
+  }, [isAccountUser, takenRoles, isCreate, user?.role]);
+  const defaultRoleMeta = roleOptions[0] || (isAccountUser ? ACCOUNT_USER_ROLES[0] : EMPLOYEE_ROLES[0]);
 
   const [form, setForm] = useState(() => ({
     firstName: user?.firstName || "",

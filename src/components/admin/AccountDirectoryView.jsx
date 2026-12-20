@@ -19,6 +19,7 @@ import AdminLayout from "./AdminLayout";
 import UserEditModal from "./UserEditModal";
 import UserDeleteModal from "./UserDeleteModal";
 import UserDisableModal from "./UserDisableModal";
+import { agent } from "../client";
 import {
   INITIAL_EMPLOYEES,
   INITIAL_ACCOUNT_USERS,
@@ -351,6 +352,8 @@ export default function AccountDirectoryView({ variant = "employee" }) {
                 <tbody className="divide-y divide-gray-100 dark:divide-[#27352d] text-xs">
                   {filteredUsers.map((user) => {
                     const isDisabled = user.status === "Disabled";
+                    const isCurrentAdmin =
+                      user.userId === agent.id || user.userId === agent.userId;
 
                     return (
                       <tr
@@ -459,37 +462,41 @@ export default function AccountDirectoryView({ variant = "employee" }) {
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
 
-                            <button
-                              type="button"
-                              onClick={() => setDeletingUser(user)}
-                              title="Delete Profile"
-                              aria-label={`Delete ${user.name}`}
-                              className="w-8 h-8 rounded-xl bg-red-50 dark:bg-red-950/30 hover:bg-red-600 dark:hover:bg-red-600 text-red-600 dark:text-red-400 hover:text-white border border-red-200/80 dark:border-red-900/50 flex items-center justify-center transition cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                            {!isCurrentAdmin && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => setDeletingUser(user)}
+                                  title="Delete Profile"
+                                  aria-label={`Delete ${user.name}`}
+                                  className="w-8 h-8 rounded-xl bg-red-50 dark:bg-red-950/30 hover:bg-red-600 dark:hover:bg-red-600 text-red-600 dark:text-red-400 hover:text-white border border-red-200/80 dark:border-red-900/50 flex items-center justify-center transition cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
 
-                            <button
-                              type="button"
-                              onClick={() => setDisablingUser(user)}
-                              title={
-                                isDisabled
-                                  ? "Enable Profile"
-                                  : "Disable Profile"
-                              }
-                              aria-label={
-                                isDisabled
-                                  ? `Enable ${user.name}`
-                                  : `Disable ${user.name}`
-                              }
-                              className={`w-8 h-8 rounded-xl border flex items-center justify-center transition cursor-pointer ${
-                                isDisabled
-                                  ? "bg-amber-500 text-white border-amber-500 hover:bg-amber-600"
-                                  : "bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-500 text-amber-700 dark:text-amber-300 hover:text-white border-amber-200/80 dark:border-amber-800/50"
-                              }`}
-                            >
-                              <Ban className="w-3.5 h-3.5" />
-                            </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setDisablingUser(user)}
+                                  title={
+                                    isDisabled
+                                      ? "Enable Profile"
+                                      : "Disable Profile"
+                                  }
+                                  aria-label={
+                                    isDisabled
+                                      ? `Enable ${user.name}`
+                                      : `Disable ${user.name}`
+                                  }
+                                  className={`w-8 h-8 rounded-xl border flex items-center justify-center transition cursor-pointer ${
+                                    isDisabled
+                                      ? "bg-amber-500 text-white border-amber-500 hover:bg-amber-600"
+                                      : "bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-500 text-amber-700 dark:text-amber-300 hover:text-white border-amber-200/80 dark:border-amber-800/50"
+                                  }`}
+                                >
+                                  <Ban className="w-3.5 h-3.5" />
+                                </button>
+                              </>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -509,6 +516,7 @@ export default function AccountDirectoryView({ variant = "employee" }) {
           isOpen
           mode="create"
           accountType={config.accountType}
+          existingUsers={users}
           onClose={() => setIsCreateOpen(false)}
           onSave={handleCreate}
         />
@@ -522,6 +530,7 @@ export default function AccountDirectoryView({ variant = "employee" }) {
           mode="edit"
           accountType={config.accountType}
           user={editingUser}
+          existingUsers={users}
           onClose={() => setEditingUser(null)}
           onSave={handleSaveEdit}
         />
