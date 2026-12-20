@@ -21,10 +21,8 @@ import {
 } from "@/lib/printer/settings.mjs";
 import {
   connectNormalPrinter,
-  discoverProfiles,
   printNormalTest,
 } from "@/lib/printer/manager.mjs";
-import { getProfileById } from "@/lib/printer/profiles.mjs";
 
 export default function PrinterSettings({ terminal = "POS" }) {
   const btStatus = useSyncExternalStore(
@@ -56,8 +54,11 @@ export default function PrinterSettings({ terminal = "POS" }) {
   const busy = isBluetooth ? btBusy : normalBusy;
   const displayStatus = isBluetooth ? btStatus : normalStatus;
 
-  const profiles = discoverProfiles(isBluetooth ? "bluetooth" : "normal");
-  const activeProfile = getProfileById(config.modelId);
+  const connectedPrinterName = btConnected
+    ? name
+    : normalConnected
+      ? "Normal System Printer"
+      : "No printer connected";
 
   const updateConfig = (patch) => {
     const next = savePrinterSettings(terminal, { ...config, ...patch });
@@ -73,16 +74,6 @@ export default function PrinterSettings({ terminal = "POS" }) {
     updateConfig({ mode: nextMode, modelId: nextModel, paperWidthMm: nextWidth });
   };
 
-  const handleModelChange = (modelId) => {
-    setError("");
-    setNotice("");
-    const profile = getProfileById(modelId);
-    updateConfig({
-      modelId,
-      paperWidthMm: profile.paperWidthMm === 58 ? 58 : 80,
-    });
-  };
-
   async function handleConnectToggle() {
     setError("");
     setNotice("");
@@ -94,8 +85,8 @@ export default function PrinterSettings({ terminal = "POS" }) {
           setNotice("Bluetooth printer disconnected.");
         } else {
           await connectPrinter();
-          updateConfig({ mode: "bluetooth" });
-          setNotice(`Connected and auto-configured ${name}.`);
+          updateConfig({ mode: "bluetooth", modelId: "sc03h-9da9" });
+          setNotice(`Connected to ${name}.`);
         }
       } catch (err) {
         setError(err.message);
@@ -111,12 +102,12 @@ export default function PrinterSettings({ terminal = "POS" }) {
 
     setNormalStatus("Connecting");
     try {
-      const result = await connectNormalPrinter(config);
+      await connectNormalPrinter(config);
       setNormalStatus("Connected");
-      setNotice(result.message);
+      setNotice("Connected to Normal System Printer.");
     } catch (err) {
       setNormalStatus("Disconnected");
-      setError(err.message || "Could not configure normal printer.");
+      setError(err.message || "Could not connect normal printer.");
     }
   }
 
@@ -136,21 +127,26 @@ export default function PrinterSettings({ terminal = "POS" }) {
 
   return (
     <section className="space-y-5 text-gray-900 dark:text-white">
-      {/* Status Banner */}
+      {/* Status Banner showing which printer is actually connected */}
       <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#f0f7f3] dark:bg-[#192b21] p-4">
         <Printer className="size-6 text-[#254d38] dark:text-emerald-300" />
         <div className="flex-1 min-w-0">
           <h2 className="font-bold text-sm">{terminal} thermal printer</h2>
-          <p className="text-sm truncate">
-            {activeProfile.brand} — {activeProfile.model} ({config.paperWidthMm}mm)
-          </p>
+          <p className="text-sm truncate font-medium">{connectedPrinterName}</p>
         </div>
-        <span role="status" className="text-xs font-semibold">
+        <span
+          role="status"
+          className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+            connected
+              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+              : "bg-gray-200/70 text-gray-700 dark:bg-[#24322a] dark:text-gray-300"
+          }`}
+        >
           {displayStatus}
         </span>
       </div>
 
-      {/* Two Radio Buttons: Bluetooth vs Normal Printer */}
+      {/* Two Radio Buttons: Bluetooth vs Normal Printer (model dropdown temporarily hidden) */}
       <fieldset disabled={busy} className="space-y-2.5">
         <legend className="font-bold text-sm">Select Printer Connection</legend>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -173,7 +169,7 @@ export default function PrinterSettings({ terminal = "POS" }) {
             <div>
               <span className="block text-xs font-bold">Bluetooth Printer</span>
               <span className="block text-[11px] text-gray-500 dark:text-gray-400">
-                BLE mini thermal printers (e.g. {name})
+                {name}
               </span>
             </div>
           </label>
@@ -197,46 +193,30 @@ export default function PrinterSettings({ terminal = "POS" }) {
             <div>
               <span className="block text-xs font-bold">Normal Printer</span>
               <span className="block text-[11px] text-gray-500 dark:text-gray-400">
-                USB, Wi-Fi, LAN, or OS system printer
+                USB, Wi-Fi, LAN, or system printer
               </span>
             </div>
           </label>
         </div>
       </fieldset>
 
-      {/* Always-Visible Printer Model & Paper Width Selection */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl border border-gray-200 dark:border-[#2c3b32] bg-[#fbfbfa] dark:bg-[#1e2722] text-xs">
-        <label className="space-y-1.5">
-          <span className="block font-semibold">
-            {isBluetooth ? "Bluetooth Printer Model" : "Normal Printer Model"}
-          </span>
-          <select
-            value={config.modelId}
-            disabled={busy}
-            onChange={(e) => handleModelChange(e.target.value)}
-            className="w-full p-2.5 rounded-xl border border-gray-200 dark:border-[#2c3b32] bg-white dark:bg-[#161d19] text-gray-900 dark:text-white"
-          >
-            {profiles.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.brand} — {p.model} ({p.paperWidthMm}mm)
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="space-y-1.5">
-          <span className="block font-semibold">Paper Width</span>
-          <select
-            value={config.paperWidthMm}
-            disabled={busy}
-            onChange={(e) => updateConfig({ paperWidthMm: Number(e.target.value) })}
-            className="w-full p-2.5 rounded-xl border border-gray-200 dark:border-[#2c3b32] bg-white dark:bg-[#161d19] text-gray-900 dark:text-white"
-          >
-            <option value={58}>58 mm (384 dots)</option>
-            <option value={80}>80 mm (576 dots)</option>
-          </select>
-        </label>
-      </div>
+      {/* Paper Width Selection */}
+      <fieldset disabled={busy} className="space-y-2">
+        <legend className="font-bold text-sm">Paper Size</legend>
+        <div className="flex flex-wrap gap-2">
+          {[58, 80].map((width) => (
+            <button
+              key={width}
+              type="button"
+              aria-pressed={config.paperWidthMm === width}
+              onClick={() => updateConfig({ paperWidthMm: width })}
+              className="rounded-xl border border-gray-300 dark:border-gray-600 px-4 py-2 text-xs font-semibold aria-pressed:bg-[#254d38] aria-pressed:text-white disabled:opacity-60 cursor-pointer"
+            >
+              {width} mm
+            </button>
+          ))}
+        </div>
+      </fieldset>
 
       {/* Bluetooth Darkness Control */}
       {isBluetooth && (
