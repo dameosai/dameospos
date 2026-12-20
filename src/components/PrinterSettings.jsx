@@ -21,6 +21,7 @@ import {
 } from "@/lib/printer/settings.mjs";
 import {
   connectNormalPrinter,
+  disconnectNormalPrinter,
   printNormalTest,
 } from "@/lib/printer/manager.mjs";
 
@@ -38,6 +39,7 @@ export default function PrinterSettings({ terminal = "POS" }) {
 
   const [config, setConfig] = useState(() => loadPrinterSettings(terminal));
   const [normalStatus, setNormalStatus] = useState("Disconnected");
+  const [normalPrinterName, setNormalPrinterName] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
@@ -56,8 +58,8 @@ export default function PrinterSettings({ terminal = "POS" }) {
 
   const connectedPrinterName = btConnected
     ? name
-    : normalConnected
-      ? "Normal System Printer"
+    : normalConnected && normalPrinterName
+      ? normalPrinterName
       : "No printer connected";
 
   const updateConfig = (patch) => {
@@ -95,6 +97,8 @@ export default function PrinterSettings({ terminal = "POS" }) {
     }
 
     if (normalConnected) {
+      await disconnectNormalPrinter();
+      setNormalPrinterName("");
       setNormalStatus("Disconnected");
       setNotice("Normal printer disconnected.");
       return;
@@ -102,12 +106,14 @@ export default function PrinterSettings({ terminal = "POS" }) {
 
     setNormalStatus("Connecting");
     try {
-      await connectNormalPrinter(config);
+      const result = await connectNormalPrinter();
+      setNormalPrinterName(result.name);
       setNormalStatus("Connected");
-      setNotice("Connected to Normal System Printer.");
+      setNotice(result.message);
     } catch (err) {
+      setNormalPrinterName("");
       setNormalStatus("Disconnected");
-      setError(err.message || "Could not connect normal printer.");
+      setError(err.message || "Could not verify printer connection.");
     }
   }
 

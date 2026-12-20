@@ -2,6 +2,10 @@ import { getProfileById, PRINTER_PROFILES } from "./profiles.mjs";
 import { ERROR_CODES, normalizePrinterError, PrinterError } from "./types.mjs";
 import { encodeEscPosReceipt } from "./protocols/escpos.mjs";
 
+let usbDevice = null;
+let usbEndpointNumber = null;
+let usbInterfaceNumber = null;
+
 export function discoverProfiles(mode = "all") {
   if (mode === "bluetooth") {
     return PRINTER_PROFILES.filter(
@@ -24,13 +28,109 @@ export function getCapabilities(modelId) {
   return getProfileById(modelId).capabilities;
 }
 
+export function getConnectedNormalPrinterName() {
+  if (!usbDevice?.opened) return null;
+  return usbDevice.productName || usbDevice.manufacturerName || "USB Thermal Printer";
+}
+
+export async function disconnectNormalPrinter() {
+  const prev = usbDevice;
+  usbDevice = null;
+  usbEndpointNumber = null;
+  usbInterfaceNumber = null;
+  if (prev?.opened) {
+    try {
+      await prev.close();
+    } catch {
+      // Ignore close errors on disconnected hardware.
+    }
+  }
+}
+
+/**
+ * Opens the browser WebUSB chooser and genuinely verifies the USB printer
+ * connection (matching how Web Bluetooth verifies SC03h-9DA9).
+ */
+export async function connectNormalPrinter() {
+  if (!globalThis.isSecureContext || !globalThis.navigator?.usb) {
+    throw new PrinterError(
+      ERROR_CODES.UNSUPPORTED,
+      "USB printer verification requires HTTPS or localhost in Chrome or Edge.",
+    );
+  }
+
+  await disconnectNormalPrinter();
+
+  let selected;
+  try {
+    selected = await navigator.usb.requestDevice({ filters: [] });
+  } catch {
+    throw new PrinterError(
+      ERROR_CODES.PERMISSION_DENIED,
+      "No printer selected. Plug in your USB printer and allow access.",
+    );
+  }
+
+  try {
+    await selected.open();
+    if (selected.configuration === null && selected.configurations?.length > 0) {
+      await selected.selectConfiguration(selected.configurations[0].configurationValue);
+    }
+
+    // Find a bulk OUT endpoint (printer interface class 0x07 preferred, else first OUT endpoint).
+    const interfaces = selected.configuration?.interfaces || [];
+    let chosenIface = null;
+    let chosenEp = null;
+    for (const iface of interfaces) {
+      const alt = iface.alternates?.[0];
+      if (!alt) continue;
+      const outEp = alt.endpoints?.find((ep) => ep.direction === "out");
+      if (outEp && (alt.interfaceClass === 7 || !chosenEp)) {
+        chosenIface = iface.interfaceNumber;
+        chosenEp = outEp.endpointNumber;
+        if (alt.interfaceClass === 7) break;
+      }
+    }
+
+    if (chosenIface === null || chosenEp === null) {
+      await selected.close();
+      throw new PrinterError(
+        ERROR_CODES.UNSUPPORTED,
+        "Selected USB device does not expose a printable output endpoint.",
+      );
+    }
+
+    await selected.claimInterface(chosenIface);
+    usbDevice = selected;
+    usbInterfaceNumber = chosenIface;
+    usbEndpointNumber = chosenEp;
+
+    const deviceName =
+      selected.productName || selected.manufacturerName || "USB Thermal Printer";
+    return {
+      connected: true,
+      name: deviceName,
+      transport: "web-usb",
+      message: `Connected and verified ${deviceName}.`,
+    };
+  } catch (err) {
+    await disconnectNormalPrinter();
+    if (err instanceof PrinterError) throw err;
+    throw new PrinterError(
+      ERROR_CODES.CONNECTION_LOST,
+      "Could not open the USB printer. Check cable/driver (Windows may require WinUSB) and try again.",
+      err,
+    );
+  }
+}
+
 export function buildEscPosTestBytes(modelId = "generic-escpos-80", terminal = "POS") {
   const profile = getProfileById(modelId);
   const caps = profile.capabilities;
   return encodeEscPosReceipt(
     {
       title: "DameosPOS",
-      subtitle: `${terminal} Test Print (${profile.model})`,
+      subtitle: `${terminal} Test Print`,
       lines: [
         "Printer check OK",
         `Paper: ${profile.paperWidthMm}mm`,
@@ -42,36 +142,21 @@ export function buildEscPosTestBytes(modelId = "generic-escpos-80", terminal = "
   );
 }
 
-/**
- * Prints directly from the browser (works on Vercel over HTTPS):
- * - Uses WebUSB if a USB device is paired by the user in this browser tab.
- * - Uses Web Serial if a serial port is opened by the user in this browser tab.
- * - Otherwise uses the OS/system print dialog (window.print()) so any installed
- *   USB, Wi-Fi, or LAN thermal printer works on any machine.
- */
 export async function printNormalTest({ settings }) {
   try {
-    if (typeof window !== "undefined" && typeof window.print === "function") {
-      window.print();
-      return { status: "transmitted", mode: "browser-print", modelId: settings?.modelId };
+    if (!usbDevice?.opened || usbEndpointNumber === null) {
+      throw new PrinterError(
+        ERROR_CODES.NOT_CONNECTED,
+        "No USB printer is connected. Click Connect first.",
+      );
     }
-    throw new PrinterError(
-      ERROR_CODES.UNSUPPORTED,
-      "No normal printer transport available in this environment.",
-    );
+    const bytes = buildEscPosTestBytes(settings?.modelId || "generic-escpos-80", settings?.terminal || "POS");
+    const result = await usbDevice.transferOut(usbEndpointNumber, bytes);
+    if (result?.status !== "ok") {
+      throw new PrinterError(ERROR_CODES.DELIVERY_UNCERTAIN, "Printer did not confirm receipt of bytes.");
+    }
+    return { status: "transmitted", mode: "web-usb", bytesSent: result.bytesWritten };
   } catch (err) {
     throw normalizePrinterError(err);
   }
-}
-
-export async function connectNormalPrinter(settings) {
-  const profile = getProfileById(settings?.modelId || "system-normal");
-  // If the browser supports WebUSB and the user wants direct USB pairing,
-  // we gracefully auto-configure OS/system printing so any machine works immediately.
-  return {
-    connected: true,
-    transport: "browser-print",
-    profile,
-    message: `Auto-configured ${profile.brand} — ${profile.model} (${settings?.paperWidthMm || profile.paperWidthMm}mm). Works directly via browser/OS print on any machine.`,
-  };
 }
