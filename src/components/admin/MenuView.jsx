@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import {
   Layers,
   FolderPlus,
+  Upload,
   Plus,
   Pencil,
   Trash2,
@@ -29,6 +30,7 @@ import {
   getStoredCategories,
   getStoredProducts,
   createStoredCategory,
+  importStoredCategories,
   updateStoredCategory,
   deleteStoredCategory,
   createStoredProduct,
@@ -52,6 +54,78 @@ function getStatusBadgeClass(status) {
 
 export default function MenuView() {
   const [categories, setCategories] = useState(INITIAL_MENU_CATEGORIES);
+  const categoryCsvRef = useRef(null);
+
+  const parseCsvLine = (line) => {
+    const result = [];
+    let current = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          current += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === "," && !inQuotes) {
+        result.push(current.trim());
+        current = "";
+      } else {
+        current += ch;
+      }
+    }
+    result.push(current.trim());
+    return result;
+  };
+
+  const handleCategoryCsvUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 1024 * 1024) {
+      showNotice("error", "CSV file must be 1 MB or smaller.");
+      return;
+    }
+    try {
+      const text = await file.text();
+      const lines = text
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (lines.length === 0) {
+        showNotice("error", "CSV file is empty.");
+        return;
+      }
+      if (lines.length > 201) {
+        showNotice("error", "CSV file can contain at most 200 categories at a time.");
+        return;
+      }
+      const firstCols = parseCsvLine(lines[0]).map((c) => c.toLowerCase());
+      const hasHeader =
+        firstCols[0] === "name" ||
+        firstCols[0] === "category" ||
+        firstCols[0] === "category name";
+      const dataLines = hasHeader ? lines.slice(1) : lines;
+      const rows = dataLines.map((line) => {
+        const cols = parseCsvLine(line);
+        return { name: cols[0] || "", description: cols[1] || "" };
+      });
+      const res = importStoredCategories(rows);
+      setCategories(getStoredCategories());
+      if (res.addedCount > 0) {
+        showNotice(
+          "success",
+          `Imported ${res.addedCount} categor${res.addedCount === 1 ? "y" : "ies"}${res.skippedCount > 0 ? ` (${res.skippedCount} skipped)` : ""}.`,
+        );
+      } else {
+        showNotice("warning", "No new categories found (all entries were empty or duplicates).");
+      }
+    } catch {
+      showNotice("error", "Could not read CSV file.");
+    }
+  };
   const [products, setProducts] = useState(INITIAL_MENU_PRODUCTS);
   const [selectedCategoryName, setSelectedCategoryName] = useState("All");
   const [categorySearch, setCategorySearch] = useState("");
@@ -278,14 +352,32 @@ export default function MenuView() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setIsCreateCategoryOpen(true)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-white bg-[#254d38] hover:bg-[#1b3a2a] dark:bg-[#27533c] dark:hover:bg-[#2f6348] shadow-xs transition cursor-pointer shrink-0"
-              >
-                <FolderPlus className="w-3.5 h-3.5" />
-                <span>New</span>
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <input
+                  ref={categoryCsvRef}
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={handleCategoryCsvUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => categoryCsvRef.current?.click()}
+                  title="Upload Categories CSV (columns: name, description)"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-[#254d38] dark:text-emerald-300 bg-[#f0f7f3] dark:bg-[#192b21] border border-[#254d38]/20 dark:border-emerald-700/30 hover:bg-[#e1efe7] dark:hover:bg-[#22392c] transition cursor-pointer shrink-0"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>CSV</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsCreateCategoryOpen(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-white bg-[#254d38] hover:bg-[#1b3a2a] dark:bg-[#27533c] dark:hover:bg-[#2f6348] shadow-xs transition cursor-pointer shrink-0"
+                >
+                  <FolderPlus className="w-3.5 h-3.5" />
+                  <span>New</span>
+                </button>
+              </div>
             </div>
 
             {/* Category Search Filter */}

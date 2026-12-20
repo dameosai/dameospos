@@ -589,16 +589,15 @@ export function MenuItemFormModal({
           <div>
             <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5 flex items-center gap-1.5">
               <FileText className="w-3.5 h-3.5 text-gray-400" />
-              <span>Description *</span>
+              <span>Description (optional)</span>
             </label>
             <textarea
               rows={3}
-              required
               value={form.description}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, description: e.target.value }))
               }
-              placeholder="Ingredients, portion size, or serving notes..."
+              placeholder="Ingredients, portion size, or serving notes (optional)..."
               className="w-full px-3.5 py-2.5 text-sm bg-[#f4f7f5] dark:bg-[#1e2722] border border-gray-200 dark:border-[#2c3b32] text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[#254d38] dark:focus:border-emerald-500 resize-none"
             />
           </div>

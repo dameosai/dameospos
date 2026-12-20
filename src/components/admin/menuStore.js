@@ -93,6 +93,44 @@ export function createStoredCategory({ name, description = "" }) {
   return { ok: true, category };
 }
 
+export function importStoredCategories(rows = []) {
+  const categories = getStoredCategories();
+  const seen = new Set(categories.map((c) => c.name.trim().toLowerCase()));
+  const added = [];
+  let skipped = 0;
+
+  for (let i = 0; i < rows.length; i++) {
+    const cleanName = String(rows[i]?.name || "").trim();
+    const cleanDescription = String(rows[i]?.description || "").trim();
+    if (!cleanName) {
+      skipped++;
+      continue;
+    }
+    const key = cleanName.toLowerCase();
+    if (seen.has(key)) {
+      skipped++;
+      continue;
+    }
+    seen.add(key);
+    const slug =
+      cleanName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "category";
+    const suffix = `${Date.now().toString(36).slice(-4)}-${i}`;
+    added.push({
+      id: `cat-${slug}-${suffix}`,
+      name: cleanName,
+      description: cleanDescription,
+    });
+  }
+
+  if (added.length > 0) {
+    saveStoredCategories([...categories, ...added]);
+  }
+  return { ok: true, addedCount: added.length, skippedCount: skipped };
+}
+
 export function updateStoredCategory(categoryId, { name, description = "" }) {
   const cleanName = String(name || "").trim();
   const cleanDescription = String(description || "").trim();
