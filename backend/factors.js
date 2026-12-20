@@ -37,9 +37,7 @@ function factors(route, auth, key) {
       );
       check(!recent, 429, "Please wait before requesting another verification code.");
 
-      const min = Math.pow(10, cfg.otpLength - 1);
-      const max = Math.pow(10, cfg.otpLength);
-      const code = String(randomInt(min, max));
+      const code = String(randomInt(100000, 1000000));
 
       await sql(
         "insert into challenges(account,kind,digest,expires,attempts) values($1,$2,$3,now() + ($4 * interval '1 minute'),0) on conflict(account,kind) do update set digest=excluded.digest,expires=excluded.expires,attempts=0",
@@ -64,7 +62,7 @@ function factors(route, auth, key) {
     );
     const to = u?.email;
     if (!to) return;
-    const code = String(randomInt(1000, 10000));
+    const code = String(randomInt(100000, 1000000));
     await sql(
       "insert into challenges(account,kind,digest) values($1,$2,$3) on conflict(account,kind) do update set digest=excluded.digest,expires=now()+interval '5 minutes',attempts=0",
       u.id,

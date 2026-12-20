@@ -22,7 +22,7 @@ import {
 import ThemeToggle from "@/components/pos/ThemeToggle";
 import { request } from "@/components/client";
 
-const CODE_LENGTH = 4;
+const CODE_LENGTH = 6;
 const RESEND_TIMER_SECONDS = 30;
 
 export default function ForgotPasswordPage() {
@@ -33,11 +33,11 @@ export default function ForgotPasswordPage() {
   // Step 1: Email or Username + Channel
   const [identifier, setIdentifier] = useState("");
   const [deliveryChannel, setDeliveryChannel] = useState("whatsapp");
-  const otpLength = 4;
+  const otpLength = CODE_LENGTH;
   const resendCooldown = deliveryChannel === "whatsapp" ? 60 : RESEND_TIMER_SECONDS;
 
-  // Step 2: 4-digit OTP + resend timer
-  const [otpDigits, setOtpDigits] = useState(["", "", "", ""]);
+  // Step 2: 6-digit OTP + resend timer
+  const [otpDigits, setOtpDigits] = useState(Array(CODE_LENGTH).fill(""));
   const [secondsLeft, setSecondsLeft] = useState(60);
   const [resendNotice, setResendNotice] = useState("");
   const otpRefs = useRef([]);
@@ -125,7 +125,7 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setError("");
 
-    const updated = ["", "", "", ""];
+    const updated = Array(CODE_LENGTH).fill("");
     for (let i = 0; i < pasted.length; i += 1) {
       updated[i] = pasted[i];
     }
@@ -148,10 +148,10 @@ export default function ForgotPasswordPage() {
       setDeliveryChannel(channelOverride);
     }
     setError("");
-    setOtpDigits(["", "", "", ""]);
-    setSecondsLeft(RESEND_TIMER_SECONDS);
+    setOtpDigits(Array(CODE_LENGTH).fill(""));
+    setSecondsLeft(nextChannel === "whatsapp" ? 60 : RESEND_TIMER_SECONDS);
     setResendNotice(
-      `A new 4-digit code has been sent to your ${
+      `A new ${CODE_LENGTH}-digit code has been sent to your ${
         nextChannel === "whatsapp" ? "WhatsApp" : "Email"
       }.`,
     );
@@ -162,8 +162,8 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setError("");
     const code = otpDigits.join("");
-    if (!/^\d{4}$/.test(code)) {
-      setError("Please enter 4 digits of verification code.");
+    if (!new RegExp(`^\\d{${CODE_LENGTH}}$`).test(code)) {
+      setError(`Please enter ${CODE_LENGTH} digits of verification code.`);
       return;
     }
 
@@ -242,7 +242,7 @@ export default function ForgotPasswordPage() {
               <p className="text-xs text-gray-500 dark:text-gray-400">
                 {step === 1 && "Step 1 of 3: Enter your email or username."}
                 {step === 2 &&
-                  `Step 2 of 3: Enter the 4-digit code sent via ${channelLabel}.`}
+                  `Step 2 of 3: Enter the 6-digit code sent via ${channelLabel}.`}
                 {step === 3 && "Step 3 of 3: Create your new password."}
               </p>
             </div>
@@ -251,7 +251,7 @@ export default function ForgotPasswordPage() {
             <div className="grid grid-cols-3 gap-2">
               {[
                 { num: 1, label: "Account" },
-                { num: 2, label: "4-Digit Code" },
+                { num: 2, label: "6-Digit Code" },
                 { num: 3, label: "New Password" },
               ].map((item) => {
                 const active = step === item.num;
@@ -364,13 +364,13 @@ export default function ForgotPasswordPage() {
                 type="submit"
                 className="w-full py-3 px-4 bg-[#254d38] dark:bg-[#27533c] hover:bg-[#1c3c2b] dark:hover:bg-[#30684b] text-white font-semibold rounded-xl transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>Send 4-Digit Code</span>
+                <span>Send 6-Digit Code</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
           )}
 
-          {/* STEP 2: 4-DIGIT CODE (4 SEPARATE BOXES) + 30s TIMER */}
+          {/* STEP 2: 6-DIGIT CODE (6 SEPARATE BOXES) + RESEND TIMER */}
           {step === 2 && (
             <form onSubmit={handleVerifyCode} className="space-y-5 text-xs">
               {resendNotice && (
@@ -381,10 +381,10 @@ export default function ForgotPasswordPage() {
 
               <div>
                 <span className="block font-semibold text-gray-700 dark:text-gray-300 mb-3 text-center">
-                  Enter 4-Digit Verification Code
+                  Enter 6-Digit Verification Code
                 </span>
                 <div
-                  className="grid grid-cols-4 gap-3 max-w-[260px] mx-auto"
+                  className="grid grid-cols-6 gap-2 max-w-[340px] mx-auto"
                   onPaste={handleOtpPaste}
                 >
                   {otpDigits.slice(0, otpLength).map((digit, idx) => (

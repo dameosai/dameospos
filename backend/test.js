@@ -157,7 +157,7 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
     },
     async sendMail(mail) {
       lastMail = mail;
-      const match = String(mail.text || "").match(/\b(\d{4})\b/);
+      const match = String(mail.text || "").match(/\b(\d{6})\b/);
       if (match) code = match[1];
       return { messageId: "test-msg-id", accepted: [mail.to], rejected: [] };
     },
@@ -195,7 +195,7 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
   await call("recovery/send", { identifier: email, channel: "whatsapp" });
   assert.equal(waPayload.template.name, "password_recovery");
   assert.equal(waPayload.template.language.code, "en_US");
-  assert.match(waCode, /^\d{4}$/);
+  assert.match(waCode, /^\d{6}$/);
   assert.equal(waPayload.template.components[1].parameters[0].text, waCode);
   await call("recovery/send", { identifier: email, channel: "whatsapp" }, 429);
 
