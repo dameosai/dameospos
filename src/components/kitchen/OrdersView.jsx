@@ -659,6 +659,7 @@ export default function OrdersView() {
                       orderId={reprintOrder.orderId}
                       customerInfo={customerInfo}
                       cartItems={mappedItems}
+                      timestamp={reprintOrder.createdAt || reprintOrder.created_at}
                     />
                   </div>
                 );

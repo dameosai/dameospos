@@ -26,6 +26,7 @@ export function getStoredAgentOrders() {
       status: o.status,
       isCancelled: o.status === "Cancelled",
       orderTime: time(o.created_at),
+      createdAt: o.created_at,
       updatedAt: time(stamp),
       updatedAtMs: Date.parse(stamp),
       time: time(stamp),
