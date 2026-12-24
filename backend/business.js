@@ -187,6 +187,23 @@ function business(auth) {
     if (b.avatar !== undefined) {
       check(isSafeImageUrl(String(b.avatar || "").trim()), 400, "Invalid avatar URL");
     }
+    const nextMobile = typeof b.mobileNumber === "string" ? b.mobileNumber.trim() : u.profile?.mobileNumber || "";
+    const nextCountryCode = typeof b.countryCode === "string" ? b.countryCode.trim() : u.profile?.countryCode || "";
+    const emailChanged = Boolean(u.email && email !== u.email);
+    const mobileChanged = Boolean(
+      u.profile?.mobileNumber &&
+        (nextMobile !== u.profile.mobileNumber ||
+          (u.profile?.countryCode && nextCountryCode !== u.profile.countryCode)),
+    );
+    if (emailChanged || mobileChanged) {
+      check(
+        typeof b.currentPassword === "string" &&
+          Buffer.byteLength(b.currentPassword) <= 72 &&
+          (await bcrypt.compare(b.currentPassword, u.password_hash)),
+        400,
+        "Confirm your current password to change your email or mobile number",
+      );
+    }
     await sql(
       "update accounts set profile=profile||$2::jsonb,email=$3 where id=$1",
       u.id,

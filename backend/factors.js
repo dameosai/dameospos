@@ -148,6 +148,15 @@ function factors(route, auth, key) {
   auth("post", "factor/save", null, async ({ sql, u, b, check }) => {
     const method = b.enabled ? b.method : null;
     check(!method || ["authenticator", "whatsapp", "email"].includes(method));
+    if (u.factor && u.factor !== method) {
+      check(
+        typeof b.currentPassword === "string" &&
+          Buffer.byteLength(b.currentPassword) <= 72 &&
+          (await bcrypt.compare(b.currentPassword, u.password_hash)),
+        400,
+        "Confirm your current password to change or disable 2-Step Authentication",
+      );
+    }
     if (method === "authenticator" && (b.code || !u.secret))
       check(
         u.pending &&

@@ -197,6 +197,19 @@ export default function ProfileView() {
         permanentAddress: draftProfile.permanentAddress.trim(),
         avatar: avatarUrl,
       };
+      const emailChanged = Boolean(profile.email && updated.email.toLowerCase() !== profile.email.toLowerCase());
+      const mobileChanged = Boolean(
+        profile.mobileNumber &&
+          (updated.mobileNumber !== profile.mobileNumber || updated.countryCode !== profile.countryCode),
+      );
+      if (emailChanged || mobileChanged) {
+        const pw = window.prompt("Enter your current password to confirm your email or mobile number change:");
+        if (!pw) {
+          setIsSaving(false);
+          return;
+        }
+        updated.currentPassword = pw;
+      }
       await write("profile", updated);
       setProfile(updated);
       setDraftProfile(updated);

@@ -145,6 +145,7 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
   const email = "test@example.invalid";
   await call("profile", { email });
   assert.equal((await call("state")).user.email, email);
+  await call("profile", { email: "attacker@example.invalid" }, 400);
   const { TOTP, Secret } = require("otpauth");
   const setup = await call("factor/setup", {});
   const otp = new TOTP({ secret: Secret.fromBase32(setup.secret) });
@@ -154,6 +155,7 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
     code: otp.generate(),
   });
   assert.ok((await call("state")).user.twoFactor.enabled);
+  await call("factor/save", { enabled: false }, 400);
 
   const { setTransporterForTest } = require("./email");
   process.env.SMTP_PASS = "test-smtp-pass";

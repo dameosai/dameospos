@@ -170,6 +170,13 @@ export default function SettingsView() {
       whatsappEnabled,
       emailEnabled,
     };
+    const currentMethod = LOGGED_IN_AGENT.twoFactor?.enabled ? LOGGED_IN_AGENT.twoFactor?.method : null;
+    const nextMethod = updated.enabled ? updated.method : null;
+    if (currentMethod && currentMethod !== nextMethod) {
+      const pw = window.prompt("Enter your current password to change or disable 2-Step Authentication:");
+      if (!pw) return;
+      updated.currentPassword = pw;
+    }
     try {
       await write("factor/save", updated);
     } catch (e) {
