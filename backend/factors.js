@@ -62,9 +62,15 @@ function factors(route, auth, key) {
     );
     const to = u?.email;
     if (!to) return;
+    const [recentEmail] = await sql(
+      "select 1 from challenges where account=$1 and kind=$2 and expires > now() + interval '5 minutes' - interval '60 seconds'",
+      u.id,
+      kind,
+    );
+    check(!recentEmail, 429, "Please wait before requesting another verification code.");
     const code = String(randomInt(100000, 1000000));
     await sql(
-      "insert into challenges(account,kind,digest) values($1,$2,$3) on conflict(account,kind) do update set digest=excluded.digest,expires=now()+interval '5 minutes',attempts=0",
+      "insert into challenges(account,kind,digest,expires,attempts) values($1,$2,$3,now()+interval '5 minutes',0) on conflict(account,kind) do update set digest=excluded.digest,expires=now()+interval '5 minutes',attempts=0",
       u.id,
       kind,
       hash(code),
@@ -121,10 +127,9 @@ function factors(route, auth, key) {
       step === "reset" &&
         typeof b.password === "string" &&
         b.password.trim().length >= 8 &&
-        b.password.trim().length <= 12 &&
         Buffer.byteLength(b.password) <= 72,
       400,
-      "Password must be between 8 and 12 characters",
+      "Password must be at least 8 characters",
     );
     if (!(await verify(sql, u, "reset", b.token)))
       return { error: "Expired password reset" };

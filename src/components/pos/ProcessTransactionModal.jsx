@@ -81,6 +81,10 @@ export default function ProcessTransactionModal({
 
   const handlePay = async () => {
     if (paying.current) return;
+    if (paymentMethod === "cash" && (!Number.isFinite(cashNum) || cashNum < totalAmount)) {
+      alert("Cash tendered must be at least the total amount due.");
+      return;
+    }
     paying.current = true;
     const now = new Date();
     const nextReceipt = generateReceiptId(now);

@@ -270,10 +270,13 @@ async function sendEmail({ to, subject, text, html, cc, bcc, attachments = [], e
 }
 
 async function sendTemplateEmail({ to, template, data = {}, cc, bcc, attachments = [] }) {
-  const builder = templates[template];
-  if (!builder) {
-    throw new Error(`Unknown email template: ${template}`);
+  if (!Object.hasOwn(templates, template)) {
+    throw Object.assign(new Error(`Unknown email template: ${template}`), {
+      status: 400,
+      publicMessage: "Unknown email template",
+    });
   }
+  const builder = templates[template];
   const built = builder(data);
   return sendEmail({
     to,

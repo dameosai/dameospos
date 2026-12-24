@@ -12,6 +12,17 @@ const fields =
   "firstName lastName avatar countryIso countryCode mobileNumber address permanentAddress".split(
     " ",
   );
+function isSafeImageUrl(url) {
+  if (!url) return true;
+  if (typeof url !== "string" || url.length > 512) return false;
+  if (/^\/(api\/images|logo)\/[a-zA-Z0-9._-]+$/.test(url)) return true;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 function profile(b, keys = fields) {
   return Object.fromEntries(
     keys
@@ -97,10 +108,9 @@ function business(auth) {
         check(
           typeof v.password === "string" &&
             v.password.trim().length >= 8 &&
-            v.password.trim().length <= 12 &&
             Buffer.byteLength(v.password) <= 72,
           400,
-          "Password must be between 8 and 12 characters",
+          "Password must be at least 8 characters",
         );
         hash = await bcrypt.hash(v.password, 12);
       }
@@ -158,6 +168,7 @@ function business(auth) {
           id,
           newId,
         );
+        await sql("delete from sessions where account=$1", newId);
         return { ok: true, user: publicUser(updated) };
       }
       if (action === "delete")
@@ -173,6 +184,9 @@ function business(auth) {
   auth("post", "profile", null, async ({ sql, u, b, check }) => {
     const email = b.email?.trim().toLowerCase() || null;
     check(!email || /^\S+@\S+$/.test(email));
+    if (b.avatar !== undefined) {
+      check(isSafeImageUrl(String(b.avatar || "").trim()), 400, "Invalid avatar URL");
+    }
     await sql(
       "update accounts set profile=profile||$2::jsonb,email=$3 where id=$1",
       u.id,
@@ -258,7 +272,16 @@ function business(auth) {
           ),
         );
       if (kind === "products")
-        check(data.every((x) => Number.isSafeInteger(x.price) && x.price > 0));
+        check(
+          data.every(
+            (x) =>
+              Number.isSafeInteger(x.price) &&
+              x.price > 0 &&
+              (x.image === undefined || isSafeImageUrl(x.image)),
+          ),
+          400,
+          "Invalid product price or image URL",
+        );
       const rows =
         revision === 0
           ? await sql(
@@ -313,14 +336,20 @@ function business(auth) {
         409,
         "Menu changed or item unavailable",
       );
+      const extras = Array.isArray(i.extras)
+        ? i.extras.filter((x) => typeof x === "string").slice(0, 20).map((x) => x.slice(0, 64))
+        : [];
+      const allergies = Array.isArray(i.allergies)
+        ? i.allergies.filter((x) => typeof x === "string").slice(0, 20).map((x) => x.slice(0, 64))
+        : [];
       return {
         id: i.id,
         name: p.name,
         qty: i.quantity,
         price: p.price,
-        notes: String(i.notes || ""),
-        extras: i.extras,
-        allergies: i.allergies,
+        notes: String(i.notes || "").slice(0, 512),
+        extras,
+        allergies,
       };
     });
     const subtotal = items.reduce((a, i) => a + i.qty * i.price, 0);

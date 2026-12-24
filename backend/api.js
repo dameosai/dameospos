@@ -1,7 +1,7 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
-const { randomUUID, createHash } = require("node:crypto");
+const { randomUUID, createHash, timingSafeEqual } = require("node:crypto");
 const { rateLimit } = require("express-rate-limit");
 const multer = require("multer");
 const sharp = require("sharp");
@@ -17,6 +17,13 @@ function check(ok, status = 400, message = "Invalid request") {
   if (!ok)
     throw Object.assign(Error(message), { status, publicMessage: message });
 }
+const DUMMY_HASH = "$2b$12$CwTycUXWue0Thq9StjUM0uJ8r2b0u1K4mV9x3t1q2w3e4r5t6y7u8";
+function safeEqualString(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || !a || !b) return false;
+  const ah = createHash("sha256").update(a, "utf8").digest();
+  const bh = createHash("sha256").update(b, "utf8").digest();
+  return timingSafeEqual(ah, bh);
+}
 function api(pool, key, origin, dev = false) {
   const app = express();
   app.disable("x-powered-by");
@@ -25,8 +32,9 @@ function api(pool, key, origin, dev = false) {
     const mode = req.query["hub.mode"];
     const tokenParam = req.query["hub.verify_token"];
     const challenge = req.query["hub.challenge"];
-    if (verifyToken && mode === "subscribe" && tokenParam === verifyToken) {
-      return res.status(200).send(String(challenge || ""));
+    res.set("X-Content-Type-Options", "nosniff");
+    if (verifyToken && mode === "subscribe" && safeEqualString(String(tokenParam || ""), verifyToken)) {
+      return res.type("text/plain").status(200).send(String(challenge || ""));
     }
     return res.sendStatus(403);
   });
@@ -69,6 +77,7 @@ function api(pool, key, origin, dev = false) {
       "/api/recovery",
       "/api/factor",
       "/api/email",
+      "/api/profile/upload",
     ],
     rateLimit({ windowMs: 60000, limit: 15 }),
   );
@@ -151,10 +160,9 @@ function api(pool, key, origin, dev = false) {
         return;
       }
     }
+    const passwordOk = await bcrypt.compare(b.password, u ? u.password_hash : DUMMY_HASH);
     const validPassword =
-      u &&
-      (dev || u.id !== "ADM-001" || !u.must_change) &&
-      (await bcrypt.compare(b.password, u.password_hash));
+      u && (dev || u.id !== "ADM-001" || !u.must_change) && passwordOk;
     if (!validPassword) {
       if (u) {
         const [updated] = await sql(
@@ -182,9 +190,33 @@ function api(pool, key, origin, dev = false) {
       res.status(401).json({ error: "Invalid credentials or inactive account" });
       return;
     }
-    await sql("delete from challenges where account=$1 and kind='login_lock'", u.id);
-    if (!(await secondFactor(sql, u, b, check)))
+    if (!(await secondFactor(sql, u, b, check))) {
+      if (b.code) {
+        const [updated] = await sql(
+          `insert into challenges(account,kind,digest,expires,attempts)
+           values($1,'login_lock','',now()+interval '5 minutes',1)
+           on conflict(account,kind) do update set
+             attempts = case when challenges.expires <= now() then 1 else challenges.attempts + 1 end,
+             expires = case
+               when challenges.expires <= now() or challenges.attempts + 1 >= 5
+                 then now() + interval '5 minutes'
+               else challenges.expires
+             end
+           returning attempts, greatest(0, ceil(extract(epoch from (expires - now()))))::int as remaining`,
+          u.id,
+        );
+        if (updated && updated.attempts >= 5) {
+          const remaining = Math.max(1, updated.remaining || 300);
+          res.status(429).json({
+            error: "Too many failed attempts. Account login is locked for 5:00 minutes.",
+            retryAfter: remaining,
+          });
+          return;
+        }
+      }
       return { challenge: true, error: b.code ? "Invalid code" : null };
+    }
+    await sql("delete from challenges where account=$1 and kind='login_lock'", u.id);
     const sid = randomUUID();
     await sql(
       "with expired as (delete from sessions where expires<=now()) insert into sessions(id,account,digest,expires) values($1,$2,$3,now()+interval '7 days')",
@@ -278,11 +310,10 @@ function api(pool, key, origin, dev = false) {
     check(
       typeof b.password === "string" &&
         b.password.trim().length >= 8 &&
-        b.password.trim().length <= 12 &&
         Buffer.byteLength(b.password) <= 72 &&
         b.password !== b.current,
       400,
-      "Choose a new password between 8 and 12 characters",
+      "Choose a new password of at least 8 characters",
     );
     await sql(
       "update accounts set password_hash=$2,must_change=false where id=$1",
@@ -312,15 +343,43 @@ function api(pool, key, origin, dev = false) {
     }
     await sql("update sessions set locked=true where id=$1", sid);
   });
-  auth("post", "unlock", null, async ({ sql, sid, b, u }) => {
+  auth("post", "unlock", null, async ({ sql, sid, b, u, res }) => {
     check(
       u.locked &&
-        u.username === b.username &&
         u.pin_hash &&
-        (await bcrypt.compare(b.pin, u.pin_hash)),
+        typeof b.username === "string" &&
+        typeof b.pin === "string" &&
+        Buffer.byteLength(b.pin) <= 72,
       400,
       "Incorrect username or PIN",
     );
+    const valid =
+      u.username === b.username && (await bcrypt.compare(b.pin, u.pin_hash));
+    if (!valid) {
+      const [updated] = await sql(
+        `insert into challenges(account,kind,digest,expires,attempts)
+         values($1,'pin_lock','',now()+interval '5 minutes',1)
+         on conflict(account,kind) do update set
+           attempts = case when challenges.expires <= now() then 1 else challenges.attempts + 1 end,
+           expires = case
+             when challenges.expires <= now() or challenges.attempts + 1 >= 5
+               then now() + interval '5 minutes'
+             else challenges.expires
+           end
+         returning attempts`,
+        u.id,
+      );
+      if (updated && updated.attempts >= 5) {
+        await sql("delete from sessions where id=$1", sid);
+        await sql("delete from challenges where account=$1 and kind='pin_lock'", u.id);
+        for (const n of ["access", "refresh"]) res.clearCookie(n, cookie);
+        res.status(429).json({ error: "Too many incorrect PIN attempts. Please sign in again." });
+        return;
+      }
+      res.status(400).json({ error: "Incorrect username or PIN" });
+      return;
+    }
+    await sql("delete from challenges where account=$1 and kind='pin_lock'", u.id);
     await sql("update sessions set locked=false where id=$1", sid);
   });
   const upload = multer({
@@ -357,19 +416,19 @@ function api(pool, key, origin, dev = false) {
     return Buffer.from(file.image);
   });
   const isEmail = (v) => typeof v === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
-  auth("post", "email/verify", "Admin", async () => {
+  auth("post", "email/verify", ["Admin"], async () => {
     try {
       return await verifyConnection();
     } catch {
       check(false, 503, "SMTP verification failed");
     }
   });
-  auth("post", "email/send", "Admin", async ({ b }) => {
+  auth("post", "email/send", ["Admin"], async ({ b }) => {
     check(isEmail(b.to), 400, "Valid recipient email is required");
     if (b.cc !== undefined) check(isEmail(b.cc), 400, "Invalid CC email");
     if (b.bcc !== undefined) check(isEmail(b.bcc), 400, "Invalid BCC email");
     if (b.template) {
-      check(typeof b.template === "string", 400, "Invalid template");
+      check(typeof b.template === "string" && b.template.length <= 64, 400, "Invalid template");
       return sendTemplateEmail({
         to: b.to.trim(),
         template: b.template,
@@ -378,8 +437,17 @@ function api(pool, key, origin, dev = false) {
         bcc: b.bcc?.trim(),
       });
     }
-    check(typeof b.subject === "string" && b.subject.trim().length > 0, 400, "Subject is required");
-    check(typeof b.text === "string" || typeof b.html === "string", 400, "Email body is required");
+    check(
+      typeof b.subject === "string" && b.subject.trim().length > 0 && b.subject.length <= 200,
+      400,
+      "Subject is required (max 200 chars)",
+    );
+    check(
+      (typeof b.text === "string" && b.text.length <= 20000) ||
+        (typeof b.html === "string" && b.html.length <= 50000),
+      400,
+      "Email body is required and within size limits",
+    );
     return sendEmail({
       to: b.to.trim(),
       subject: b.subject.trim(),

@@ -28,7 +28,8 @@ export function escposBold(on = false) {
 }
 
 export function escposText(text = "") {
-  return encoder.encode(String(text));
+  const safe = String(text).replace(/[\x00-\x1f\x7f]/g, " ");
+  return encoder.encode(safe);
 }
 
 export function escposLine(text = "") {
@@ -50,6 +51,9 @@ export function escposOpenDrawer(pin = 0) {
 
 export function escposQrCode(data = "", moduleSize = 6) {
   const bytes = encoder.encode(String(data));
+  if (bytes.length > 65532) {
+    throw new RangeError("QR payload exceeds maximum ESC/POS length (65532 bytes).");
+  }
   const len = bytes.length + 3;
   const pL = len & 0xff;
   const pH = (len >> 8) & 0xff;

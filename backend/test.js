@@ -220,7 +220,11 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
   assert.equal(verifyWebhookSignature(sampleBody, sig), true);
   assert.equal(verifyWebhookSignature(sampleBody, "sha256=bad"), false);
 
+  const c2 = await pool.connect();
+  await c2.query("delete from dameos.challenges where kind='recovery'");
+  c2.release();
   await call("recovery/send", { identifier: email, channel: "email" });
+  await call("recovery/send", { identifier: email, channel: "email" }, 429);
   assert.ok(lastMail.subject.includes("DameosPOS"));
   assert.ok(lastMail.html.includes("cid:dameospos-logo"));
   assert.ok(lastMail.attachments?.some((a) => a.cid === "dameospos-logo"));

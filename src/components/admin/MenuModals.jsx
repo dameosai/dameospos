@@ -347,12 +347,21 @@ export function MenuItemFormModal({
           method: "POST",
           body: formData,
         });
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.url) {
-            imageUrl = data.url;
-          }
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.url) {
+          setError(data?.error || "Image upload failed. Please upload a valid PNG, JPEG, or WebP image (max 2 MB).");
+          setIsSaving(false);
+          return;
         }
+        imageUrl = data.url;
+      } else if (
+        imageUrl &&
+        !/^\/(api\/images|logo)\/[a-zA-Z0-9._-]+$/.test(imageUrl) &&
+        !/^https:\/\//i.test(imageUrl)
+      ) {
+        setError("Image URL must be an uploaded image path or an https:// URL.");
+        setIsSaving(false);
+        return;
       }
 
       const result = onSave({
