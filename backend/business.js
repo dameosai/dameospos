@@ -353,11 +353,17 @@ function business(auth) {
       };
     });
     const subtotal = items.reduce((a, i) => a + i.qty * i.price, 0);
+    const maxPct = Math.max(0, Math.min(100, Number(process.env.MAX_POS_DISCOUNT_PERCENT ?? 100)));
+    const maxDiscount = u.department === "Admin" ? subtotal : (subtotal * maxPct) / 100;
     check(
       Number.isFinite(discount) &&
         discount >= 0 &&
-        discount <= subtotal &&
+        discount <= maxDiscount + 0.01 &&
         ["card", "cash", "qr"].includes(paymentMethod),
+      400,
+      discount > maxDiscount + 0.01
+        ? `Discount exceeds allowed limit (${maxPct}%)`
+        : "Invalid discount or payment method",
     );
     const tax = (subtotal * (paymentMethod === "card" ? 8 : 16)) / 100;
     const total = subtotal + tax - discount;
