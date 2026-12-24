@@ -19,7 +19,7 @@ import {
   Check,
   X,
 } from "lucide-react";
-import PrinterSettings from "../PrinterSettings";
+import PrinterSettings from "../printer/PrinterSettings";
 import AccountSidebar from "./AccountSidebar";
 import { LOGGED_IN_AGENT } from "./ordersStore";
 import {

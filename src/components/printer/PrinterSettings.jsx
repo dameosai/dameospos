@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Bluetooth, Printer, CheckCircle2 } from "lucide-react";
-import ThermalPrintButton from "./pos/ThermalPrintButton";
+import ThermalPrintButton from "../pos/ThermalPrintButton";
 import {
   connectPrinter,
   disconnectPrinter,
@@ -14,16 +14,16 @@ import {
   getDarkness,
   setDarkness,
   subscribeDarkness,
-} from "./pos/thermal.mjs";
+} from "../pos/thermal.mjs";
 import {
   loadPrinterSettings,
   savePrinterSettings,
-} from "@/lib/printer/settings.mjs";
+} from "./core/settings.mjs";
 import {
   connectNormalPrinter,
   disconnectNormalPrinter,
   printNormalTest,
-} from "@/lib/printer/manager.mjs";
+} from "./core/manager.mjs";
 
 export default function PrinterSettings({ terminal = "POS" }) {
   const btStatus = useSyncExternalStore(

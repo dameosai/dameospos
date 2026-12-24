@@ -1,6 +1,6 @@
 import { getProfileById, PRINTER_PROFILES } from "./profiles.mjs";
 import { ERROR_CODES, normalizePrinterError, PrinterError } from "./types.mjs";
-import { encodeEscPosReceipt } from "./protocols/escpos.mjs";
+import { encodeEscPosReceipt } from "../protocols/escpos.mjs";
 
 let usbDevice = null;
 let usbEndpointNumber = null;

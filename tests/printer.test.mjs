@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PRINTER_PROFILES, getProfileById } from "../src/lib/printer/profiles.mjs";
-import { encodeEscPosReceipt, escposCut, escposOpenDrawer, escposRasterImage } from "../src/lib/printer/protocols/escpos.mjs";
-import { encodeZplLabel, encodeEplLabel, encodeTsplLabel, encodeCpclLabel } from "../src/lib/printer/protocols/labels.mjs";
-import { PrintQueue } from "../src/lib/printer/queue.mjs";
-import { ERROR_CODES, JOB_STATUS, normalizePrinterError, PrinterError } from "../src/lib/printer/types.mjs";
-import { sanitizeSettings, loadPrinterSettings, savePrinterSettings } from "../src/lib/printer/settings.mjs";
+import { PRINTER_PROFILES, getProfileById } from "../src/components/printer/core/profiles.mjs";
+import { encodeEscPosReceipt, escposCut, escposOpenDrawer, escposRasterImage } from "../src/components/printer/protocols/escpos.mjs";
+import { encodeZplLabel, encodeEplLabel, encodeTsplLabel, encodeCpclLabel } from "../src/components/printer/protocols/labels.mjs";
+import { PrintQueue } from "../src/components/printer/core/queue.mjs";
+import { ERROR_CODES, JOB_STATUS, normalizePrinterError, PrinterError } from "../src/components/printer/core/types.mjs";
+import { sanitizeSettings, loadPrinterSettings, savePrinterSettings } from "../src/components/printer/core/settings.mjs";
 
 test("candidate catalog includes SC03h, mini, commercial, Star, label, and SUNMI models with explicit evidence", () => {
   assert.ok(PRINTER_PROFILES.length >= 60);
