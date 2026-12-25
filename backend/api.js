@@ -77,6 +77,7 @@ function api(pool, key, origin, dev = false) {
       "/api/recovery",
       "/api/factor",
       "/api/email",
+      "/api/profile",
       "/api/profile/upload",
     ],
     rateLimit({ windowMs: 60000, limit: 15 }),
@@ -270,10 +271,21 @@ function api(pool, key, origin, dev = false) {
       required[req.params.kind].every((k) => b[k]?.trim()) &&
         (!b.email || /^[^@\s]+@[^@\s]+$/.test(b.email)),
     );
+    const allowedFields = {
+      contact: ["firstName", "lastName", "email", "phone", "subject", "company", "message"],
+      privacy: ["email", "name", "requestType", "details", "message"],
+      post: ["authorName", "authorEmail", "postTitle", "postBody", "category"],
+      newsletter: ["email"],
+    };
+    const clean = Object.fromEntries(
+      allowedFields[req.params.kind]
+        .filter((k) => typeof b[k] === "string")
+        .map((k) => [k, b[k].trim().slice(0, 4000)]),
+    );
     await sql(
       "insert into submissions(kind,data) values($1,$2)",
       req.params.kind,
-      b,
+      clean,
     );
   });
   function auth(method, path, roles, fn) {
@@ -300,13 +312,35 @@ function api(pool, key, origin, dev = false) {
       return fn({ ...ctx, u, sid });
     });
   }
-  auth("post", "password", null, async ({ sql, b, u }) => {
-    check(
+  auth("post", "password", null, async ({ sql, b, u, sid, res }) => {
+    const ok =
       typeof b.current === "string" &&
-        (await bcrypt.compare(b.current, u.password_hash)),
-      400,
-      "Incorrect current password",
-    );
+      Buffer.byteLength(b.current) <= 72 &&
+      (await bcrypt.compare(b.current, u.password_hash));
+    if (!ok) {
+      const [updated] = await sql(
+        `insert into challenges(account,kind,digest,expires,attempts)
+         values($1,'login_lock','',now()+interval '5 minutes',1)
+         on conflict(account,kind) do update set
+           attempts = case when challenges.expires <= now() then 1 else challenges.attempts + 1 end,
+           expires = case
+             when challenges.expires <= now() or challenges.attempts + 1 >= 5
+               then now() + interval '5 minutes'
+             else challenges.expires
+           end
+         returning attempts`,
+        u.id,
+      );
+      if (updated && updated.attempts >= 5) {
+        await sql("delete from sessions where id=$1", sid);
+        for (const n of ["access", "refresh"]) res.clearCookie(n, cookie);
+        res.status(429).json({ error: "Too many incorrect password attempts. Please sign in again." });
+        return;
+      }
+      res.status(400).json({ error: "Incorrect current password" });
+      return;
+    }
+    await sql("delete from challenges where account=$1 and kind='login_lock'", u.id);
     check(
       typeof b.password === "string" &&
         b.password.trim().length >= 8 &&
@@ -322,14 +356,40 @@ function api(pool, key, origin, dev = false) {
     );
     await sql("delete from sessions where account=$1", u.id);
   });
-  auth("post", "pin", null, async ({ sql, b, u }) => {
+  auth("post", "pin", null, async ({ sql, b, u, sid, res }) => {
     check(
-      typeof b.pin === "string" &&
-        /^\d{4,6}$/.test(b.pin) &&
-        (await bcrypt.compare(b.current || "", u.pin_hash || u.password_hash)),
+      typeof b.pin === "string" && /^\d{4,6}$/.test(b.pin),
       400,
-      "Enter current PIN or account password for first setup",
+      "PIN must be 4 to 6 digits",
     );
+    const ok =
+      typeof b.current === "string" &&
+      Buffer.byteLength(b.current) <= 72 &&
+      (await bcrypt.compare(b.current, u.pin_hash || u.password_hash));
+    if (!ok) {
+      const [updated] = await sql(
+        `insert into challenges(account,kind,digest,expires,attempts)
+         values($1,'pin_lock','',now()+interval '5 minutes',1)
+         on conflict(account,kind) do update set
+           attempts = case when challenges.expires <= now() then 1 else challenges.attempts + 1 end,
+           expires = case
+             when challenges.expires <= now() or challenges.attempts + 1 >= 5
+               then now() + interval '5 minutes'
+             else challenges.expires
+           end
+         returning attempts`,
+        u.id,
+      );
+      if (updated && updated.attempts >= 5) {
+        await sql("delete from sessions where id=$1", sid);
+        for (const n of ["access", "refresh"]) res.clearCookie(n, cookie);
+        res.status(429).json({ error: "Too many incorrect attempts. Please sign in again." });
+        return;
+      }
+      res.status(400).json({ error: "Enter current PIN or account password for first setup" });
+      return;
+    }
+    await sql("delete from challenges where account=$1 and kind='pin_lock'", u.id);
     await sql(
       "update accounts set pin_hash=$2 where id=$1",
       u.id,

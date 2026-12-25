@@ -145,17 +145,37 @@ function factors(route, auth, key) {
     await sql("update accounts set pending=$2 where id=$1", u.id, secret);
     return { secret, qr: await QR.toDataURL(totp(u, secret).toString()) };
   });
-  auth("post", "factor/save", null, async ({ sql, u, b, check }) => {
+  auth("post", "factor/save", null, async ({ sql, u, b, check, sid }) => {
     const method = b.enabled ? b.method : null;
     check(!method || ["authenticator", "whatsapp", "email"].includes(method));
-    if (u.factor && u.factor !== method) {
-      check(
+    const replacingFactor =
+      u.factor && (u.factor !== method || (method === "authenticator" && Boolean(b.code)));
+    if (replacingFactor) {
+      const ok =
         typeof b.currentPassword === "string" &&
-          Buffer.byteLength(b.currentPassword) <= 72 &&
-          (await bcrypt.compare(b.currentPassword, u.password_hash)),
-        400,
-        "Confirm your current password to change or disable 2-Step Authentication",
-      );
+        Buffer.byteLength(b.currentPassword) <= 72 &&
+        (await bcrypt.compare(b.currentPassword, u.password_hash));
+      if (!ok) {
+        const [updated] = await sql(
+          `insert into challenges(account,kind,digest,expires,attempts)
+           values($1,'login_lock','',now()+interval '5 minutes',1)
+           on conflict(account,kind) do update set
+             attempts = case when challenges.expires <= now() then 1 else challenges.attempts + 1 end,
+             expires = case
+               when challenges.expires <= now() or challenges.attempts + 1 >= 5
+                 then now() + interval '5 minutes'
+               else challenges.expires
+             end
+           returning attempts`,
+          u.id,
+        );
+        if (updated && updated.attempts >= 5) {
+          await sql("delete from sessions where id=$1", sid);
+          check(false, 429, "Too many incorrect password attempts. Please sign in again.");
+        }
+        check(false, 400, "Confirm your current password to change or disable 2-Step Authentication");
+      }
+      await sql("delete from challenges where account=$1 and kind='login_lock'", u.id);
     }
     if (method === "authenticator" && (b.code || !u.secret))
       check(

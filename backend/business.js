@@ -80,11 +80,33 @@ function business(auth) {
         400,
         "Use your account settings for password changes",
       );
+      const selfEmail = v.email?.trim().toLowerCase() || null;
+      check(!selfEmail || /^\S+@\S+$/.test(selfEmail), 400, "Invalid email address");
+      if (v.avatar !== undefined) {
+        check(isSafeImageUrl(String(v.avatar || "").trim()), 400, "Invalid avatar URL");
+      }
+      const nextMobile = typeof v.mobileNumber === "string" ? v.mobileNumber.trim() : u.profile?.mobileNumber || "";
+      const nextCountryCode = typeof v.countryCode === "string" ? v.countryCode.trim() : u.profile?.countryCode || "";
+      const emailChanged = Boolean(u.email && selfEmail !== u.email);
+      const mobileChanged = Boolean(
+        u.profile?.mobileNumber &&
+          (nextMobile !== u.profile.mobileNumber ||
+            (u.profile?.countryCode && nextCountryCode !== u.profile.countryCode)),
+      );
+      if (emailChanged || mobileChanged) {
+        check(
+          typeof b.currentPassword === "string" &&
+            Buffer.byteLength(b.currentPassword) <= 72 &&
+            (await bcrypt.compare(b.currentPassword, u.password_hash)),
+          400,
+          "Confirm your current password to change your email or mobile number",
+        );
+      }
       const [updated] = await sql(
         "update accounts set profile=profile||$2::jsonb,email=$3 where id=$1 returning *",
         id,
         profile(v),
-        v.email?.trim().toLowerCase() || null,
+        selfEmail,
       );
       return publicUser(updated);
     }
@@ -196,13 +218,31 @@ function business(auth) {
           (u.profile?.countryCode && nextCountryCode !== u.profile.countryCode)),
     );
     if (emailChanged || mobileChanged) {
-      check(
+      const ok =
         typeof b.currentPassword === "string" &&
-          Buffer.byteLength(b.currentPassword) <= 72 &&
-          (await bcrypt.compare(b.currentPassword, u.password_hash)),
-        400,
-        "Confirm your current password to change your email or mobile number",
-      );
+        Buffer.byteLength(b.currentPassword) <= 72 &&
+        (await bcrypt.compare(b.currentPassword, u.password_hash));
+      if (!ok) {
+        const [updated] = await sql(
+          `insert into challenges(account,kind,digest,expires,attempts)
+           values($1,'login_lock','',now()+interval '5 minutes',1)
+           on conflict(account,kind) do update set
+             attempts = case when challenges.expires <= now() then 1 else challenges.attempts + 1 end,
+             expires = case
+               when challenges.expires <= now() or challenges.attempts + 1 >= 5
+                 then now() + interval '5 minutes'
+               else challenges.expires
+             end
+           returning attempts`,
+          u.id,
+        );
+        if (updated && updated.attempts >= 5) {
+          await sql("delete from sessions where account=$1", u.id);
+          check(false, 429, "Too many incorrect password attempts. Please sign in again.");
+        }
+        check(false, 400, "Confirm your current password to change your email or mobile number");
+      }
+      await sql("delete from challenges where account=$1 and kind='login_lock'", u.id);
     }
     await sql(
       "update accounts set profile=profile||$2::jsonb,email=$3 where id=$1",
@@ -385,6 +425,10 @@ function business(auth) {
     const tax = (subtotal * (paymentMethod === "card" ? 8 : 16)) / 100;
     const total = subtotal + tax - discount;
     check(Math.abs(total - b.total) < 0.01);
+    const safeCustomer = c && typeof c === "object" ? c : {};
+    const orderType = ["Dine in", "Takeaway", "Delivery"].includes(safeCustomer.orderType)
+      ? safeCustomer.orderType
+      : "Dine in";
     const data = {
       items,
       subtotal,
@@ -394,9 +438,9 @@ function business(auth) {
       paymentMethod,
       agentName: publicUser(u).name,
       tableNumber: String(
-        c.table && c.orderType === "Dine in" ? c.table : c.orderType,
-      ),
-      customerName: String(c.name || "Walk-in Guest"),
+        safeCustomer.table && orderType === "Dine in" ? safeCustomer.table : orderType,
+      ).slice(0, 64),
+      customerName: String(safeCustomer.name || "Walk-in Guest").slice(0, 120),
       terminal: u.profile.terminal || u.username,
     };
     await sql(
@@ -423,12 +467,15 @@ function business(auth) {
       409,
       "Order status changed",
     );
+    const patch = cancel
+      ? { cancelReason: typeof b.reason === "string" ? b.reason.trim().slice(0, 512) : "" }
+      : {};
     await sql(
       "update orders set status=$2,changed_by=$3,data=data||$4::jsonb where id=$1",
       b.id,
       b.status,
       u.id,
-      { cancelReason: String(b.reason || "") },
+      patch,
     );
   });
   auth("get", "admin/subscription", ["Admin"], async ({ sql }) => {
