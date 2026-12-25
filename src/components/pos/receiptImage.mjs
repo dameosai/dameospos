@@ -7,6 +7,7 @@ const layout = [
   "grid-template-columns", "gap", "justify-content", "align-items",
   "text-align", "text-transform", "letter-spacing", "line-height",
   "font-size", "font-weight", "font-style", "vertical-align",
+  "white-space", "flex-shrink", "min-width",
 ];
 
 export function snapshotReceipt(element, kind) {

@@ -43,16 +43,17 @@ export default function KitchenReceipt({
   });
 
   const totalUnits = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const isWide = paperWidthMm === 80;
 
   return (
     <div
       ref={receiptRef}
       data-receipt="kitchen"
       data-paper={paperWidthMm}
-      className={`bg-white text-neutral-900 font-mono leading-snug p-4 rounded-2xl border border-neutral-200 shadow-inner w-full mx-auto select-text ${
-        paperWidthMm === 80
-          ? "max-w-[340px] text-[12px]"
-          : "max-w-[260px] text-[11px]"
+      className={`bg-white text-neutral-900 font-mono leading-snug rounded-2xl border border-neutral-200 shadow-inner w-full mx-auto select-text ${
+        isWide
+          ? "max-w-[340px] p-4 text-[12px]"
+          : "max-w-[260px] p-3 text-[10.5px]"
       }`}
     >
       {/* Kitchen Ticket Header */}
@@ -72,40 +73,44 @@ export default function KitchenReceipt({
       <div className="border-t border-dashed border-neutral-400 my-1.5" />
 
       {/* Order & Receipt Metadata */}
-      <div className="space-y-1 text-[10px] py-0.5">
-        <div className="flex justify-between gap-2">
-          <span className="text-neutral-500 shrink-0">Order ID:</span>
-          <span className="font-extrabold text-neutral-900 tracking-wide text-right break-all">{orderId}</span>
-        </div>
-        <div className="flex justify-between gap-2">
-          <span className="text-neutral-500 shrink-0">Receipt:</span>
-          <span className="font-bold text-neutral-900 text-right break-all">{receiptNumber}</span>
-        </div>
-        <div className="flex justify-between gap-2">
-          <span className="text-neutral-500 shrink-0">Table:</span>
-          <span className="font-bold text-neutral-900 text-right">
-            {customerInfo?.table || "Takeaway"}
-          </span>
-        </div>
-        <div className="flex justify-between gap-2">
-          <span className="text-neutral-500 shrink-0">Date:</span>
-          <span className="font-semibold text-neutral-900 text-right">
-            {formattedDate} {formattedTime}
-          </span>
-        </div>
-        <div className="flex justify-between gap-2">
-          <span className="text-neutral-500 shrink-0">Agent:</span>
-          <span className="font-semibold text-neutral-900 text-right truncate">
-            {LOGGED_IN_AGENT.name} ({LOGGED_IN_AGENT.id})
-          </span>
-        </div>
+      <div
+        className={`space-y-0.5 py-0.5 leading-tight ${
+          isWide ? "text-[10.5px]" : "text-[9.5px]"
+        }`}
+      >
+        {[
+          { label: "Order ID", value: orderId, cls: "font-extrabold tracking-wide whitespace-nowrap" },
+          { label: "Receipt", value: receiptNumber, cls: "font-bold whitespace-nowrap" },
+          { label: "Table", value: customerInfo?.table || "Takeaway", cls: "font-bold" },
+          { label: "Date", value: `${formattedDate} ${formattedTime}`, cls: "font-semibold whitespace-nowrap" },
+          { label: "Agent", value: `${LOGGED_IN_AGENT.name} (${LOGGED_IN_AGENT.id})`, cls: "font-semibold break-words" },
+        ].map(({ label, value, cls }) => (
+          <div
+            key={label}
+            className={`grid items-baseline ${
+              isWide
+                ? "grid-cols-[62px_minmax(0,1fr)] gap-x-2"
+                : "grid-cols-[54px_minmax(0,1fr)] gap-x-1.5"
+            }`}
+          >
+            <span className="text-neutral-500 whitespace-nowrap">{label}:</span>
+            <span className={`text-neutral-900 text-right min-w-0 ${cls}`}>{value}</span>
+          </div>
+        ))}
       </div>
 
       {/* Dashed Divider */}
       <div className="border-t border-dashed border-neutral-400 my-1.5" />
 
       {/* Kitchen Items Header (NO PRICES) */}
-      <div data-receipt-row="" className="grid grid-cols-[20px_1fr_34px] gap-1.5 text-[10px] font-bold text-neutral-800 py-1">
+      <div
+        data-receipt-row=""
+        className={`grid font-bold text-neutral-800 py-1 ${
+          isWide
+            ? "grid-cols-[20px_1fr_34px] gap-1.5 text-[10px]"
+            : "grid-cols-[18px_minmax(0,1fr)_28px] gap-1 text-[9.5px]"
+        }`}
+      >
         <span>#</span>
         <span>ITEM</span>
         <span className="text-right">QTY</span>
@@ -117,7 +122,14 @@ export default function KitchenReceipt({
       <div className="space-y-2 py-1">
         {cartItems.map((item, idx) => (
           <div key={item.cartItemId || `${item.id}-${idx}`} className="space-y-0.5">
-            <div data-receipt-row="" className="grid grid-cols-[20px_1fr_34px] gap-1.5 items-start text-[11px]">
+            <div
+              data-receipt-row=""
+              className={`grid items-start ${
+                isWide
+                  ? "grid-cols-[20px_1fr_34px] gap-1.5 text-[11px]"
+                  : "grid-cols-[18px_minmax(0,1fr)_28px] gap-1 text-[10.5px]"
+              }`}
+            >
               <span className="text-neutral-700">{idx + 1}.</span>
               <span className="font-bold text-neutral-900 leading-tight break-words">{item.name}</span>
               <span className="text-right font-extrabold text-neutral-900">
@@ -126,19 +138,19 @@ export default function KitchenReceipt({
             </div>
 
             {item.allergies && item.allergies.length > 0 && (
-              <p className="pl-[26px] text-[9.5px] font-bold text-neutral-900 uppercase leading-tight">
+              <p className={`${isWide ? "pl-[26px]" : "pl-[22px]"} text-[9.5px] font-bold text-neutral-900 uppercase leading-tight`}>
                 ! ALLERGY: {item.allergies.join(", ")}
               </p>
             )}
 
             {item.extras && item.extras.length > 0 && (
-              <p className="pl-[26px] text-[9.5px] text-neutral-700 leading-tight">
+              <p className={`${isWide ? "pl-[26px]" : "pl-[22px]"} text-[9.5px] text-neutral-700 leading-tight`}>
                 + Extras: {item.extras.map((ex) => ex.name).join(", ")}
               </p>
             )}
 
             {item.notes && (
-              <p className="pl-[26px] text-[9.5px] text-neutral-600 italic leading-tight">
+              <p className={`${isWide ? "pl-[26px]" : "pl-[22px]"} text-[9.5px] text-neutral-600 italic leading-tight`}>
                 Note: {item.notes}
               </p>
             )}

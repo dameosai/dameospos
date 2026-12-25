@@ -76,15 +76,17 @@ export default function PosReceipt({
         ? "Cash"
         : "QRIS / Scan";
 
+  const isWide = paperWidthMm === 80;
+
   return (
     <div
       ref={receiptRef}
       data-receipt="customer"
       data-paper={paperWidthMm}
       className={`bg-white text-neutral-900 font-mono leading-snug rounded-2xl border border-neutral-200 shadow-inner w-full mx-auto select-text ${
-        paperWidthMm === 80
+        isWide
           ? "max-w-[360px] p-5 sm:p-6 text-[12px]"
-          : "max-w-[260px] p-4 text-[11px]"
+          : "max-w-[260px] p-3 text-[10.5px]"
       }`}
     >
       {/* Top Brand Logo & Store Header */}
@@ -112,74 +114,106 @@ export default function PosReceipt({
       <div className="border-t border-dashed border-neutral-400 my-2.5" />
 
       {/* Receipt Metadata including Table No & Customer Name */}
-      <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] py-1">
-        <div className="space-y-1">
-          <div className="flex justify-between gap-1">
-            <span className="text-neutral-500">Date :</span>
-            <span className="font-semibold text-neutral-900">
-              {formattedDate}
-            </span>
-          </div>
-          <div className="flex justify-between gap-1">
-            <span className="text-neutral-500">Time :</span>
-            <span className="font-semibold text-neutral-900">
-              {formattedTime}
-            </span>
-          </div>
-          <div className="flex justify-between gap-1">
-            <span className="text-neutral-500">Customer :</span>
-            <span className="font-bold text-neutral-900 truncate max-w-23.75 text-right">
-              {customerInfo?.name || "Walk-in Guest"}
-            </span>
-          </div>
-        </div>
+      {isWide ? (
+        <>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10.5px] py-1 leading-tight">
+            <div className="space-y-1 min-w-0">
+              <div className="flex justify-between gap-1">
+                <span className="text-neutral-500 shrink-0">Date:</span>
+                <span className="font-semibold text-neutral-900 whitespace-nowrap">
+                  {formattedDate}
+                </span>
+              </div>
+              <div className="flex justify-between gap-1">
+                <span className="text-neutral-500 shrink-0">Time:</span>
+                <span className="font-semibold text-neutral-900 whitespace-nowrap">
+                  {formattedTime}
+                </span>
+              </div>
+              <div className="flex justify-between gap-1">
+                <span className="text-neutral-500 shrink-0">Customer:</span>
+                <span className="font-bold text-neutral-900 text-right break-words min-w-0">
+                  {customerInfo?.name || "Walk-in Guest"}
+                </span>
+              </div>
+            </div>
 
-        <div className="space-y-1">
-          <div className="flex justify-between gap-1">
-            <span className="text-neutral-500">Terminal :</span>
-            <span className="font-semibold text-neutral-900">01</span>
+            <div className="space-y-1 min-w-0">
+              <div className="flex justify-between gap-1">
+                <span className="text-neutral-500 shrink-0">Terminal:</span>
+                <span className="font-semibold text-neutral-900 whitespace-nowrap">01</span>
+              </div>
+              <div className="flex justify-between gap-1">
+                <span className="text-neutral-500 shrink-0">Cashier:</span>
+                <span className="font-semibold text-neutral-900 text-right break-words min-w-0">
+                  {LOGGED_IN_AGENT.name.split(" ")[0]}
+                </span>
+              </div>
+              <div className="flex justify-between gap-1">
+                <span className="text-neutral-500 shrink-0">Table No:</span>
+                <span className="font-bold text-neutral-900 text-right whitespace-nowrap">
+                  {customerInfo?.table || "Takeaway"}
+                </span>
+              </div>
+            </div>
           </div>
-          <div className="flex justify-between gap-1">
-            <span className="text-neutral-500">Cashier :</span>
-            <span className="font-semibold text-neutral-900 truncate max-w-22.5 text-right">
-              {LOGGED_IN_AGENT.name.split(" ")[0]}
-            </span>
-          </div>
-          <div className="flex justify-between gap-1">
-            <span className="text-neutral-500">Table No :</span>
-            <span className="font-bold text-neutral-900">
-              {customerInfo?.table || "Takeaway"}
-            </span>
-          </div>
-        </div>
-      </div>
 
-      <div className="space-y-1 text-[10px] pt-0.5 pb-1">
-        <div className="flex justify-between gap-2">
-          <span className="text-neutral-500">
-            Order ID :{" "}
-            <strong className="text-neutral-900 tracking-wider">
-              {orderId}
-            </strong>
-          </span>
-          <span className="text-neutral-600 font-semibold">
-            {customerInfo?.orderType || "Dine in"}
-          </span>
+          <div className="space-y-0.5 text-[10.5px] pt-0.5 pb-1 leading-tight">
+            <div className="flex justify-between gap-2">
+              <span className="text-neutral-500">
+                Order ID:{" "}
+                <strong className="text-neutral-900 tracking-wider">
+                  {orderId}
+                </strong>
+              </span>
+              <span className="text-neutral-600 font-semibold whitespace-nowrap">
+                {customerInfo?.orderType || "Dine in"}
+              </span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-neutral-500">
+                Receipt no.:{" "}
+                <strong className="text-neutral-900">{receiptNumber}</strong>
+              </span>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div className="space-y-0.5 text-[9.5px] py-0.5 leading-tight">
+          {[
+            { label: "Order ID", value: orderId, cls: "font-extrabold tracking-wide whitespace-nowrap" },
+            { label: "Receipt", value: receiptNumber, cls: "font-bold whitespace-nowrap" },
+            { label: "Type", value: customerInfo?.orderType || "Dine in", cls: "font-semibold" },
+            { label: "Table", value: customerInfo?.table || "Takeaway", cls: "font-bold" },
+            { label: "Date", value: `${formattedDate} ${formattedTime}`, cls: "font-semibold whitespace-nowrap" },
+            { label: "Customer", value: customerInfo?.name || "Walk-in Guest", cls: "font-bold break-words" },
+            { label: "Cashier", value: `${LOGGED_IN_AGENT.name} (${LOGGED_IN_AGENT.id})`, cls: "font-semibold break-words" },
+            { label: "Terminal", value: "01", cls: "font-semibold whitespace-nowrap" },
+          ].map(({ label, value, cls }) => (
+            <div
+              key={label}
+              className="grid grid-cols-[58px_minmax(0,1fr)] gap-x-1.5 items-baseline"
+            >
+              <span className="text-neutral-500 whitespace-nowrap">{label}:</span>
+              <span className={`text-neutral-900 text-right min-w-0 ${cls}`}>{value}</span>
+            </div>
+          ))}
         </div>
-        <div className="flex justify-between gap-2">
-          <span className="text-neutral-500">
-            Receipt no. :{" "}
-            <strong className="text-neutral-900">{receiptNumber}</strong>
-          </span>
-        </div>
-      </div>
+      )}
 
       {/* Dashed Divider */}
       <div className="border-t border-dashed border-neutral-400 my-2" />
 
       {/* Items Table Header */}
-      <div data-receipt-row="" className="grid grid-cols-[28px_1fr_32px_58px] gap-1.5 text-[10px] font-bold text-neutral-800 py-1">
-        <span>Sl no.</span>
+      <div
+        data-receipt-row=""
+        className={`grid font-bold text-neutral-800 py-1 ${
+          isWide
+            ? "grid-cols-[28px_1fr_32px_58px] gap-1.5 text-[10px]"
+            : "grid-cols-[18px_minmax(0,1fr)_24px_50px] gap-1 text-[9.5px]"
+        }`}
+      >
+        <span>{isWide ? "Sl no." : "#"}</span>
         <span>ITEM / SKU</span>
         <span className="text-center">QTY</span>
         <span className="text-right">PRICE</span>
@@ -196,13 +230,20 @@ export default function PosReceipt({
               key={item.cartItemId || `${item.id}-${idx}`}
               className="space-y-0.5"
             >
-              <div data-receipt-row="" className="grid grid-cols-[28px_1fr_32px_58px] gap-1.5 items-start text-[10.5px]">
+              <div
+                data-receipt-row=""
+                className={`grid items-start ${
+                  isWide
+                    ? "grid-cols-[28px_1fr_32px_58px] gap-1.5 text-[10.5px]"
+                    : "grid-cols-[18px_minmax(0,1fr)_24px_50px] gap-1 text-[10px]"
+                }`}
+              >
                 <span className="text-neutral-700">{idx + 1}</span>
                 <div className="min-w-0">
-                  <p className="font-semibold text-neutral-900 leading-tight">
+                  <p className="font-semibold text-neutral-900 leading-tight break-words">
                     {item.name}
                   </p>
-                  <p className="text-[9.5px] text-neutral-500 uppercase">
+                  <p className="text-[9px] text-neutral-500 uppercase">
                     SAJ
                     {String(item.id || idx + 1)
                       .toUpperCase()
@@ -212,12 +253,12 @@ export default function PosReceipt({
                 <span className="text-center text-neutral-900">
                   {item.quantity}
                 </span>
-                <span className="text-right font-semibold text-neutral-900">
+                <span className="text-right font-semibold text-neutral-900 whitespace-nowrap">
                   Rs.{Math.round(lineTotal).toLocaleString()}
                 </span>
               </div>
               {item.notes && (
-                <p className="pl-8.5 text-[9px] text-neutral-500 italic">
+                <p className={`${isWide ? "pl-8.5" : "pl-[22px]"} text-[9px] text-neutral-500 italic`}>
                   * {item.notes}
                 </p>
               )}
@@ -230,7 +271,7 @@ export default function PosReceipt({
       <div className="border-t border-dashed border-neutral-400 my-2.5" />
 
       {/* Totals Section */}
-      <div className="space-y-1 pl-16 text-[10.5px]">
+      <div className={`space-y-1 ${isWide ? "pl-16 text-[10.5px]" : "pl-8 text-[10px]"}`}>
         <div className="flex justify-between text-neutral-700">
           <span>Subtotal</span>
           <span>Rs. {Math.round(subtotal).toLocaleString()}</span>
@@ -338,7 +379,7 @@ export default function PosReceipt({
         <div className="flex justify-center">
           <svg
             viewBox="0 0 220 36"
-            className="w-52 h-9 text-neutral-900 fill-current"
+            className="w-full max-w-[208px] h-9 text-neutral-900 fill-current"
             aria-label={`Barcode ${receiptNumber}`}
           >
             {[
