@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Printer, AlertCircle, CheckCircle2, X } from "lucide-react";
 import { printTicket } from "./thermal.mjs";
 
-export default function ThermalPrintButton({ receiptRef, kind, children }) {
+export default function ThermalPrintButton({ receiptRef, kind, terminal, children }) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -21,7 +21,7 @@ export default function ThermalPrintButton({ receiptRef, kind, children }) {
     setFailed(false);
     setStatus("");
     try {
-      await printTicket(receiptRef?.current, kind, setStatus);
+      await printTicket(receiptRef?.current, kind, setStatus, { terminal });
     } catch (error) {
       setFailed(true);
       setStatus(error.message);

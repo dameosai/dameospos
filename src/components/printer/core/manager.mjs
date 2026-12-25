@@ -1,6 +1,7 @@
 import { getProfileById, PRINTER_PROFILES } from "./profiles.mjs";
 import { ERROR_CODES, normalizePrinterError, PrinterError } from "./types.mjs";
-import { encodeEscPosReceipt } from "../protocols/escpos.mjs";
+import { encodeEscPosTextLines } from "../protocols/escpos.mjs";
+import { buildTestPrintLines, extractReceiptTextLines } from "./textReceipt.mjs";
 
 let usbDevice = null;
 let usbEndpointNumber = null;
@@ -163,26 +164,46 @@ export async function connectNormalPrinter() {
   }
 }
 
-export function buildEscPosTestBytes(modelId = "generic-escpos-80", terminal = "POS", paperWidthMm) {
+export function buildEscPosTestBytes(
+  modelId = "generic-escpos-80",
+  paperWidthMm,
+  { printerName, darkness } = {},
+) {
   const profile = getProfileById(modelId);
   const caps = profile.capabilities;
   const width = paperWidthMm === 80 || paperWidthMm === 58 ? paperWidthMm : profile.paperWidthMm;
-  const divider = width === 80 ? "------------------------------------------" : "--------------------------------";
-  return encodeEscPosReceipt(
-    {
-      title: "DameosPOS",
-      subtitle: `${terminal} Test Print (${width}mm)`,
-      lines: [
-        divider,
-        "Printer check OK",
-        `Paper: ${width}mm`,
-        `Time: ${new Date().toLocaleString()}`,
-        divider,
-      ],
-      cut: caps.cutter,
-    },
-    caps,
-  );
+  const lines = buildTestPrintLines({
+    printerName: printerName || getConnectedNormalPrinterName() || profile.name,
+    darkness: darkness || "Default",
+    paperWidthMm: width,
+  });
+  return encodeEscPosTextLines(lines, caps, { cut: caps.cutter });
+}
+
+export async function printNormalReceipt(element, settings = {}) {
+  try {
+    if (!usbDevice?.opened || usbEndpointNumber === null) {
+      throw new PrinterError(
+        ERROR_CODES.NOT_CONNECTED,
+        "No USB printer is connected. Click Connect first.",
+      );
+    }
+    const profile = getProfileById(settings?.modelId || "generic-escpos-80");
+    const lines = extractReceiptTextLines(element);
+    if (!lines.length) {
+      throw new PrinterError(ERROR_CODES.INVALID_JOB, "Receipt text is empty.");
+    }
+    const bytes = encodeEscPosTextLines(lines, profile.capabilities, {
+      cut: profile.capabilities.cutter,
+    });
+    const result = await usbDevice.transferOut(usbEndpointNumber, bytes);
+    if (result?.status !== "ok") {
+      throw new PrinterError(ERROR_CODES.DELIVERY_UNCERTAIN, "Printer did not confirm receipt of bytes.");
+    }
+    return { status: "transmitted", mode: "web-usb", bytesSent: result.bytesWritten };
+  } catch (err) {
+    throw normalizePrinterError(err);
+  }
 }
 
 export async function printNormalTest({ settings }) {
@@ -195,8 +216,11 @@ export async function printNormalTest({ settings }) {
     }
     const bytes = buildEscPosTestBytes(
       settings?.modelId || "generic-escpos-80",
-      settings?.terminal || "POS",
       Number(settings?.paperWidthMm),
+      {
+        printerName: getConnectedNormalPrinterName(),
+        darkness: settings?.darkness || "Default",
+      },
     );
     const result = await usbDevice.transferOut(usbEndpointNumber, bytes);
     if (result?.status !== "ok") {

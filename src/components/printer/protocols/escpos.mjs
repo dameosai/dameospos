@@ -85,6 +85,34 @@ export function escposRasterImage(packedRows, widthBytes = 48) {
   return concat(Uint8Array.of(GS, 0x76, 0x30, 0, xL, xH, yL, yH), ...packedRows);
 }
 
+export function encodeEscPosTextLines(lines = [], capabilities = {}, options = {}) {
+  const chunks = [escposInit()];
+  let currentAlign = null;
+  let currentBold = false;
+  for (const item of lines) {
+    const align = item?.align || "left";
+    const bold = Boolean(item?.bold);
+    if (align !== currentAlign) {
+      chunks.push(escposAlign(align));
+      currentAlign = align;
+    }
+    if (bold !== currentBold) {
+      chunks.push(escposBold(bold));
+      currentBold = bold;
+    }
+    chunks.push(escposLine(typeof item === "string" ? item : item?.text || ""));
+  }
+  if (currentBold) chunks.push(escposBold(false));
+  chunks.push(escposFeed(options.feed ?? 3));
+  if (capabilities.cutter && options.cut !== false) {
+    chunks.push(escposCut(true));
+  }
+  if (capabilities.drawer && options.openDrawer) {
+    chunks.push(escposOpenDrawer(0));
+  }
+  return concat(...chunks);
+}
+
 export function encodeEscPosReceipt(receipt = {}, capabilities = {}) {
   const chunks = [escposInit(), escposAlign("center"), escposBold(true)];
   chunks.push(escposLine(receipt.title || "DameosPOS"));

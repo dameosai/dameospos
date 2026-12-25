@@ -136,9 +136,9 @@ export default function PrinterSettings({ terminal = "POS" }) {
     setNotice("");
     setNormalStatus("Printing");
     try {
-      await printNormalTest({ settings: config });
+      await printNormalTest({ settings: { ...config, darkness: "Default" } });
       setNormalStatus("Connected");
-      setNotice("Print dialog opened. Select your thermal printer to complete the test print.");
+      setNotice(`Test text sent to ${normalPrinterName || "USB thermal printer"}. Check the paper.`);
     } catch (err) {
       setNormalStatus("Connected");
       setError(err.message || "Test print failed.");
@@ -274,7 +274,7 @@ export default function PrinterSettings({ terminal = "POS" }) {
         </button>
 
         {isBluetooth && (btConnected || btStatus === "Printing") && (
-          <ThermalPrintButton kind="test">Test Print</ThermalPrintButton>
+          <ThermalPrintButton kind="test" terminal={terminal}>Test Print</ThermalPrintButton>
         )}
         {!isBluetooth && normalConnected && (
           <button

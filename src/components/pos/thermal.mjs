@@ -1,4 +1,8 @@
-import { snapshotReceipt, receiptPixels } from "./receiptImage.mjs";
+import {
+  buildTestPrintLines,
+  extractReceiptTextLines,
+} from "../printer/core/textReceipt.mjs";
+import { loadPrinterSettings } from "../printer/core/settings.mjs";
 
 // SC03h iPrint raster protocol, 384 dots per line.
 export const name = "SC03h-9DA9";
@@ -62,24 +66,44 @@ export function packRow(pixels, offset = 0, darkness = defaultDarkness) {
   return row;
 }
 
-function testRows(darkness) {
-  const lines = ["DameosPOS", name, "Darkness: " + darkness, "2 x Tea    Rs. 150.00"];
+function renderTextLines(lines, darkness, paperWidthMm = 58) {
+  const isWide = Number(paperWidthMm) === 80;
+  const baseFontSize = isWide ? 14 : 18;
   const canvas = document.createElement("canvas");
   canvas.width = 384;
-  canvas.height = 36;
+  canvas.height = 64;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   ctx.textBaseline = "middle";
   const rows = [];
-  lines.forEach((text, index) => {
-    ctx.font = index === 3 ? "bold 16px monospace" : index ? "bold 23px Arial" : "bold 29px Arial";
+
+  for (const item of lines) {
+    const entry = typeof item === "string" ? { text: item } : item;
+    const text = entry?.text ?? "";
+    const align = entry?.align || "left";
+    const bold = Boolean(entry?.bold);
+    const scale = Number(entry?.scale) || 1;
+    const fontSize = Math.round(baseFontSize * scale);
+    const lineHeight = Math.round(fontSize * 1.45);
+    canvas.height = lineHeight;
+    ctx.font = `${bold ? "bold " : ""}${fontSize}px 'Courier New', Consolas, monospace`;
+    ctx.textBaseline = "middle";
     ctx.fillStyle = "white";
-    ctx.fillRect(0, 0, 384, 36);
+    ctx.fillRect(0, 0, 384, lineHeight);
     ctx.fillStyle = "black";
-    ctx.fillText(text, 6, 18);
-    const pixels = ctx.getImageData(0, 0, 384, 36).data;
-    for (let y = 0; y < 36; y++) rows.push(packRow(pixels, 384 * y * 4, darkness));
-  });
+    ctx.textAlign = align === "center" ? "center" : align === "right" ? "right" : "left";
+    const x = align === "center" ? 192 : align === "right" ? 378 : 6;
+    ctx.fillText(text, x, lineHeight / 2);
+    const pixels = ctx.getImageData(0, 0, 384, lineHeight).data;
+    for (let y = 0; y < lineHeight; y++) {
+      rows.push(packRow(pixels, 384 * y * 4, darkness));
+    }
+  }
   return rows;
+}
+
+function testRows(darkness, printerName = name, paperWidthMm = 58) {
+  const lines = buildTestPrintLines({ printerName, darkness, paperWidthMm });
+  return renderTextLines(lines, darkness, paperWidthMm);
 }
 
 function* commands(rows, darkness) {
@@ -187,28 +211,38 @@ async function exclusive(action) {
 
 export const connectPrinter = () => exclusive(openPrinter);
 
-export function printTicket(element, kind, status) {
+export function printTicket(element, kind, status, options = {}) {
   return exclusive(async () => {
-    const copy = kind === "test" ? null : snapshotReceipt(element, kind);
+    if (kind !== "test" && (!element || element.dataset?.receipt !== kind || !["customer", "kitchen"].includes(kind))) {
+      throw new Error("Receipt preview unavailable. Reopen the order and try again.");
+    }
+    const terminal = options.terminal || (globalThis.location?.pathname?.startsWith("/kitchen") ? "Kitchen" : "POS");
+    const savedSettings = loadPrinterSettings(terminal);
+    const paperWidthMm =
+      kind === "test"
+        ? (savedSettings.paperWidthMm === 80 ? 80 : 58)
+        : (Number(element?.dataset?.paper) === 80 ? 80 : savedSettings.paperWidthMm === 80 ? 80 : 58);
+    const textLines = kind === "test" ? null : extractReceiptTextLines(element);
+    if (kind !== "test" && (!textLines || !textLines.length)) {
+      throw new Error("Receipt text is empty. Please retry.");
+    }
     const darkness = getDarkness();
     status("Connecting to " + name + "…");
     const writer = await openPrinter();
-    status("Preparing receipt…");
-    let rows;
-    if (copy) {
-      const { data, height } = await receiptPixels(copy);
-      rows = Array.from({ length: height }, (_, y) => packRow(data, 384 * y * 4, darkness));
-      if (!rows.some(row => row.some(Boolean))) throw new Error("Receipt image is blank. Please retry.");
-    } else {
-      rows = testRows(darkness);
-    }
+    const detectedName = device?.name || name;
+    status("Preparing text receipt…");
+    const rows =
+      kind === "test"
+        ? testRows(darkness, detectedName, paperWidthMm)
+        : renderTextLines(textLines, darkness, paperWidthMm);
+    if (!rows.some(row => row.some(Boolean))) throw new Error("Receipt output is blank. Please retry.");
     update("Printing");
     status("Sending… Keep this tab open.");
     try {
       await transmit(rows, bytes => timed(writer.writeValueWithoutResponse(bytes)), wait, darkness);
       if (!device?.gatt.connected) throw new Error();
       update("Connected");
-      status("Sent to " + name + ". Check the paper.");
+      status("Sent to " + detectedName + ". Check the paper.");
     } catch {
       clearDevice();
       throw new Error("Transfer interrupted. Check for a partial print before retrying.");
