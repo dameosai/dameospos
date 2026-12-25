@@ -1,6 +1,6 @@
 const { randomInt } = require("node:crypto");
 const bcrypt = require("bcryptjs");
-const { recordLockoutFailure, clearLockout } = require("./lockout");
+const { recordLockoutFailure, clearLockout } = require("../services/lockout");
 const ID_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 function generateEmployeeId() {
   let suffix = "";

@@ -6,13 +6,13 @@ const { rateLimit } = require("express-rate-limit");
 const multer = require("multer");
 const sharp = require("sharp");
 const { business, publicUser } = require("./business");
-const { recordLockoutFailure, clearLockout } = require("./lockout");
-const { verifyConnection, sendEmail, sendTemplateEmail } = require("./email");
+const { recordLockoutFailure, clearLockout } = require("../services/lockout");
+const { verifyConnection, sendEmail, sendTemplateEmail } = require("../services/email");
 const {
   getWhatsAppConfig,
   verifyWebhookSignature,
   handleWebhookEvent,
-} = require("./whatsapp");
+} = require("../services/whatsapp");
 const digest = (s) => createHash("sha256").update(s).digest("hex");
 function check(ok, status = 400, message = "Invalid request") {
   if (!ok)

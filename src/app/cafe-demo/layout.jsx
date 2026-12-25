@@ -55,11 +55,7 @@ export default function Gate({ children }) {
       }
       const locked = await lockTerminal();
       if (locked) {
-        const target =
-          role === "Kitchen"
-            ? "/cafe-demo/kitchen/auth/login"
-            : "/cafe-demo/pos/auth/login";
-        location.replace(target);
+        location.replace("/cafe-demo/auth/login");
       }
     };
 

@@ -43,7 +43,7 @@ export default function Header() {
     const checkAuth = () => {
       const status = getAuthStatus();
       if (status === "locked") {
-        router.replace("/cafe-demo/kitchen/auth/login?mode=lock");
+        router.replace("/cafe-demo/auth/login");
       } else if (status === "logged_out") {
         router.replace("/cafe-demo/auth/login");
       }
@@ -61,7 +61,7 @@ export default function Header() {
 
   const handleLock = async () => {
     if (!(await lockTerminal())) return;
-    router.push("/cafe-demo/kitchen/auth/login?mode=lock");
+    router.push("/cafe-demo/auth/login");
   };
 
   const handleLogout = async () => {

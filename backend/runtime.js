@@ -1,5 +1,5 @@
 const { Pool } = require("pg");
-const { api } = require("./api");
+const { api } = require("./routes/api");
 
 function createRuntime(dev = false, port = 3000) {
   const { POSTGRES_URL, APP_ORIGIN, APP_JWT_SECRET, PG_CA } = process.env;

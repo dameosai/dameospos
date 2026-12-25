@@ -40,7 +40,7 @@ export default function AccountSidebar({
 
   const handleLock = async () => {
     if (!(await lockTerminal())) return;
-    router.push("/cafe-demo/kitchen/auth/login?mode=lock");
+    router.push("/cafe-demo/auth/login");
   };
 
   const handleLogout = async () => {

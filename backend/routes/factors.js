@@ -2,13 +2,13 @@ const { randomInt, randomBytes, createHmac } = require("node:crypto");
 const { Secret, TOTP } = require("otpauth");
 const QR = require("qrcode");
 const bcrypt = require("bcryptjs");
-const { isEmailConfigured, sendTemplateEmail } = require("./email");
-const { recordLockoutFailure, clearLockout } = require("./lockout");
+const { isEmailConfigured, sendTemplateEmail } = require("../services/email");
+const { recordLockoutFailure, clearLockout } = require("../services/lockout");
 const {
   getWhatsAppConfig,
   isWhatsAppConfigured,
   sendWhatsAppOtp,
-} = require("./whatsapp");
+} = require("../services/whatsapp");
 function factors(route, auth, key) {
   const hash = (s) => createHmac("sha256", key).update(s).digest("hex");
   const totp = (u, secret) =>

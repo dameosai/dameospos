@@ -132,7 +132,7 @@ export const authMetadata = createPageMetadata({
   description: "Sign in or unlock the DameosPOS Kitchen terminal with your agent username and security PIN.",
   follow: false, // Internal authentication: do not follow for tracking
   index: false,
-  canonicalPath: "/cafe-demo/kitchen/auth/login",
+  canonicalPath: "/cafe-demo/auth/login",
 });
 
 export const profileMetadata = createPageMetadata({

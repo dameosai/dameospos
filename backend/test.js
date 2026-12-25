@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { PGlite } = require("@electric-sql/pglite");
 const { readFileSync } = require("node:fs");
 const { randomBytes } = require("node:crypto");
-const { api } = require("./api");
+const { api } = require("./routes/api");
 test("private PostgreSQL bootstrap, role checks and session rotation", async (t) => {
   const db = new PGlite();
   t.after(() => db.close());
@@ -157,7 +157,7 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
   assert.ok((await call("state")).user.twoFactor.enabled);
   await call("factor/save", { enabled: false }, 400);
 
-  const { setTransporterForTest } = require("./email");
+  const { setTransporterForTest } = require("./services/email");
   process.env.SMTP_PASS = "test-smtp-pass";
   let code;
   let lastMail;
@@ -209,7 +209,7 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
   assert.equal(waPayload.template.components[1].parameters[0].text, waCode);
   await call("recovery/send", { identifier: email, channel: "whatsapp" }, 429);
 
-  const { normalizePhoneNumber, verifyWebhookSignature } = require("./whatsapp");
+  const { normalizePhoneNumber, verifyWebhookSignature } = require("./services/whatsapp");
   assert.equal(normalizePhoneNumber("300-1234567", "+92"), "923001234567");
   assert.throws(() => normalizePhoneNumber("123"), /Invalid phone number/);
   const sampleBody = Buffer.from(JSON.stringify({ entry: [] }));
