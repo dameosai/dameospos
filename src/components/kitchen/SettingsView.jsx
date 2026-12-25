@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import PrinterSettings from "../printer/PrinterSettings";
 import AccountSidebar from "./AccountSidebar";
+import PasswordConfirmModal from "../auth/PasswordConfirmModal";
 import { LOGGED_IN_AGENT } from "./ordersStore";
 import {
   getStoredPin,
@@ -65,6 +66,7 @@ export default function SettingsView() {
   const [authVerifyCode, setAuthVerifyCode] = useState("");
   const [authModalError, setAuthModalError] = useState("");
   const [copiedSecret, setCopiedSecret] = useState(false);
+  const [pendingFactorSave, setPendingFactorSave] = useState(null);
 
   // Feedback alerts
   const [error, setError] = useState("");
@@ -173,9 +175,8 @@ export default function SettingsView() {
     const currentMethod = LOGGED_IN_AGENT.twoFactor?.enabled ? LOGGED_IN_AGENT.twoFactor?.method : null;
     const nextMethod = updated.enabled ? updated.method : null;
     if (currentMethod && currentMethod !== nextMethod) {
-      const pw = window.prompt("Enter your current password to change or disable 2-Step Authentication:");
-      if (!pw) return;
-      updated.currentPassword = pw;
+      setPendingFactorSave(updated);
+      return;
     }
     try {
       await write("factor/save", updated);
@@ -901,6 +902,29 @@ export default function SettingsView() {
           </div>
         </div>
       )}
+      <PasswordConfirmModal
+        open={Boolean(pendingFactorSave)}
+        title="Confirm 2-Step Authentication Change"
+        message="Enter your current password to change or disable 2-Step Authentication."
+        onCancel={() => setPendingFactorSave(null)}
+        onConfirm={async (currentPassword) => {
+          const updated = pendingFactorSave;
+          setPendingFactorSave(null);
+          if (!updated) return;
+          setError("");
+          setSuccessMsg("");
+          try {
+            await write("factor/save", { ...updated, currentPassword });
+            setSuccessMsg(
+              updated.enabled
+                ? "2-Step Authentication has been enabled and saved."
+                : "2-Step Authentication preferences saved (currently disabled).",
+            );
+          } catch (e) {
+            setError(e.message);
+          }
+        }}
+      />
     </AccountSidebar>
   );
 }

@@ -28,6 +28,7 @@ import {
   Search,
 } from "lucide-react";
 import AccountSidebar from "./AccountSidebar";
+import PasswordConfirmModal from "../auth/PasswordConfirmModal";
 import { LOGGED_IN_AGENT, getStoredAgentHistory } from "./ordersStore";
 
 import { COUNTRY_CODES } from "@/components/pos/countryCodes";
@@ -51,6 +52,7 @@ export default function ProfileView() {
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
   const [draftProfile, setDraftProfile] = useState(DEFAULT_PROFILE);
   const [pendingAvatarFile, setPendingAvatarFile] = useState(null);
+  const [pendingProfilePayload, setPendingProfilePayload] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [uploadError, setUploadError] = useState("");
@@ -202,16 +204,12 @@ export default function ProfileView() {
         profile.mobileNumber &&
           (updated.mobileNumber !== profile.mobileNumber || updated.countryCode !== profile.countryCode),
       );
-      const payload = { ...updated };
       if (emailChanged || mobileChanged) {
-        const pw = window.prompt("Enter your current password to confirm your email or mobile number change:");
-        if (!pw) {
-          setIsSaving(false);
-          return;
-        }
-        payload.currentPassword = pw;
+        setPendingProfilePayload(updated);
+        setIsSaving(false);
+        return;
       }
-      await write("profile", payload);
+      await write("profile", updated);
       setProfile(updated);
       setDraftProfile(updated);
       setPendingAvatarFile(null);
@@ -808,6 +806,34 @@ export default function ProfileView() {
           </div>
         </div>
       </div>
+      <PasswordConfirmModal
+        open={Boolean(pendingProfilePayload)}
+        title="Confirm Contact Change"
+        message="Enter your current password to confirm your email or mobile number change."
+        onCancel={() => setPendingProfilePayload(null)}
+        onConfirm={async (currentPassword) => {
+          const updated = pendingProfilePayload;
+          setPendingProfilePayload(null);
+          if (!updated) return;
+          setIsSaving(true);
+          setUploadError("");
+          try {
+            await write("profile", { ...updated, currentPassword });
+            setProfile(updated);
+            setDraftProfile(updated);
+            setPendingAvatarFile(null);
+            setIsCountryMenuOpen(false);
+            setCountrySearch("");
+            setIsEditing(false);
+            setSaveNotice(true);
+            setTimeout(() => setSaveNotice(false), 3500);
+          } catch (err) {
+            setUploadError(err?.message || "Failed to save profile.");
+          } finally {
+            setIsSaving(false);
+          }
+        }}
+      />
     </AccountSidebar>
   );
 }
