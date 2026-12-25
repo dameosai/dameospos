@@ -481,7 +481,7 @@ export default function ForgotPasswordPage() {
                 <div className="relative">
                   <Lock className="w-4 h-4 text-gray-400 dark:text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
-                    id="Password"
+                    id="new-password"
                     type={showPasswords ? "text" : "password"}
                     required
                     minLength={8}
