@@ -57,7 +57,7 @@ export const getStoredNotifications = () =>
     time: time(e.happened),
     type: "order_update",
     severity: "info",
-    link: "/cafe-demo/kitchen/order",
+    link: "/kitchen/order",
   }));
 export async function updateKitchenOrderStatus(id, status) {
   await write("status", { id, status });

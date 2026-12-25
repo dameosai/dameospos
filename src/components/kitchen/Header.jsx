@@ -43,9 +43,9 @@ export default function Header() {
     const checkAuth = () => {
       const status = getAuthStatus();
       if (status === "locked") {
-        router.replace("/cafe-demo/auth/login");
+        router.replace("/auth/login");
       } else if (status === "logged_out") {
-        router.replace("/cafe-demo/auth/login");
+        router.replace("/auth/login");
       }
     };
 
@@ -61,7 +61,7 @@ export default function Header() {
 
   const handleLock = async () => {
     if (!(await lockTerminal())) return;
-    router.push("/cafe-demo/auth/login");
+    router.push("/auth/login");
   };
 
   const handleLogout = async () => {
@@ -89,11 +89,11 @@ export default function Header() {
   const navItems = [
     {
       label: "Orders",
-      href: "/cafe-demo/kitchen/order",
+      href: "/kitchen/order",
       icon: ReceiptText,
       isOrderRoot: true,
     },
-    { label: "History", href: "/cafe-demo/kitchen/history", icon: History },
+    { label: "History", href: "/kitchen/history", icon: History },
   ];
 
   return (
@@ -102,7 +102,7 @@ export default function Header() {
         {/* Left Logo */}
         <div className="flex items-center gap-3">
           <Link
-            href="/cafe-demo/kitchen/order"
+            href="/kitchen/order"
             className="flex items-center gap-2 group"
           >
             <img
@@ -118,8 +118,8 @@ export default function Header() {
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = item.isOrderRoot
-              ? pathname === "/cafe-demo/kitchen" ||
-                pathname.startsWith("/cafe-demo/kitchen/order")
+              ? pathname === "/kitchen" ||
+                pathname.startsWith("/kitchen/order")
               : pathname.startsWith(item.href);
 
             return (

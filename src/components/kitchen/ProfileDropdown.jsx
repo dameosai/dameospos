@@ -82,7 +82,7 @@ export default function ProfileDropdown({ isOpen, onClose, onLock, onLogout }) {
       {/* Menu Links */}
       <div className="p-1.5 space-y-0.5 text-xs">
         <Link
-          href="/cafe-demo/kitchen/profile"
+          href="/kitchen/profile"
           onClick={onClose}
           className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#1e2722] hover:text-gray-900 dark:hover:text-white font-semibold transition text-left"
         >
@@ -91,7 +91,7 @@ export default function ProfileDropdown({ isOpen, onClose, onLock, onLogout }) {
         </Link>
 
         <Link
-          href="/cafe-demo/kitchen/setting"
+          href="/kitchen/setting"
           onClick={onClose}
           className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#1e2722] hover:text-gray-900 dark:hover:text-white font-semibold transition text-left"
         >

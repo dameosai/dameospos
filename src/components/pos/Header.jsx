@@ -50,9 +50,9 @@ export default function Header() {
     const checkAuth = () => {
       const status = getAuthStatus();
       if (status === "locked") {
-        router.replace("/cafe-demo/auth/login");
+        router.replace("/auth/login");
       } else if (status === "logged_out") {
-        router.replace("/cafe-demo/auth/login");
+        router.replace("/auth/login");
       }
     };
 
@@ -68,7 +68,7 @@ export default function Header() {
 
   const handleLock = async () => {
     if (!(await lockTerminal())) return;
-    router.push("/cafe-demo/auth/login");
+    router.push("/auth/login");
   };
 
   const handleLogout = async () => {
@@ -96,17 +96,17 @@ export default function Header() {
   const navItems = [
     {
       label: "Product",
-      href: "/cafe-demo/pos/pos",
+      href: "/pos/pos",
       icon: ShoppingCart,
       isPosRoot: true,
     },
-    { label: "Orders", href: "/cafe-demo/pos/orders", icon: ReceiptText },
+    { label: "Orders", href: "/pos/orders", icon: ReceiptText },
     {
       label: "Reservation",
-      href: "/cafe-demo/pos/reservation",
+      href: "/pos/reservation",
       icon: CalendarDays,
     },
-    { label: "History", href: "/cafe-demo/pos/history", icon: History },
+    { label: "History", href: "/pos/history", icon: History },
   ];
 
   return (
@@ -115,7 +115,7 @@ export default function Header() {
         {/* Left Logo */}
         <div className="flex items-center gap-3">
           <Link
-            href="/cafe-demo/pos/pos"
+            href="/pos/pos"
             className="flex items-center gap-2 group"
           >
             <img
@@ -131,8 +131,8 @@ export default function Header() {
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = item.isPosRoot
-              ? pathname === "/cafe-demo/pos/pos" ||
-                pathname === "/cafe-demo/pos"
+              ? pathname === "/pos/pos" ||
+                pathname === "/pos"
               : pathname.startsWith(item.href);
 
             return (

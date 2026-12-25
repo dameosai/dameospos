@@ -19,7 +19,7 @@ export default function StaffPasswordSetup() {
         current: fields.get("current"),
         password: fields.get("password"),
       });
-      location.replace("/cafe-demo/auth/login");
+      location.replace("/auth/login");
     } catch (err) {
       setError(err.message);
       setSaving(false);

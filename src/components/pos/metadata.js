@@ -54,7 +54,7 @@ export function createPageMetadata({
   description,
   follow = false,
   index = false,
-  canonicalPath = "/cafe-demo/pos/pos",
+  canonicalPath = "/pos/pos",
   keywords = ["POS", "Point of Sale", "DameosPOS", "Restaurant", "Table Reservation", "Food Ordering"],
 }) {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://DameosPOS-pos.dameosai.com";
@@ -111,7 +111,7 @@ export const posMetadata = createPageMetadata({
   description: "High performance Point-of-Sale terminal for DameosPOS restaurant. Manage product orders, tables, and checkout seamlessly.",
   follow: false, // Internal terminal: do not follow for tracking
   index: false,
-  canonicalPath: "/cafe-demo/pos/pos",
+  canonicalPath: "/pos/pos",
 });
 
 export const reservationMetadata = createPageMetadata({
@@ -119,7 +119,7 @@ export const reservationMetadata = createPageMetadata({
   description: "Real-time table reservation and seating management for DameosPOS healthy dining. Reserve your bowl and table today.",
   follow: true, // Public-facing booking: follow enabled for search indexing
   index: true,
-  canonicalPath: "/cafe-demo/pos/reservation",
+  canonicalPath: "/pos/reservation",
 });
 
 export const historyMetadata = createPageMetadata({
@@ -127,7 +127,7 @@ export const historyMetadata = createPageMetadata({
   description: "Permanent audit log of historical transactions, POS agent IDs, and settled table orders.",
   follow: false, // Internal audit: do not follow for tracking
   index: false,
-  canonicalPath: "/cafe-demo/pos/history",
+  canonicalPath: "/pos/history",
 });
 
 export const ordersMetadata = createPageMetadata({
@@ -135,7 +135,7 @@ export const ordersMetadata = createPageMetadata({
   description: "Track and manage active table orders with pending, cooking, delivered states and cancellation control.",
   follow: false, // Internal terminal: do not follow for tracking
   index: false,
-  canonicalPath: "/cafe-demo/pos/orders",
+  canonicalPath: "/pos/orders",
 });
 
 export const notificationsMetadata = createPageMetadata({
@@ -143,7 +143,7 @@ export const notificationsMetadata = createPageMetadata({
   description: "Complete log of live order status changes, order creation events, cancellations, and table reservations.",
   follow: false, // Internal alerts: do not follow for tracking
   index: false,
-  canonicalPath: "/cafe-demo/pos/notifications",
+  canonicalPath: "/pos/notifications",
 });
 
 export const authMetadata = createPageMetadata({
@@ -151,7 +151,7 @@ export const authMetadata = createPageMetadata({
   description: "Sign in or unlock the DameosPOS terminal with your agent username and security PIN.",
   follow: false, // Internal authentication: do not follow for tracking
   index: false,
-  canonicalPath: "/cafe-demo/auth/login",
+  canonicalPath: "/auth/login",
 });
 
 export const profileMetadata = createPageMetadata({
@@ -159,7 +159,7 @@ export const profileMetadata = createPageMetadata({
   description: "View active POS agent identity, assigned terminal, and session details.",
   follow: false, // Internal profile: do not follow for tracking
   index: false,
-  canonicalPath: "/cafe-demo/pos/profile",
+  canonicalPath: "/pos/profile",
 });
 
 export const settingMetadata = createPageMetadata({
@@ -167,5 +167,5 @@ export const settingMetadata = createPageMetadata({
   description: "Configure POS security PIN and terminal preferences.",
   follow: false, // Internal setting: do not follow for tracking
   index: false,
-  canonicalPath: "/cafe-demo/pos/setting",
+  canonicalPath: "/pos/setting",
 });

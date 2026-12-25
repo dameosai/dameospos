@@ -57,7 +57,7 @@ export default function AuthLoginPage() {
     if (lockSeconds > 0) return;
     setError("");
     setIsSubmitting(true);
-    router.prefetch("/cafe-demo/admin/dashboard");
+    router.prefetch("/admin/dashboard");
 
     const result = await verifyAgentPasswordCredentials(
       identifier,
@@ -96,13 +96,13 @@ export default function AuthLoginPage() {
     }
     if (department === "Admin") {
       primeDashboard(result.initialState);
-      router.replace("/cafe-demo/admin/dashboard");
+      router.replace("/admin/dashboard");
     } else if (department === "Kitchen") {
-      location.replace("/cafe-demo/kitchen/order");
+      location.replace("/kitchen/order");
     } else if (department === "User") {
       location.replace("/");
     } else {
-      location.replace("/cafe-demo/pos/pos");
+      location.replace("/pos/pos");
     }
   };
 
@@ -184,7 +184,7 @@ export default function AuthLoginPage() {
                     Password
                   </label>
                   <Link
-                    href="/cafe-demo/auth/forgot-password"
+                    href="/auth/forgot-password"
                     className="text-[11px] font-semibold text-[#254d38] dark:text-emerald-400 hover:underline"
                   >
                     Forgot password?

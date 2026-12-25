@@ -44,7 +44,7 @@ let loading;
 export function load(path) {
   const first = firstDashboard;
   firstDashboard = undefined;
-  if (path === "/cafe-demo/admin/dashboard" && first?.expires > Date.now()) {
+  if (path === "/admin/dashboard" && first?.expires > Date.now()) {
     return queue(() => applyState(first.snapshot));
   }
   loading ??= queue(sync).finally(() => { loading = undefined; });

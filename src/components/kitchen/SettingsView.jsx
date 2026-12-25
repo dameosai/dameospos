@@ -117,7 +117,7 @@ export default function SettingsView() {
         current: currentPassword,
         password: newPassword,
       });
-      location.replace("/cafe-demo/auth/login");
+      location.replace("/auth/login");
     } catch (e) {
       setError(e.message);
       return;

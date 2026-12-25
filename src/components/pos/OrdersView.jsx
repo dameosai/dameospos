@@ -196,7 +196,7 @@ export default function OrdersView() {
             </div>
           </div>
           <Link
-            href="/cafe-demo/pos/history"
+            href="/pos/history"
             className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 dark:text-emerald-400 hover:underline shrink-0"
           >
             <span>View History</span>
@@ -308,7 +308,7 @@ export default function OrdersView() {
             </h2>
           </div>
           <Link
-            href="/cafe-demo/pos/reservation"
+            href="/pos/reservation"
             className="text-xs font-semibold text-[#254d38] dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
           >
             <span>Manage Reservations</span>

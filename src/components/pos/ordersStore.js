@@ -66,7 +66,7 @@ export const getStoredNotifications = () =>
     time: time(e.happened),
     type: "order_update",
     severity: "info",
-    link: "/cafe-demo/pos/orders",
+    link: "/pos/orders",
   }));
 export const markAllNotificationsAsRead = () =>
   write("seen", {}).catch((e) => alert(e.message));

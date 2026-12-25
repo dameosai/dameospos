@@ -40,7 +40,7 @@ export default function AccountSidebar({
 
   const handleLock = async () => {
     if (!(await lockTerminal())) return;
-    router.push("/cafe-demo/auth/login");
+    router.push("/auth/login");
   };
 
   const handleLogout = async () => {
@@ -51,16 +51,16 @@ export default function AccountSidebar({
     {
       label: "Profile",
       description: "Agent identity & session",
-      href: "/cafe-demo/pos/profile",
+      href: "/pos/profile",
       icon: User,
-      isActive: pathname === "/cafe-demo/pos/profile",
+      isActive: pathname === "/pos/profile",
     },
     {
       label: "Setting",
       description: "PIN security & display",
-      href: "/cafe-demo/pos/setting",
+      href: "/pos/setting",
       icon: Settings,
-      isActive: pathname === "/cafe-demo/pos/setting",
+      isActive: pathname === "/pos/setting",
     },
   ];
 
@@ -69,7 +69,7 @@ export default function AccountSidebar({
       {/* Back to POS */}
       <div className="mb-4">
         <Link
-          href="/cafe-demo/pos/pos"
+          href="/pos/pos"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-[#254d38] dark:hover:text-emerald-400 transition"
         >
           <ArrowLeft className="w-3.5 h-3.5" />

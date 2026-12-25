@@ -26,8 +26,8 @@ import { verifyAgentCredentials, logoutTerminal } from "./authStore";
 export default function LoginView({ moduleType = "pos" }) {
   const isKitchen = moduleType === "kitchen";
   const targetRoute = isKitchen
-    ? "/cafe-demo/kitchen/order"
-    : "/cafe-demo/pos/pos";
+    ? "/kitchen/order"
+    : "/pos/pos";
   const router = useRouter();
   const searchParams = useSearchParams();
   const isLockMode = searchParams.get("mode") === "lock";
@@ -328,7 +328,7 @@ export default function LoginView({ moduleType = "pos" }) {
 
         {/* Helper Hint */}
         <div className="mt-5 pt-4 border-t border-gray-100 dark:border-[#27352d] text-center text-[11px] text-gray-400 dark:text-gray-500">
-          <a href="/cafe-demo/auth/login">Sign in with password</a>
+          <a href="/auth/login">Sign in with password</a>
         </div>
       </div>
 

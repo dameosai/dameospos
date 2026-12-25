@@ -39,7 +39,7 @@ export function createPageMetadata({
   description,
   follow = false,
   index = false,
-  canonicalPath = "/cafe-demo/admin/dashboard",
+  canonicalPath = "/admin/dashboard",
   keywords = ["Admin", "Dashboard", "DameosPOS", "POS", "Restaurant Operations"],
 }) {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://DameosPOS-pos.dameosai.com";
@@ -95,7 +95,7 @@ export const adminMetadata = createPageMetadata({
   description: "Centralized administrative overview for DameosPOS restaurant revenue, orders, floor tables, and menu catalog.",
   follow: false,
   index: false,
-  canonicalPath: "/cafe-demo/admin",
+  canonicalPath: "/admin",
 });
 
 export const dashboardMetadata = createPageMetadata({
@@ -103,7 +103,7 @@ export const dashboardMetadata = createPageMetadata({
   description: "Real-time administrative dashboard for DameosPOS restaurant operations, live orders, dining floor availability, and menu categories.",
   follow: false,
   index: false,
-  canonicalPath: "/cafe-demo/admin/dashboard",
+  canonicalPath: "/admin/dashboard",
 });
 
 export const employeesMetadata = createPageMetadata({
@@ -111,7 +111,7 @@ export const employeesMetadata = createPageMetadata({
   description: "Manage Admin, POS, and Kitchen employee profiles, roles, terminal permissions, and active account status.",
   follow: false,
   index: false,
-  canonicalPath: "/cafe-demo/admin/employees",
+  canonicalPath: "/admin/employees",
 });
 
 export const menuMetadata = createPageMetadata({
@@ -119,7 +119,7 @@ export const menuMetadata = createPageMetadata({
   description: "Manage restaurant menu categories, dishes, pricing, descriptions, and item availability synced with POS.",
   follow: false,
   index: false,
-  canonicalPath: "/cafe-demo/admin/menu",
+  canonicalPath: "/admin/menu",
 });
 
 export const userMetadata = createPageMetadata({
@@ -127,5 +127,5 @@ export const userMetadata = createPageMetadata({
   description: "Manage registered user accounts with User role access and active account status.",
   follow: false,
   index: false,
-  canonicalPath: "/cafe-demo/admin/user",
+  canonicalPath: "/admin/user",
 });

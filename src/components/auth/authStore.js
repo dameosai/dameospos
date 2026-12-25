@@ -13,12 +13,12 @@ export const verifyAgentPasswordCredentials = (identifier, password, code) =>
   }));
 export async function logoutTerminal() {
   await request("logout", {});
-  location.replace("/cafe-demo/auth/login");
+  location.replace("/auth/login");
 }
 export async function lockTerminal() {
   const r = await request("lock", {});
   if (r.password) {
-    location.replace("/cafe-demo/auth/login");
+    location.replace("/auth/login");
     return false;
   }
   return true;

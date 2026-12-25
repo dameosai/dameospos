@@ -25,7 +25,7 @@ export default function Gate({ children }) {
           throw Error();
         setReady(path);
       } catch {
-        if (active) location.replace("/cafe-demo/auth/login");
+        if (active) location.replace("/auth/login");
       }
     };
     check();
@@ -55,7 +55,7 @@ export default function Gate({ children }) {
       }
       const locked = await lockTerminal();
       if (locked) {
-        location.replace("/cafe-demo/auth/login");
+        location.replace("/auth/login");
       }
     };
 
