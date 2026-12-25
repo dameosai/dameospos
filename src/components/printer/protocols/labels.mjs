@@ -28,17 +28,17 @@ export function encodeZplLabel({ text = "DameosPOS", barcode = "", dpi = 203, wi
 }
 
 export function encodeEplLabel({ text = "DameosPOS", barcode = "" } = {}) {
-  const safe = cleanLabelText(text).replace(/"/g, "'");
+  const safe = cleanLabelText(text, /\\/g).replace(/"/g, "'");
   const lines = ["N", `A24,24,0,3,1,1,N,"${safe}"`];
   if (barcode) {
-    lines.push(`B24,64,0,1,2,4,50,B,"${cleanLabelText(barcode, /"/g)}"`);
+    lines.push(`B24,64,0,1,2,4,50,B,"${cleanLabelText(barcode, /["\\]/g)}"`);
   }
   lines.push("P1");
   return encoder.encode(lines.join("\n") + "\n");
 }
 
 export function encodeTsplLabel({ text = "DameosPOS", widthMm = 58, heightMm = 40 } = {}) {
-  const safe = cleanLabelText(text).replace(/"/g, "'");
+  const safe = cleanLabelText(text, /\\/g).replace(/"/g, "'");
   const safeW = positiveInt(widthMm, 58, 10, 300);
   const safeH = positiveInt(heightMm, 40, 10, 500);
   const lines = [

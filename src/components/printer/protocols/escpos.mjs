@@ -72,6 +72,12 @@ export function escposQrCode(data = "", moduleSize = 6) {
  */
 export function escposRasterImage(packedRows, widthBytes = 48) {
   const height = packedRows.length;
+  if (!Number.isInteger(widthBytes) || widthBytes < 1 || widthBytes > 65535) {
+    throw new RangeError("widthBytes must be an integer between 1 and 65535.");
+  }
+  if (!Number.isInteger(height) || height > 65535) {
+    throw new RangeError("Raster image height exceeds maximum ESC/POS limit (65535 rows).");
+  }
   const xL = widthBytes & 0xff;
   const xH = (widthBytes >> 8) & 0xff;
   const yL = height & 0xff;

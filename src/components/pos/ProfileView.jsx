@@ -202,15 +202,16 @@ export default function ProfileView() {
         profile.mobileNumber &&
           (updated.mobileNumber !== profile.mobileNumber || updated.countryCode !== profile.countryCode),
       );
+      const payload = { ...updated };
       if (emailChanged || mobileChanged) {
         const pw = window.prompt("Enter your current password to confirm your email or mobile number change:");
         if (!pw) {
           setIsSaving(false);
           return;
         }
-        updated.currentPassword = pw;
+        payload.currentPassword = pw;
       }
-      await write("profile", updated);
+      await write("profile", payload);
       setProfile(updated);
       setDraftProfile(updated);
       setPendingAvatarFile(null);

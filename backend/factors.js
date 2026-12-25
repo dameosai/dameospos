@@ -145,7 +145,7 @@ function factors(route, auth, key) {
     await sql("update accounts set pending=$2 where id=$1", u.id, secret);
     return { secret, qr: await QR.toDataURL(totp(u, secret).toString()) };
   });
-  auth("post", "factor/save", null, async ({ sql, u, b, check, sid }) => {
+  auth("post", "factor/save", null, async ({ sql, u, b, check, sid, res }) => {
     const method = b.enabled ? b.method : null;
     check(!method || ["authenticator", "whatsapp", "email"].includes(method));
     const replacingFactor =
@@ -171,9 +171,11 @@ function factors(route, auth, key) {
         );
         if (updated && updated.attempts >= 5) {
           await sql("delete from sessions where id=$1", sid);
-          check(false, 429, "Too many incorrect password attempts. Please sign in again.");
+          res.status(429).json({ error: "Too many incorrect password attempts. Please sign in again." });
+          return;
         }
-        check(false, 400, "Confirm your current password to change or disable 2-Step Authentication");
+        res.status(400).json({ error: "Confirm your current password to change or disable 2-Step Authentication" });
+        return;
       }
       await sql("delete from challenges where account=$1 and kind='login_lock'", u.id);
     }

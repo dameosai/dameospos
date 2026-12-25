@@ -203,7 +203,7 @@ function business(auth) {
     await sql("delete from sessions where account=$1", id);
     return publicUser((await sql("select * from accounts where id=$1", id))[0]);
   });
-  auth("post", "profile", null, async ({ sql, u, b, check }) => {
+  auth("post", "profile", null, async ({ sql, u, b, check, res }) => {
     const email = b.email?.trim().toLowerCase() || null;
     check(!email || /^\S+@\S+$/.test(email));
     if (b.avatar !== undefined) {
@@ -238,9 +238,11 @@ function business(auth) {
         );
         if (updated && updated.attempts >= 5) {
           await sql("delete from sessions where account=$1", u.id);
-          check(false, 429, "Too many incorrect password attempts. Please sign in again.");
+          res.status(429).json({ error: "Too many incorrect password attempts. Please sign in again." });
+          return;
         }
-        check(false, 400, "Confirm your current password to change your email or mobile number");
+        res.status(400).json({ error: "Confirm your current password to change your email or mobile number" });
+        return;
       }
       await sql("delete from challenges where account=$1 and kind='login_lock'", u.id);
     }

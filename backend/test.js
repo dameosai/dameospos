@@ -245,6 +245,9 @@ test("private PostgreSQL bootstrap, role checks and session rotation", async (t)
 
   const lockApp = api(pool, randomBytes(48).toString("hex"), origin, true);
   server.removeAllListeners("request").on("request", lockApp);
+  const c3 = await pool.connect();
+  await c3.query("delete from dameos.challenges where kind='login_lock'");
+  c3.release();
   for (let i = 0; i < 4; i++) {
     await call("login", { identifier: email, password: "wrong-password" }, 401);
   }
