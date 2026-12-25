@@ -20,6 +20,7 @@ import {
   savePrinterSettings,
 } from "./core/settings.mjs";
 import {
+  autoConnectNormalPrinter,
   connectNormalPrinter,
   disconnectNormalPrinter,
   printNormalTest,
@@ -46,6 +47,19 @@ export default function PrinterSettings({ terminal = "POS" }) {
   useEffect(() => {
     setConfig(loadPrinterSettings(terminal));
   }, [terminal]);
+
+  useEffect(() => {
+    let active = true;
+    autoConnectNormalPrinter().then((result) => {
+      if (active && result?.connected) {
+        setNormalPrinterName(result.name);
+        setNormalStatus("Connected");
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const isBluetooth = config.mode === "bluetooth";
   const btConnected = btStatus === "Connected";

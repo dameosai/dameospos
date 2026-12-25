@@ -47,6 +47,85 @@ export async function disconnectNormalPrinter() {
   }
 }
 
+async function openAndClaimUsbDevice(selected) {
+  await selected.open();
+  if (selected.configuration === null && selected.configurations?.length > 0) {
+    await selected.selectConfiguration(selected.configurations[0].configurationValue);
+  }
+
+  // Prefer USB printer class (0x07), else first OUT endpoint.
+  const interfaces = selected.configuration?.interfaces || [];
+  let chosenIface = null;
+  let chosenEp = null;
+  for (const iface of interfaces) {
+    const alt = iface.alternates?.[0];
+    if (!alt) continue;
+    const outEp = alt.endpoints?.find((ep) => ep.direction === "out");
+    if (outEp && (alt.interfaceClass === 7 || !chosenEp)) {
+      chosenIface = iface.interfaceNumber;
+      chosenEp = outEp.endpointNumber;
+      if (alt.interfaceClass === 7) break;
+    }
+  }
+
+  if (chosenIface === null || chosenEp === null) {
+    await selected.close();
+    throw new PrinterError(
+      ERROR_CODES.UNSUPPORTED,
+      "Selected USB device does not expose a printable output endpoint.",
+    );
+  }
+
+  await selected.claimInterface(chosenIface);
+  usbDevice = selected;
+  usbInterfaceNumber = chosenIface;
+  usbEndpointNumber = chosenEp;
+
+  const deviceName =
+    selected.productName || selected.manufacturerName || "USB Thermal Printer";
+  return {
+    connected: true,
+    name: deviceName,
+    transport: "web-usb",
+    message: `Connected and verified ${deviceName}.`,
+  };
+}
+
+/**
+ * Automatically reconnects a previously authorized USB printer (zero clicks on reload).
+ * Returns null silently if none is granted or plugged in.
+ */
+export async function autoConnectNormalPrinter() {
+  if (!globalThis.isSecureContext || !globalThis.navigator?.usb?.getDevices) {
+    return null;
+  }
+  if (usbDevice?.opened && usbEndpointNumber !== null) {
+    return {
+      connected: true,
+      name: getConnectedNormalPrinterName(),
+      transport: "web-usb",
+      message: `Connected to ${getConnectedNormalPrinterName()}.`,
+    };
+  }
+  try {
+    const granted = await navigator.usb.getDevices();
+    for (const dev of granted) {
+      const hasPrinterClass = dev.configuration?.interfaces?.some(
+        (iface) => iface.alternates?.[0]?.interfaceClass === 7,
+      );
+      if (!hasPrinterClass && granted.length > 1) continue;
+      try {
+        return await openAndClaimUsbDevice(dev);
+      } catch {
+        // Skip devices that are unplugged or held by another driver.
+      }
+    }
+  } catch {
+    // Ignore permission/environment failures during silent auto-connect.
+  }
+  return null;
+}
+
 /**
  * Opens the browser WebUSB chooser and genuinely verifies the USB printer
  * connection (matching how Web Bluetooth verifies SC03h-9DA9).
@@ -72,47 +151,7 @@ export async function connectNormalPrinter() {
   }
 
   try {
-    await selected.open();
-    if (selected.configuration === null && selected.configurations?.length > 0) {
-      await selected.selectConfiguration(selected.configurations[0].configurationValue);
-    }
-
-    // Find a bulk OUT endpoint (printer interface class 0x07 preferred, else first OUT endpoint).
-    const interfaces = selected.configuration?.interfaces || [];
-    let chosenIface = null;
-    let chosenEp = null;
-    for (const iface of interfaces) {
-      const alt = iface.alternates?.[0];
-      if (!alt) continue;
-      const outEp = alt.endpoints?.find((ep) => ep.direction === "out");
-      if (outEp && (alt.interfaceClass === 7 || !chosenEp)) {
-        chosenIface = iface.interfaceNumber;
-        chosenEp = outEp.endpointNumber;
-        if (alt.interfaceClass === 7) break;
-      }
-    }
-
-    if (chosenIface === null || chosenEp === null) {
-      await selected.close();
-      throw new PrinterError(
-        ERROR_CODES.UNSUPPORTED,
-        "Selected USB device does not expose a printable output endpoint.",
-      );
-    }
-
-    await selected.claimInterface(chosenIface);
-    usbDevice = selected;
-    usbInterfaceNumber = chosenIface;
-    usbEndpointNumber = chosenEp;
-
-    const deviceName =
-      selected.productName || selected.manufacturerName || "USB Thermal Printer";
-    return {
-      connected: true,
-      name: deviceName,
-      transport: "web-usb",
-      message: `Connected and verified ${deviceName}.`,
-    };
+    return await openAndClaimUsbDevice(selected);
   } catch (err) {
     await disconnectNormalPrinter();
     if (err instanceof PrinterError) throw err;
