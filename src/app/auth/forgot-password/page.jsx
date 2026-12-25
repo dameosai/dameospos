@@ -13,7 +13,6 @@ import {
   ArrowRight,
   CheckCircle2,
   AlertCircle,
-  ShieldCheck,
   MessageCircle,
   Mail,
   Clock,
@@ -210,31 +209,22 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f6f4] dark:bg-[#0f1412] text-gray-900 dark:text-gray-100 flex flex-col justify-between p-6 font-sans transition-colors duration-200">
-      {/* Top Bar */}
-      <div className="flex items-center justify-between max-w-5xl w-full mx-auto">
-        <div className="flex items-center gap-2.5">
-          <Image
-            src="/logo/dameosai.png"
-            alt="DameosPOS"
-            width={144}
-            height={36}
-            priority
-            className="h-9 w-auto object-contain"
-          />
-        </div>
-
-        <ThemeToggle />
-      </div>
-
+    <div className="min-h-screen bg-[#f4f6f4] dark:bg-[#0f1412] text-gray-900 dark:text-gray-100 flex flex-col items-center justify-center gap-6 p-6 font-sans transition-colors duration-200">
       {/* Main Card */}
-      <div className="w-full max-w-md mx-auto my-8">
+      <div className="w-full max-w-md mx-auto">
         <div className="bg-white dark:bg-[#161d19] rounded-3xl border border-gray-100 dark:border-[#27352d] p-7 sm:p-8 shadow-sm space-y-6">
           {/* Header & Stepper */}
           <div className="space-y-4">
-            <div className="text-center space-y-2">
-              <div className="w-12 h-12 rounded-2xl bg-[#f0f7f3] dark:bg-[#192b21] text-[#254d38] dark:text-emerald-400 flex items-center justify-center mx-auto border border-[#254d38]/15 dark:border-emerald-700/30">
-                <ShieldCheck className="w-6 h-6" />
+            <div className="text-center space-y-2.5">
+              <div className="flex items-center justify-center">
+                <Image
+                  src="/logo/dameosai.png"
+                  alt="DameosPOS"
+                  width={144}
+                  height={40}
+                  priority
+                  className="h-10 w-auto object-contain"
+                />
               </div>
               <h1 className="text-xl font-bold text-gray-900 dark:text-white">
                 Forgot Password
@@ -583,6 +573,8 @@ export default function ForgotPasswordPage() {
       <div className="text-center text-[11px] text-gray-400 dark:text-gray-500">
         DameosPOS Terminal &bull; Secure Agent Access
       </div>
+
+      <ThemeToggle floating />
     </div>
   );
 }
