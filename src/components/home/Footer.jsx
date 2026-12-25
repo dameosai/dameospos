@@ -171,34 +171,34 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-gray-500">
               <li>
                 <Link
-                  href="/pages/about-us"
+                  href="/policies/privacy"
                   className="hover:text-orange-600 transition-colors"
                 >
-                  About Us
+                  Privacy Policy
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/pages/contact"
+                  href="/policies/terms"
                   className="hover:text-orange-600 transition-colors"
                 >
-                  Contact
+                  Terms &amp; Conditions
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/pages/blogs"
+                  href="/policies/cookies"
                   className="hover:text-orange-600 transition-colors"
                 >
-                  Blogs
+                  Cookie Policy
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/pages/companies"
+                  href="/policies/privacy-request"
                   className="hover:text-orange-600 transition-colors"
                 >
-                  Companies
+                  Privacy Request
                 </Link>
               </li>
             </ul>
