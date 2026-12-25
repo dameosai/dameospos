@@ -3,6 +3,7 @@ const { Secret, TOTP } = require("otpauth");
 const QR = require("qrcode");
 const bcrypt = require("bcryptjs");
 const { isEmailConfigured, sendTemplateEmail } = require("./email");
+const { recordLockoutFailure, clearLockout } = require("./lockout");
 const {
   getWhatsAppConfig,
   isWhatsAppConfigured,
@@ -156,20 +157,8 @@ function factors(route, auth, key) {
         Buffer.byteLength(b.currentPassword) <= 72 &&
         (await bcrypt.compare(b.currentPassword, u.password_hash));
       if (!ok) {
-        const [updated] = await sql(
-          `insert into challenges(account,kind,digest,expires,attempts)
-           values($1,'login_lock','',now()+interval '5 minutes',1)
-           on conflict(account,kind) do update set
-             attempts = case when challenges.expires <= now() then 1 else challenges.attempts + 1 end,
-             expires = case
-               when challenges.expires <= now() or challenges.attempts + 1 >= 5
-                 then now() + interval '5 minutes'
-               else challenges.expires
-             end
-           returning attempts`,
-          u.id,
-        );
-        if (updated && updated.attempts >= 5) {
+        const lock = await recordLockoutFailure(sql, u.id, "login_lock");
+        if (lock.locked) {
           await sql("delete from sessions where id=$1", sid);
           res.status(429).json({ error: "Too many incorrect password attempts. Please sign in again." });
           return;
@@ -177,7 +166,7 @@ function factors(route, auth, key) {
         res.status(400).json({ error: "Confirm your current password to change or disable 2-Step Authentication" });
         return;
       }
-      await sql("delete from challenges where account=$1 and kind='login_lock'", u.id);
+      await clearLockout(sql, u.id, "login_lock");
     }
     if (method === "authenticator" && (b.code || !u.secret))
       check(

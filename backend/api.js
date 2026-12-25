@@ -6,6 +6,7 @@ const { rateLimit } = require("express-rate-limit");
 const multer = require("multer");
 const sharp = require("sharp");
 const { business, publicUser } = require("./business");
+const { recordLockoutFailure, clearLockout } = require("./lockout");
 const { verifyConnection, sendEmail, sendTemplateEmail } = require("./email");
 const {
   getWhatsAppConfig,
@@ -166,24 +167,11 @@ function api(pool, key, origin, dev = false) {
       u && (dev || u.id !== "ADM-001" || !u.must_change) && passwordOk;
     if (!validPassword) {
       if (u) {
-        const [updated] = await sql(
-          `insert into challenges(account,kind,digest,expires,attempts)
-           values($1,'login_lock','',now()+interval '5 minutes',1)
-           on conflict(account,kind) do update set
-             attempts = case when challenges.expires <= now() then 1 else challenges.attempts + 1 end,
-             expires = case
-               when challenges.expires <= now() or challenges.attempts + 1 >= 5
-                 then now() + interval '5 minutes'
-               else challenges.expires
-             end
-           returning attempts, greatest(0, ceil(extract(epoch from (expires - now()))))::int as remaining`,
-          u.id,
-        );
-        if (updated && updated.attempts >= 5) {
-          const remaining = Math.max(1, updated.remaining || 300);
+        const lock = await recordLockoutFailure(sql, u.id, "login_lock");
+        if (lock.locked) {
           res.status(429).json({
             error: "Too many failed attempts. Account login is locked for 5:00 minutes.",
-            retryAfter: remaining,
+            retryAfter: lock.remaining,
           });
           return;
         }
@@ -193,31 +181,18 @@ function api(pool, key, origin, dev = false) {
     }
     if (!(await secondFactor(sql, u, b, check))) {
       if (b.code) {
-        const [updated] = await sql(
-          `insert into challenges(account,kind,digest,expires,attempts)
-           values($1,'login_lock','',now()+interval '5 minutes',1)
-           on conflict(account,kind) do update set
-             attempts = case when challenges.expires <= now() then 1 else challenges.attempts + 1 end,
-             expires = case
-               when challenges.expires <= now() or challenges.attempts + 1 >= 5
-                 then now() + interval '5 minutes'
-               else challenges.expires
-             end
-           returning attempts, greatest(0, ceil(extract(epoch from (expires - now()))))::int as remaining`,
-          u.id,
-        );
-        if (updated && updated.attempts >= 5) {
-          const remaining = Math.max(1, updated.remaining || 300);
+        const lock = await recordLockoutFailure(sql, u.id, "login_lock");
+        if (lock.locked) {
           res.status(429).json({
             error: "Too many failed attempts. Account login is locked for 5:00 minutes.",
-            retryAfter: remaining,
+            retryAfter: lock.remaining,
           });
           return;
         }
       }
       return { challenge: true, error: b.code ? "Invalid code" : null };
     }
-    await sql("delete from challenges where account=$1 and kind='login_lock'", u.id);
+    await clearLockout(sql, u.id, "login_lock");
     const sid = randomUUID();
     await sql(
       "with expired as (delete from sessions where expires<=now()) insert into sessions(id,account,digest,expires) values($1,$2,$3,now()+interval '7 days')",
@@ -318,20 +293,8 @@ function api(pool, key, origin, dev = false) {
       Buffer.byteLength(b.current) <= 72 &&
       (await bcrypt.compare(b.current, u.password_hash));
     if (!ok) {
-      const [updated] = await sql(
-        `insert into challenges(account,kind,digest,expires,attempts)
-         values($1,'login_lock','',now()+interval '5 minutes',1)
-         on conflict(account,kind) do update set
-           attempts = case when challenges.expires <= now() then 1 else challenges.attempts + 1 end,
-           expires = case
-             when challenges.expires <= now() or challenges.attempts + 1 >= 5
-               then now() + interval '5 minutes'
-             else challenges.expires
-           end
-         returning attempts`,
-        u.id,
-      );
-      if (updated && updated.attempts >= 5) {
+      const lock = await recordLockoutFailure(sql, u.id, "login_lock");
+      if (lock.locked) {
         await sql("delete from sessions where id=$1", sid);
         for (const n of ["access", "refresh"]) res.clearCookie(n, cookie);
         res.status(429).json({ error: "Too many incorrect password attempts. Please sign in again." });
@@ -340,7 +303,7 @@ function api(pool, key, origin, dev = false) {
       res.status(400).json({ error: "Incorrect current password" });
       return;
     }
-    await sql("delete from challenges where account=$1 and kind='login_lock'", u.id);
+    await clearLockout(sql, u.id, "login_lock");
     check(
       typeof b.password === "string" &&
         b.password.trim().length >= 8 &&
@@ -367,20 +330,8 @@ function api(pool, key, origin, dev = false) {
       Buffer.byteLength(b.current) <= 72 &&
       (await bcrypt.compare(b.current, u.pin_hash || u.password_hash));
     if (!ok) {
-      const [updated] = await sql(
-        `insert into challenges(account,kind,digest,expires,attempts)
-         values($1,'pin_lock','',now()+interval '5 minutes',1)
-         on conflict(account,kind) do update set
-           attempts = case when challenges.expires <= now() then 1 else challenges.attempts + 1 end,
-           expires = case
-             when challenges.expires <= now() or challenges.attempts + 1 >= 5
-               then now() + interval '5 minutes'
-             else challenges.expires
-           end
-         returning attempts`,
-        u.id,
-      );
-      if (updated && updated.attempts >= 5) {
+      const lock = await recordLockoutFailure(sql, u.id, "pin_lock");
+      if (lock.locked) {
         await sql("delete from sessions where id=$1", sid);
         for (const n of ["access", "refresh"]) res.clearCookie(n, cookie);
         res.status(429).json({ error: "Too many incorrect attempts. Please sign in again." });
@@ -389,7 +340,7 @@ function api(pool, key, origin, dev = false) {
       res.status(400).json({ error: "Enter current PIN or account password for first setup" });
       return;
     }
-    await sql("delete from challenges where account=$1 and kind='pin_lock'", u.id);
+    await clearLockout(sql, u.id, "pin_lock");
     await sql(
       "update accounts set pin_hash=$2 where id=$1",
       u.id,
@@ -416,22 +367,10 @@ function api(pool, key, origin, dev = false) {
     const valid =
       u.username === b.username && (await bcrypt.compare(b.pin, u.pin_hash));
     if (!valid) {
-      const [updated] = await sql(
-        `insert into challenges(account,kind,digest,expires,attempts)
-         values($1,'pin_lock','',now()+interval '5 minutes',1)
-         on conflict(account,kind) do update set
-           attempts = case when challenges.expires <= now() then 1 else challenges.attempts + 1 end,
-           expires = case
-             when challenges.expires <= now() or challenges.attempts + 1 >= 5
-               then now() + interval '5 minutes'
-             else challenges.expires
-           end
-         returning attempts`,
-        u.id,
-      );
-      if (updated && updated.attempts >= 5) {
+      const lock = await recordLockoutFailure(sql, u.id, "pin_lock");
+      if (lock.locked) {
         await sql("delete from sessions where id=$1", sid);
-        await sql("delete from challenges where account=$1 and kind='pin_lock'", u.id);
+        await clearLockout(sql, u.id, "pin_lock");
         for (const n of ["access", "refresh"]) res.clearCookie(n, cookie);
         res.status(429).json({ error: "Too many incorrect PIN attempts. Please sign in again." });
         return;
@@ -439,7 +378,7 @@ function api(pool, key, origin, dev = false) {
       res.status(400).json({ error: "Incorrect username or PIN" });
       return;
     }
-    await sql("delete from challenges where account=$1 and kind='pin_lock'", u.id);
+    await clearLockout(sql, u.id, "pin_lock");
     await sql("update sessions set locked=false where id=$1", sid);
   });
   const upload = multer({
