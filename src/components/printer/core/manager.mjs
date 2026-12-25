@@ -163,17 +163,21 @@ export async function connectNormalPrinter() {
   }
 }
 
-export function buildEscPosTestBytes(modelId = "generic-escpos-80", terminal = "POS") {
+export function buildEscPosTestBytes(modelId = "generic-escpos-80", terminal = "POS", paperWidthMm) {
   const profile = getProfileById(modelId);
   const caps = profile.capabilities;
+  const width = paperWidthMm === 80 || paperWidthMm === 58 ? paperWidthMm : profile.paperWidthMm;
+  const divider = width === 80 ? "------------------------------------------" : "--------------------------------";
   return encodeEscPosReceipt(
     {
       title: "DameosPOS",
-      subtitle: `${terminal} Test Print`,
+      subtitle: `${terminal} Test Print (${width}mm)`,
       lines: [
+        divider,
         "Printer check OK",
-        `Paper: ${profile.paperWidthMm}mm`,
+        `Paper: ${width}mm`,
         `Time: ${new Date().toLocaleString()}`,
+        divider,
       ],
       cut: caps.cutter,
     },
@@ -189,7 +193,11 @@ export async function printNormalTest({ settings }) {
         "No USB printer is connected. Click Connect first.",
       );
     }
-    const bytes = buildEscPosTestBytes(settings?.modelId || "generic-escpos-80", settings?.terminal || "POS");
+    const bytes = buildEscPosTestBytes(
+      settings?.modelId || "generic-escpos-80",
+      settings?.terminal || "POS",
+      Number(settings?.paperWidthMm),
+    );
     const result = await usbDevice.transferOut(usbEndpointNumber, bytes);
     if (result?.status !== "ok") {
       throw new PrinterError(ERROR_CODES.DELIVERY_UNCERTAIN, "Printer did not confirm receipt of bytes.");

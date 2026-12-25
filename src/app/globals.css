@@ -65,10 +65,39 @@ body {
 
 @media print {
   @page {
-    margin: 2mm;
+    size: auto;
+    margin: 0;
   }
+  html,
   body {
     background: #ffffff !important;
     color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  [data-receipt] {
+    box-sizing: border-box !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  [data-receipt][data-paper="58"] {
+    width: 58mm !important;
+    max-width: 58mm !important;
+    padding: 2mm !important;
+    font-size: 9.5px !important;
+    line-height: 1.25 !important;
+  }
+  [data-receipt][data-paper="80"] {
+    width: 80mm !important;
+    max-width: 80mm !important;
+    padding: 3.5mm !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
   }
 }

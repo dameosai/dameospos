@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { loadPrinterSettings } from "@/components/printer/core/settings.mjs";
 import { LOGGED_IN_AGENT } from "./ordersStore";
 
 export default function KitchenReceipt({
@@ -9,7 +12,24 @@ export default function KitchenReceipt({
   customerInfo,
   cartItems = [],
   timestamp,
+  terminal,
 }) {
+  const pathname = usePathname() || "";
+  const activeTerminal = terminal || (pathname.startsWith("/kitchen") ? "Kitchen" : "POS");
+  const [paperWidthMm, setPaperWidthMm] = useState(58);
+
+  useEffect(() => {
+    const sync = () => {
+      setPaperWidthMm(loadPrinterSettings(activeTerminal).paperWidthMm === 80 ? 80 : 58);
+    };
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener("dameospos:printer-updated", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("dameospos:printer-updated", sync);
+    };
+  }, [activeTerminal]);
   const now = timestamp ? new Date(timestamp) : new Date();
   const formattedDate = now.toLocaleDateString("en-GB", {
     day: "2-digit",
@@ -28,7 +48,12 @@ export default function KitchenReceipt({
     <div
       ref={receiptRef}
       data-receipt="kitchen"
-      className="bg-white text-neutral-900 font-mono text-[11px] leading-snug p-4 rounded-2xl border border-neutral-200 shadow-inner max-w-[300px] w-full mx-auto select-text print:shadow-none print:border-none print:rounded-none print:w-[58mm] print:max-w-[58mm] print:mx-0 print:px-2 print:py-1 print:text-[10px]"
+      data-paper={paperWidthMm}
+      className={`bg-white text-neutral-900 font-mono leading-snug p-4 rounded-2xl border border-neutral-200 shadow-inner w-full mx-auto select-text ${
+        paperWidthMm === 80
+          ? "max-w-[340px] text-[12px]"
+          : "max-w-[260px] text-[11px]"
+      }`}
     >
       {/* Kitchen Ticket Header */}
       <div className="text-center space-y-1 pb-2">

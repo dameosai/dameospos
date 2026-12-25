@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { loadPrinterSettings } from "@/components/printer/core/settings.mjs";
 import { LOGGED_IN_AGENT } from "./ordersStore";
 
 export default function PosReceipt({
@@ -13,7 +16,24 @@ export default function PosReceipt({
   cashTendered = 0,
   changeDue = 0,
   timestamp,
+  terminal,
 }) {
+  const pathname = usePathname() || "";
+  const activeTerminal = terminal || (pathname.startsWith("/kitchen") ? "Kitchen" : "POS");
+  const [paperWidthMm, setPaperWidthMm] = useState(58);
+
+  useEffect(() => {
+    const sync = () => {
+      setPaperWidthMm(loadPrinterSettings(activeTerminal).paperWidthMm === 80 ? 80 : 58);
+    };
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener("dameospos:printer-updated", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("dameospos:printer-updated", sync);
+    };
+  }, [activeTerminal]);
   const now = timestamp ? new Date(timestamp) : new Date();
   const formattedDate = now.toLocaleDateString("en-GB", {
     day: "2-digit",
@@ -57,7 +77,16 @@ export default function PosReceipt({
         : "QRIS / Scan";
 
   return (
-    <div ref={receiptRef} data-receipt="customer" className="bg-white text-neutral-900 font-mono text-[11px] leading-snug p-5 sm:p-6 rounded-2xl border border-neutral-200 shadow-inner max-w-90 w-full mx-auto select-text print:shadow-none print:border-none print:p-2">
+    <div
+      ref={receiptRef}
+      data-receipt="customer"
+      data-paper={paperWidthMm}
+      className={`bg-white text-neutral-900 font-mono leading-snug rounded-2xl border border-neutral-200 shadow-inner w-full mx-auto select-text ${
+        paperWidthMm === 80
+          ? "max-w-[360px] p-5 sm:p-6 text-[12px]"
+          : "max-w-[260px] p-4 text-[11px]"
+      }`}
+    >
       {/* Top Brand Logo & Store Header */}
       <div className="text-center space-y-1 pb-3">
         <div className="flex justify-center mb-1.5">

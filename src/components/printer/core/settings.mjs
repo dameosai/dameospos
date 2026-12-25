@@ -53,6 +53,9 @@ export function savePrinterSettings(terminal = "POS", settings = {}) {
   const clean = sanitizeSettings(settings, terminal);
   try {
     globalThis.localStorage?.setItem(keyFor(terminal), JSON.stringify(clean));
+    globalThis.window?.dispatchEvent?.(
+      new CustomEvent("dameospos:printer-updated", { detail: clean }),
+    );
   } catch {
     // Storage may be unavailable on restricted terminals.
   }
