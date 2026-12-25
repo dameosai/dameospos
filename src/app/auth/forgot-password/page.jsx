@@ -306,7 +306,7 @@ export default function ForgotPasswordPage() {
                     id="forgot-identifier"
                     type="text"
                     required
-                    placeholder="talhabangyal or talhabangyal@example.com"
+                    placeholder="Username or email"
                     value={identifier}
                     onChange={(e) => {
                       setIdentifier(e.target.value);
