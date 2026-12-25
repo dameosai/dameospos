@@ -306,7 +306,7 @@ export default function ForgotPasswordPage() {
                     id="forgot-identifier"
                     type="text"
                     required
-                    placeholder="angelina or angelina.jolie@DameosPOS.pos"
+                    placeholder="talhabangyal or talhabangyal@example.com"
                     value={identifier}
                     onChange={(e) => {
                       setIdentifier(e.target.value);
@@ -374,7 +374,7 @@ export default function ForgotPasswordPage() {
                   Enter 6-Digit Verification Code
                 </span>
                 <div
-                  className="grid grid-cols-6 gap-2 max-w-[340px] mx-auto"
+                  className="grid grid-cols-6 gap-2 max-w-85 mx-auto"
                   onPaste={handleOtpPaste}
                 >
                   {otpDigits.slice(0, otpLength).map((digit, idx) => (
@@ -481,7 +481,7 @@ export default function ForgotPasswordPage() {
                 <div className="relative">
                   <Lock className="w-4 h-4 text-gray-400 dark:text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
-                    id="new-password"
+                    id="Password"
                     type={showPasswords ? "text" : "password"}
                     required
                     minLength={8}
@@ -571,7 +571,7 @@ export default function ForgotPasswordPage() {
 
       {/* Footer */}
       <div className="text-center text-[11px] text-gray-400 dark:text-gray-500">
-        DameosPOS Terminal &bull; Secure Agent Access
+        &copy; 2026 DameosPOS
       </div>
 
       <ThemeToggle floating />

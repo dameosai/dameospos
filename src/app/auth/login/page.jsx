@@ -124,9 +124,6 @@ export default function AuthLoginPage() {
             <h1 className="text-xl font-bold text-gray-900 dark:text-white">
               Welcome Back
             </h1>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              Enter your email or username and password to access DameosPOS.
-            </p>
           </div>
 
           {error && (
@@ -243,7 +240,7 @@ export default function AuthLoginPage() {
 
       {/* Footer */}
       <div className="text-center text-[11px] text-gray-400 dark:text-gray-500">
-        DameosPOS Terminal &bull; Secure Agent Access
+        &copy; 2026 DameosPOS
       </div>
 
       <ThemeToggle floating />
