@@ -6,11 +6,14 @@ import { lockTerminal, logoutTerminal } from "@/components/auth/authStore";
 
 const STAFF_IDLE_LOCK_MS = 10 * 60 * 1000; // 10 minutes for POS & Kitchen
 const ADMIN_IDLE_LOGOUT_MS = 60 * 60 * 1000; // 1 hour for Admin
+const PROTECTED_MODULES = new Set(["admin", "pos", "kitchen"]);
 
 export default function Gate({ children }) {
-  const path = usePathname();
-  const open = path.split("/").includes("auth");
+  const path = usePathname() || "/";
+  const segment = path.split("/")[1] || "";
+  const open = !PROTECTED_MODULES.has(segment);
   const [ready, setReady] = useState("");
+
   useEffect(() => {
     if (open) return;
     let active = true;
@@ -20,16 +23,19 @@ export default function Gate({ children }) {
         if (!active) return;
         if (
           agent.department !== "Admin" &&
-          path.split("/")[2] !== agent.department.toLowerCase()
-        )
+          segment !== agent.department.toLowerCase()
+        ) {
           throw Error();
+        }
         setReady(path);
       } catch {
         if (active) location.replace("/auth/login");
       }
     };
     check();
-    const refresh = () => { if (!document.hidden) check(); };
+    const refresh = () => {
+      if (!document.hidden) check();
+    };
     const timer = setInterval(refresh, 15000);
     document.addEventListener("visibilitychange", refresh);
     return () => {
@@ -37,7 +43,7 @@ export default function Gate({ children }) {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [open, path]);
+  }, [open, path, segment]);
 
   useEffect(() => {
     if (open || ready !== path) return;
